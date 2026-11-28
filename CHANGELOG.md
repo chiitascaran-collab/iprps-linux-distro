@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-11-28
+
+- **IPRPS Oracle, Models… (new):** each Session Master can download and use more local AI models.
+  - The list comes from `https://infiniteplane.space/iprps-ai-models/` (the IPRPS models for the Oracle and, later, the AI Session Master). Each Session Master can hide IPRPS models and add any GGUF model by its address (Hugging Face page links are changed to download links).
+  - **This computer** shows the memory free for a model, graphics memory and disk space, and recommends the largest model size that fits (at Q4_K_M and Q8_0). Every model gets a badge: Fits well, Tight or Too big; models that are too big can't be installed.
+  - Downloads run in the background with progress, speed, time left and Cancel. The file is checked (GGUF, SHA-256 when listed), its chat format is read from the file (Llama 3, ChatML, Gemma, Phi-3, Mistral), and it is installed in Ollama as `iprps-<id>` through Ollama's API. Optional: use it for my Oracle, and make it this computer's default (`iprps-storyteller`).
+  - Remove a model from the computer; the IPRPS default model is kept. The Model menu shows the models' names.
+  - New files `apps/oracle/models.php`, `gguf.php` (reads GGUF headers) and `model-worker.php`; new API actions `models`, `model_add`, `model_remove`, `model_restore`, `model_install`, `model_job`, `model_cancel` and `model_uninstall`. The `iprps-oracle` package makes `/var/lib/iprps-oracle`. Guide: `docs/ORACLE-MODELS.md`.
+  - Test: `tests/oracle-models/test_models.py` (19 checks, passed). Tested against MariaDB, a stand-in Ollama and model site, with PHP's own server and with PHP-FPM (the page gets its answer at once and the download continues): list, hide, add, restore, memory and fit, install, use, remove, a file that isn't GGUF, a wrong SHA-256, cancel, one download at a time, and the folder-page and `models.json` fallbacks. Not tested with a real Ollama or a real multi-GB download.
+- **Model folder (`ai/models-site/`, new):** `index.php`, `gguf.php` and a sample `models.json` for `infiniteplane.space/iprps-ai-models`: a page with every model's details and download link, and `?format=json` for the Oracle.
+
 ## 2026-11-24
 
 - **IPRPS Link relay service (PHP relay 1.1):** one relay can now serve every Session Master who uses IPRPS Link. In the relay's `config.php`, `access` chooses who connects a table: `owners` (as before, the default), `open` (any Infinite Plane account; a Session Master is added the first time their IPRPS Link connects) or `approval` (new Session Masters wait for an admin).

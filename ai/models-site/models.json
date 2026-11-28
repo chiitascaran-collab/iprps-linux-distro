@@ -1,0 +1,15 @@
+{
+  "models": {
+    "IPRPS-Oracle-3B.Q4_K_M.gguf": {
+      "name": "IPRPS Oracle 3B (Q4_K_M)",
+      "description": "The IPRPS Oracle model, fine-tuned on the IPRPS AI Training Files. Quick on any computer with 8 GB of memory.",
+      "for": "oracle",
+      "released": "2026-11-28"
+    },
+    "IPRPS-Oracle-3B.Q8_0.gguf": {
+      "name": "IPRPS Oracle 3B (Q8_0)",
+      "description": "The same model at higher quality. Needs about 5 GB of free memory.",
+      "for": "oracle"
+    }
+  }
+}

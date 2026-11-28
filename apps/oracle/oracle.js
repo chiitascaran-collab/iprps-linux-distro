@@ -207,7 +207,7 @@
       if (!s.ollama) {
         banner(local ? 'The local AI service isn\'t running. Open a terminal and run <code>sudo systemctl start ollama</code>, then reload. Or choose a Claude model (online).' : '');
       } else if (!s.models.length) {
-        banner(local ? 'No local AI model is installed. Run <code>sudo iprps-ai-model status</code> in a terminal for help, or choose a Claude model (online).' : '');
+        banner(local ? 'No local AI model is installed. Open <b>Models…</b> to download one, run <code>sudo iprps-ai-model status</code> in a terminal for help, or choose a Claude model (online).' : '');
       } else if (s.local_upgrade) {
         banner(`A new local model is ready for the Oracle: <b>${s.local_upgrade}</b>. To download it (about 3.4 GB, needs internet), open a terminal and run <code>sudo iprps-ai-model upgrade</code>. Until then the Oracle keeps using the current model.`);
       } else {
@@ -242,7 +242,11 @@
     const sel = $('model'); sel.innerHTML = '';
     if (S.models.length) {
       const g = document.createElement('optgroup'); g.label = 'On this computer (offline, private)';
-      for (const m of S.models) g.appendChild(new Option(m.replace(/:latest$/, '').replace(/^iprps-storyteller$/, 'iprps-storyteller (Llama 3.2 3B)'), m));
+      const labels = S.model_labels || {};
+      for (const m of S.models) {
+        const n = m.replace(/:latest$/, '');
+        g.appendChild(new Option(labels[n] || n.replace(/^iprps-storyteller$/, 'iprps-storyteller (Llama 3.2 3B)'), m));
+      }
       sel.appendChild(g);
     }
     const g = document.createElement('optgroup');
@@ -334,6 +338,158 @@
     } catch (e) { toast(e.message, true); }
   }
 
+  // ---------------------------------------------------------------- Models dialog (models.php)
+  let M = null;               // the last model list answer
+  let jobTimer = null;
+  const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const gb = b => !b ? '' : b < 1073741824 ? Math.max(1, Math.round(b / 1048576)) + ' MB' : (b / 1073741824).toFixed(b < 1073741824 * 10 ? 1 : 0) + ' GB';
+  const FIT = { good: ['fit-good', 'Fits well'], tight: ['fit-tight', 'Tight: close other programs'], too_big: ['fit-bad', 'Too big for this computer'], unknown: ['fit-unknown', 'Size unknown'] };
+
+  async function openModels() {
+    $('models').showModal();
+    $('memBox').textContent = 'Checking this computer…';
+    await loadModels(false);
+  }
+  async function loadModels(refresh) {
+    try {
+      M = await api('models', null, refresh ? '&refresh=1' : '');
+      fillMem(); fillList(); fillInstalled(); showJob(M.job);
+      if (M.job && ['queued', 'downloading', 'checking', 'installing'].includes(M.job.stage)) pollJob();
+    } catch (e) { $('memBox').textContent = e.message; }
+  }
+  function fillMem() {
+    const m = M.memory;
+    $('memBox').innerHTML = `
+      <div class="memgrid">
+        <div><span>Memory (RAM)</span><b>${m.total_gb} GB</b></div>
+        <div><span>Free for a model</span><b>${m.usable_gb} GB</b></div>
+        ${m.vram_gb ? `<div><span>Graphics memory</span><b>${m.vram_gb} GB</b></div>` : ''}
+        <div><span>Free disk space</span><b>${m.disk_free_gb ?? '?'} GB</b></div>
+      </div>
+      <p class="rec">${esc(m.recommendation)}</p>
+      <p class="hint">“Free for a model” is the memory available now, plus the model the AI already has loaded, minus ${m.reserve_gb} GB kept for the desktop, browser and database. Each model also needs memory for the conversation (about 0.3 GB per billion parameters at ${(m.context / 1024) | 0}K).</p>`;
+  }
+  function fillList() {
+    const c = M.catalog;
+    $('catalogNote').innerHTML = c.error ? `⚠ ${esc(c.error)}${M.list.length ? ' Showing the last copy.' : ''}`
+      : `IPRPS AI models from <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url.replace(/^https:\/\//, ''))}</a>` + (c.checked ? ` · checked ${new Date(c.checked * 1000).toLocaleString()}` : '');
+    $('modelsRestore').hidden = !c.hidden;
+    $('modelsRestore').textContent = `Show hidden IPRPS models (${c.hidden})`;
+    const ul = $('modelList'); ul.innerHTML = '';
+    if (!M.list.length) ul.innerHTML = '<li class="empty">No models on the list yet. Add a GGUF model below, or refresh the IPRPS list.</li>';
+    const busyJob = M.job && ['queued', 'downloading', 'checking', 'installing'].includes(M.job.stage);
+    for (const m of M.list) {
+      const [cls, label] = FIT[m.fit] || FIT.unknown;
+      const li = document.createElement('li');
+      const facts = [m.params_b ? m.params_b + 'B' : '', m.quant, m.size ? gb(m.size) : '', m.need_gb ? `needs ~${m.need_gb} GB memory` : '',
+                     m.template !== 'auto' ? { llama3: 'Llama 3 format', chatml: 'ChatML', gemma: 'Gemma', phi3: 'Phi-3', mistral: 'Mistral' }[m.template] : ''].filter(Boolean).join(' · ');
+      li.innerHTML = `<div class="mtop"><b>${esc(m.name)}</b> ${m.source === 'custom' ? '<span class="tag">Added by you</span>' : '<span class="tag iprps">IPRPS</span>'}
+          ${m.purpose === 'session-master' ? '<span class="tag">AI Session Master</span>' : ''} <span class="fit ${cls}">${label}</span></div>
+        <div class="hint">${esc(facts)}${m.released ? ' · ' + esc(m.released) : ''}</div>
+        ${m.description ? `<div class="mdesc">${esc(m.description)}</div>` : ''}
+        <div class="row"></div>`;
+      const row = li.querySelector('.row');
+      const btn = (text, cls, fn, title) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; if (title) b.title = title; b.onclick = fn; row.appendChild(b); return b; };
+      if (m.installed) {
+        const name = m.ollama_name + ':latest';
+        const using = $('model').value === name;
+        btn(using ? 'In use ✓' : 'Use for the Oracle', using ? 'ghost' : '', () => useModel(name)).disabled = using;
+        btn('Remove from computer', 'ghost danger', () => uninstall(m.ollama_name, m.name));
+      } else {
+        const b = btn(m.fit === 'too_big' ? 'Too big to install' : `Download and install${m.size ? ' (' + gb(m.size) + ')' : ''}`, '', () => install(m));
+        b.disabled = busyJob || m.fit === 'too_big';
+      }
+      btn(m.source === 'custom' ? 'Delete from list' : 'Hide from list', 'ghost', () => removeFromList(m), m.source === 'custom' ? '' : 'Hide this IPRPS model; “Show hidden IPRPS models” brings it back');
+      ul.appendChild(li);
+    }
+  }
+  function fillInstalled() {
+    const ul = $('installedList'); ul.innerHTML = '';
+    if (!M.installed.length) { ul.innerHTML = '<li class="empty">None yet.</li>'; return; }
+    for (const m of M.installed) {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="mtop"><b>${esc(m.label)}</b> <code>${esc(m.name)}</code> ${m.present ? '' : '<span class="fit fit-bad">missing from Ollama</span>'}</div><div class="row"></div>`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost danger'; b.textContent = 'Remove from computer';
+      b.onclick = () => uninstall(m.name, m.label);
+      li.querySelector('.row').appendChild(b);
+      ul.appendChild(li);
+    }
+  }
+  async function install(m) {
+    if (m.fit === 'tight' && !confirm(`${m.name} needs about ${m.need_gb} GB of memory and this computer has about ${M.memory.usable_gb} GB free for a model. It may be slow, or fail to load, unless you close other programs. Install it anyway?`)) return;
+    if (M.memory.disk_free_gb !== null && m.size && M.memory.disk_free_gb < m.size * 2.05 / 1073741824 &&
+        !confirm(`Installing needs about ${(m.size * 2.05 / 1073741824).toFixed(1)} GB of free disk space for a short time, and this computer has ${M.memory.disk_free_gb} GB. Try anyway?`)) return;
+    try {
+      const j = await api('model_install', { id: m.id, use: $('useNew').checked, make_default: $('makeDefault').checked });
+      showJob(j.job); pollJob(); fillList();
+      toast('Downloading ' + m.name);
+    } catch (e) { toast(e.message, true); }
+  }
+  function showJob(j) {
+    const box = $('jobBox');
+    if (!j || (['done', 'failed', 'cancelled'].includes(j.stage) && Date.now() / 1000 - j.updated > 600)) { box.hidden = true; return; }
+    box.hidden = false;
+    $('jobName').textContent = j.name;
+    const stage = { queued: 'Starting', downloading: 'Downloading', checking: 'Checking', installing: 'Installing', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' }[j.stage] || j.stage;
+    $('jobStage').textContent = stage;
+    const active = ['queued', 'downloading', 'checking', 'installing'].includes(j.stage);
+    $('jobCancel').hidden = !active || j.stage === 'installing';
+    const bar = $('jobBar');
+    if (j.stage === 'downloading' && j.total) { bar.max = j.total; bar.value = j.bytes; }
+    else if (active) bar.removeAttribute('value'); else { bar.max = 1; bar.value = j.stage === 'done' ? 1 : 0; }
+    let text = j.message || '';
+    if (j.stage === 'downloading') {
+      const secs = Math.max(1, (j.updated || 0) - j.started);
+      const rate = j.bytes / secs;
+      text = `${gb(j.bytes) || '0 GB'}${j.total ? ' of ' + gb(j.total) : ''}` + (rate > 0 ? ` · ${(rate / 1048576).toFixed(1)} MB/s` : '')
+        + (j.total && rate > 0 ? ` · about ${Math.ceil((j.total - j.bytes) / rate / 60)} min left` : '');
+    }
+    $('jobText').textContent = text;
+    box.className = 'jobbox ' + j.stage;
+  }
+  function pollJob() {
+    clearTimeout(jobTimer);
+    jobTimer = setTimeout(async () => {
+      try {
+        const { job } = await api('model_job');
+        showJob(job);
+        if (job && ['queued', 'downloading', 'checking', 'installing'].includes(job.stage)) return pollJob();
+        if (job?.stage === 'done') {
+          toast(job.message);
+          await loadStatus();
+          if (job.use) { fillModels(job.model + ':latest'); updateOnline(); }
+          if ($('models').open) loadModels(false);
+        } else if (job?.stage === 'failed') { toast(job.message, true); if ($('models').open) loadModels(false); }
+      } catch (e) { pollJob(); }
+    }, 1500);
+  }
+  async function useModel(name) {
+    fillModels(name); await chooseModel(); fillList();
+    toast('The Oracle now uses ' + ($('model').selectedOptions[0]?.textContent || name));
+  }
+  async function uninstall(name, label) {
+    if (!confirm(`Remove ${label} from this computer? You can download it again from the list.`)) return;
+    try {
+      await api('model_uninstall', { name });
+      await loadStatus(); await loadModels(false);
+      toast(label + ' removed');
+    } catch (e) { toast(e.message, true); }
+  }
+  async function removeFromList(m) {
+    if (m.source === 'custom' && !confirm(`Delete ${m.name} from your list?` + (m.installed ? ' It stays installed until you remove it from the computer.' : ''))) return;
+    try { await api('model_remove', { id: m.id }); await loadModels(false); } catch (e) { toast(e.message, true); }
+  }
+  async function addModel() {
+    const url = $('addUrl').value.trim();
+    if (!url) return $('addUrl').focus();
+    try {
+      const j = await api('model_add', { url, name: $('addName').value.trim(), template: $('addTemplate').value, params_b: $('addParams').value });
+      $('addUrl').value = ''; $('addName').value = ''; $('addParams').value = ''; $('addTemplate').value = 'auto';
+      await loadModels(false);
+      toast(`Added ${j.entry.name} to your list`);
+    } catch (e) { toast(e.message, true); }
+  }
+
   // ---------------------------------------------------------------- wiring
   function boot(user) {
     $('who').textContent = user.first_name ? `${user.first_name} ${user.last_name || ''}`.trim() : user.username;
@@ -342,6 +498,12 @@
     $('useMemory').onchange = () => store.set('useMemory', $('useMemory').checked ? '1' : '0');
     $('model').onchange = chooseModel;
     $('onlineOpen').onclick = openOnline;
+    $('modelsOpen').onclick = openModels;
+    $('modelsRefresh').onclick = () => loadModels(true);
+    $('modelsRestore').onclick = async () => { try { await api('model_restore', {}); loadModels(false); } catch (e) { toast(e.message, true); } };
+    $('addModel').onclick = addModel;
+    $('addUrl').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addModel(); } };
+    $('jobCancel').onclick = async () => { const id = M?.job?.id; if (!id) return; try { await api('model_cancel', { id }); toast('Cancelling…'); } catch (e) { toast(e.message, true); } };
     $('claudeCheck').onclick = () => checkModels(false);
     $('keySave').onclick = async () => {
       const k = $('keyInput').value.trim(); if (!k) return $('keyInput').focus();
@@ -385,6 +547,7 @@
     $('displayClear').onclick = async () => { try { await api('display_clear', {}); toast('Player display cleared'); } catch (e) { toast(e.message, true); } };
     $('displayOpen').onclick = () => window.open('display.php', 'iprps-player-display', 'popup,width=1280,height=720');
     loadStatus();
+    api('model_job').then(({ job }) => { if (job && ['queued', 'downloading', 'checking', 'installing'].includes(job.stage)) { M = { job }; pollJob(); } }).catch(() => {});
     loadCampaigns().then(() => { loadHistory(); loadMemory(); });
   }
 

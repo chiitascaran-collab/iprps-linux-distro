@@ -21,12 +21,22 @@
 // POST ?action=claude_key_delete
 // POST ?action=claude_check                ask Anthropic for the newest Claude models
 // POST ?action=set_model    {model}        remember this Session Master's model (recaps and sheets use it too)
+// GET  ?action=models[&refresh=1]          the IPRPS model list (infiniteplane.space) plus this SM's own, installed models,
+//                                          this computer's memory and the recommended largest model, the current download
+// POST ?action=model_add    {url, name, template, params_b}   add a GGUF model to this SM's list
+// POST ?action=model_remove {id}           take a model off this SM's list (IPRPS models are hidden, own ones deleted)
+// POST ?action=model_restore               show the hidden IPRPS models again
+// POST ?action=model_install {id, use, make_default}  download a list model and install it in Ollama (runs in the background)
+// GET  ?action=model_job                   progress of this SM's latest download
+// POST ?action=model_cancel {id}           stop a download
+// POST ?action=model_uninstall {name}      remove a model the Oracle installed from this computer
 //
 // "model" is an Ollama name, or "claude:<id>" for Claude (online, the Session Master's own API key; llm.php).
 
 require __DIR__ . '/config.php';
 require __DIR__ . '/prompts.php';
 require __DIR__ . '/llm.php';
+require __DIR__ . '/models.php';
 // Character Sheets (character-sheets/lib.php): the Oracle reads the Session Master's sheets and writes NPC and creature sheets.
 $CS_LIB = getenv('ORACLE_SHEETS_LIB') ?: __DIR__ . '/../character-sheets/lib.php';
 if (is_file($CS_LIB)) require_once $CS_LIB;
@@ -229,7 +239,9 @@ case 'status':
     $chosen = setting_get($db, $UID, 'oracle.model');
     $checked = (int)setting_get($db, $UID, 'oracle.claude_checked', '0');
     $hint = vault_hint($db, $UID, 'anthropic');
-    out(['ok' => true, 'user' => $USER, 'ollama' => $ver['version'] ?? null, 'models' => $models,
+    $labels = [];
+    try { foreach (installed_index() as $n => $m) $labels[$n] = $m['name'] . (isset($m['quant']) ? " · {$m['quant']}" : ''); } catch (Throwable $e) {}
+    out(['ok' => true, 'user' => $USER, 'ollama' => $ver['version'] ?? null, 'models' => $models, 'model_labels' => (object)$labels,
          'default_model' => resolve_model(null, $models), 'iprps_model' => ORACLE_MODEL, 'generators' => $gens,
          'sheets' => function_exists('cs_save'), 'chosen' => $chosen, 'local_upgrade' => $ver ? local_upgrade($models) : null,
          'claude' => ['key' => $hint, 'models' => claude_models($db, $UID), 'checked' => $checked ?: null,
@@ -266,6 +278,79 @@ case 'set_model':
     if ($m === '' || strlen($m) > 120 || preg_match('/\s/', $m)) fail('Choose a model.');
     setting_set($db, $UID, 'oracle.model', $m);
     out(['ok' => true]);
+
+// ---------------------------------------------------------------- model manager (models.php)
+case 'models':
+    try {
+        [$list, $info] = model_list($db, $UID, !empty($_GET['refresh']));
+        $tags = ollama('/api/tags');
+        $mem = memory_report(ollama('/api/ps'));
+        $have = [];
+        foreach ($tags['models'] ?? [] as $m) $have[preg_replace('/:latest$/', '', $m['name'])] = $m['size'] ?? null;
+        $idx = installed_index();
+        foreach ($list as &$m) {
+            $m += model_fit($m, $mem);
+            $m['ollama_name'] = ollama_name($m['id']);
+            $m['installed'] = array_key_exists($m['ollama_name'], $have);
+        }
+        unset($m);
+        $added = [];
+        foreach ($idx as $name => $m) $added[] = ['name' => $name, 'label' => $m['name'], 'quant' => $m['quant'] ?? null,
+            'present' => array_key_exists($name, $have), 'size' => $m['size'] ?? null];
+        $job = job_latest($UID);
+        out(['ok' => true, 'list' => $list, 'catalog' => $info + ['url' => ORACLE_CATALOG_URL], 'memory' => $mem, 'installed' => $added,
+             'ollama' => $tags !== null, 'job' => $job, 'chosen' => setting_get($db, $UID, 'oracle.model')]);
+    } catch (ModelError $e) { fail($e->getMessage(), 500); }
+
+case 'model_add':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST.', 405);
+    try { out(['ok' => true, 'entry' => model_list_add($db, $UID, $in)]); } catch (ModelError $e) { fail($e->getMessage()); }
+
+case 'model_remove':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST.', 405);
+    model_list_remove($db, $UID, (string)($in['id'] ?? ''));
+    out(['ok' => true]);
+
+case 'model_restore':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST.', 405);
+    model_list_restore($db, $UID);
+    out(['ok' => true]);
+
+case 'model_install':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST.', 405);
+    try {
+        if (ollama('/api/version') === null) throw new ModelError('The local AI service (Ollama) is not running. Start it with: sudo systemctl start ollama');
+        [$list] = model_list($db, $UID);
+        $entry = null;
+        foreach ($list as $m) if ($m['id'] === ($in['id'] ?? '')) $entry = $m;
+        if (!$entry) throw new ModelError('That model is not in your list. Refresh the list and try again.');
+        $job = job_start($UID, $entry, !empty($in['use']), !empty($in['make_default']), memory_report(ollama('/api/ps')));
+    } catch (ModelError $e) { fail($e->getMessage()); }
+    run_after_response(['ok' => true, 'job' => $job], $job['id']);
+
+case 'model_job':
+    try {
+        $job = job_latest($UID);
+        if ($job && $job['stage'] === 'done' && !empty($job['use']) && empty($job['applied'])) {
+            setting_set($db, $UID, 'oracle.model', $job['model'] . ':latest');
+            $job['applied'] = true; job_put($job);
+        }
+        out(['ok' => true, 'job' => $job]);
+    } catch (ModelError $e) { fail($e->getMessage(), 500); }
+
+case 'model_cancel':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST.', 405);
+    try { job_cancel((string)($in['id'] ?? ''), $UID); out(['ok' => true]); } catch (ModelError $e) { fail($e->getMessage()); }
+
+case 'model_uninstall':
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Use POST.', 405);
+    try {
+        $name = preg_replace('/:latest$/', '', (string)($in['name'] ?? ''));
+        model_uninstall($name);
+        $chosen = (string)setting_get($db, $UID, 'oracle.model');
+        if (preg_replace('/:latest$/', '', $chosen) === $name) $db->prepare("DELETE FROM user_settings WHERE user_id = ? AND name = 'oracle.model'")->execute([$UID]);
+        out(['ok' => true]);
+    } catch (ModelError $e) { fail($e->getMessage()); }
 
 case 'campaigns':
     $rows = $db->query("SELECT id, name, setting, status FROM campaigns ORDER BY FIELD(status,'active','planning','paused','finished'), name")->fetchAll();

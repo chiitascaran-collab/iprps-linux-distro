@@ -21,6 +21,7 @@
     <span>Model</span>
     <select id="model"></select>
   </label>
+  <button id="modelsOpen" class="ghost" type="button" title="Download IPRPS AI models and other GGUF models for this computer">Models…</button>
   <button id="onlineOpen" class="ghost" type="button" title="Claude (online): API key and models">Online AI…</button>
   <span id="status" class="pill">Connecting…</span>
   <div class="spacer"></div>
@@ -109,6 +110,56 @@
       <span id="claudeChecked" class="hint"></span>
     </div>
     <p class="hint">When Anthropic releases a new Haiku, Sonnet, Opus or Fable, <b>Check for new models</b> (or the automatic weekly check) puts it in the Model menu. No IPRPS update is needed.</p>
+    <div class="row end"><button value="close">Close</button></div>
+  </form>
+</dialog>
+
+<dialog id="models" class="online models">
+  <form method="dialog" class="online-in">
+    <h2>AI models on this computer</h2>
+    <p>Download IPRPS AI models from <b>infiniteplane.space</b>, or any model in <b>GGUF</b> format, and use them for the Oracle. Models run here, offline and private.</p>
+
+    <h3>This computer</h3>
+    <div id="memBox" class="membox"></div>
+
+    <div id="jobBox" class="jobbox" hidden>
+      <div class="jobhead"><b id="jobName"></b> <span id="jobStage" class="hint"></span></div>
+      <progress id="jobBar" max="1" value="0"></progress>
+      <div class="row"><span id="jobText" class="hint"></span><span class="spacer"></span><button id="jobCancel" type="button" class="ghost danger">Cancel</button></div>
+    </div>
+
+    <h3>Your model list</h3>
+    <p id="catalogNote" class="hint"></p>
+    <ul id="modelList" class="model-list"></ul>
+    <div class="row">
+      <button id="modelsRefresh" type="button" class="ghost">Refresh the IPRPS list</button>
+      <button id="modelsRestore" type="button" class="ghost" hidden>Show hidden IPRPS models</button>
+      <label class="check"><input id="useNew" type="checkbox" checked> Use a model for my Oracle when it's installed</label>
+      <label class="check"><input id="makeDefault" type="checkbox"> Also make it this computer's default (iprps-storyteller)</label>
+    </div>
+
+    <h3>Add a GGUF model</h3>
+    <p class="hint">Paste the address of a <b>.gguf</b> file, for example from Hugging Face (a page link like <code>…/blob/main/model.gguf</code> is changed to its download link). It goes on your list; install it from there.</p>
+    <div class="row">
+      <input id="addUrl" type="url" placeholder="https://…/model.Q4_K_M.gguf" spellcheck="false">
+    </div>
+    <div class="row">
+      <input id="addName" type="text" placeholder="Name (optional)">
+      <select id="addTemplate" title="Chat format">
+        <option value="auto">Chat format: automatic</option>
+        <option value="llama3">Llama 3 (Llama 3.x, IPRPS models)</option>
+        <option value="chatml">ChatML (Qwen, Hermes…)</option>
+        <option value="gemma">Gemma</option>
+        <option value="phi3">Phi-3 / Phi-4 mini</option>
+        <option value="mistral">Mistral</option>
+      </select>
+      <input id="addParams" type="number" min="0.1" max="1000" step="0.1" placeholder="Size in B (optional)" title="Billions of parameters, if the file name doesn't say">
+      <button id="addModel" type="button">Add to my list</button>
+    </div>
+
+    <h3>Installed from the Oracle</h3>
+    <ul id="installedList" class="model-list small"></ul>
+    <p class="hint">The IPRPS default model, <b>iprps-storyteller</b>, isn't listed here; <code>sudo iprps-ai-model reset</code> puts it back to the IPRPS OS original.</p>
     <div class="row end"><button value="close">Close</button></div>
   </form>
 </dialog>
