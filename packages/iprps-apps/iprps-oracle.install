@@ -13,5 +13,11 @@ _model_note() {
   return 0
 }
 
-post_install() { _model_note; }
-post_upgrade() { _model_note; }
+# Models… in the Oracle keeps its model list, downloads and install records here (written by the web server)
+_data_dir() {
+  install -dm700 -o apache -g apache /var/lib/iprps-oracle /var/lib/iprps-oracle/jobs /var/lib/iprps-oracle/downloads 2>/dev/null || true
+  rm -f /var/lib/iprps-oracle/downloads/*.part 2>/dev/null || true
+}
+
+post_install() { _data_dir; _model_note; }
+post_upgrade() { _data_dir; _model_note; }

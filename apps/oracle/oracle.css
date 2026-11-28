@@ -154,3 +154,36 @@ dialog.online::backdrop { background: rgba(0,0,0,.55); }
 .claude-list li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line, #334); font-size: .9rem; }
 .claude-list li span:last-child { color: var(--dim); text-align: right; }
 .claude-list code { font-size: .8rem; }
+
+/* ---------------------------------------------------------------- Models dialog */
+dialog.models { max-width: 760px; }
+.membox { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.memgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.memgrid div { display: flex; flex-direction: column; }
+.memgrid span { font-size: .78rem; color: var(--dim); }
+.memgrid b { font-size: 1.15rem; color: var(--gold2); }
+.membox .rec { margin-top: 8px; font-weight: 600; color: var(--text); }
+.jobbox { margin: 12px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--teal); background: rgba(79,195,199,.08); }
+.jobbox.failed, .jobbox.cancelled { border-color: var(--bad); background: rgba(224,103,95,.08); }
+.jobbox.done { border-color: var(--ok); background: rgba(111,207,142,.08); }
+.jobbox progress { width: 100%; height: 10px; margin: 6px 0 2px; accent-color: var(--teal); }
+.jobbox .spacer, .online-in .spacer { flex: 1; }
+.model-list { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+.model-list li { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
+.model-list li.empty { color: var(--dim); font-style: italic; }
+.model-list.small { max-height: 180px; }
+.model-list .row { margin: 6px 0 0; }
+.model-list .mdesc { margin-top: 4px; font-size: .88rem; line-height: 1.4; }
+.mtop { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.tag { font-size: .72rem; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); }
+.tag.iprps { border-color: var(--gold); color: var(--gold2); }
+.fit { font-size: .74rem; padding: 1px 8px; border-radius: 99px; margin-left: auto; }
+.fit-good { background: rgba(111,207,142,.15); color: var(--ok); }
+.fit-tight { background: rgba(217,180,90,.15); color: var(--gold2); }
+.fit-bad { background: rgba(224,103,95,.15); color: var(--bad); }
+.fit-unknown { background: rgba(154,160,191,.12); color: var(--dim); }
+.online-in .check { display: flex; gap: 6px; align-items: center; font-size: .86rem; color: var(--dim); }
+.online-in .check input { flex: none; }
+.online-in select { max-width: 100%; }
+.online-in input[type=number] { flex: 0 1 170px; }
+button.danger { color: var(--bad); }
