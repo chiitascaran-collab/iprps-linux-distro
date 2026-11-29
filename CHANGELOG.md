@@ -5,6 +5,12 @@
 - **IPRPS Oracle:** after an update the Oracle shows the new version straight away. `apps/oracle/index.php` (new) serves the page with `Cache-Control: no-cache` and gives its `.css` and `.js` files `?v=<date>` addresses, so the browser can't show the old page or old scripts. (Before, Models… only appeared after Ctrl+Shift+R.)
 - **Release Desk:** the "Test the update in the VM" step says to reload an app with Ctrl+Shift+R if it still looks like the old version.
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
+- **Guides updated for Models…, the reload fix and the Git changes:**
+  - Session Master manual: Chapter 8 "More AI models: Models…" with a screenshot and a ninth walkthrough (download an IPRPS model), quick-reference and troubleshooting rows (too big, offline, disk space, an app that looks unchanged after an update), glossary (GGUF, parameters, Q4_K_M/Q8_0), the Updates tip; website, Word and PDF (42 pages) rebuilt.
+  - Overview (and its PDF): Models… in the Oracle section, the roadmap and a new FAQ answer. Walkthrough (and PDF): troubleshooting rows. ROADMAP and BUILD-STATUS.
+  - Build guide (and template, Word): Part 15 step 11 "More models: Models…" and the page-after-an-update note; 17.7 "Before each task: git pull", and new problems (Git identity, a stale local copy, a commit from the build image's copy).
+  - GITHUB-SETUP: what `.gitignore` blocks, and *Git in Debian* (name, email, token) for the Release Desk. USEFUL-COMMANDS and the Release Desk README: `git pull` first, commit from `G:\IPRPS\iprps-os`, the Oracle's model commands.
+  - `ai/models-site`: sample names start with "Llama" (Llama 3.2 license), and the page says "Built with Llama" for Llama models.
 
 ## 2026-11-28
 

@@ -60,7 +60,7 @@ New apps and fixes now go out through **IPRPS Updates** (pacman, signed reposito
 | Web stack | Apache (127.0.0.1 only) + PHP-FPM + MariaDB (`skip-networking`) |
 | Package manager | **pacman**: signed repository on infiniteplane.space, edition packages (`iprps-lite`, `-medium`, `-advanced`) so new apps arrive with updates; retired apps removed by IPRPS Updates |
 | Browsers | Firefox (Lite); ungoogled-chromium as the default on Medium and Advanced |
-| Local AI | IPRPS Oracle (Medium, Advanced): Ollama with Llama 3.2 3B Instruct (Q8_0), Vulkan for AMD/Intel GPUs; optional Claude with the Session Master's own key |
+| Local AI | IPRPS Oracle (Medium, Advanced): Ollama with Llama 3.2 3B Instruct (Q8_0), Vulkan for AMD/Intel GPUs; optional Claude with the Session Master's own key; **Models…** downloads IPRPS AI models and other GGUF models, with a memory check (`docs/ORACLE-MODELS.md`) |
 | Remote players | IPRPS Table on the LAN; for other cities: IPRPS Link (browser only, the Session Master's own relay) or Tailscale (Appendix G) |
 | Lite music player | Parole; Session Master Mode plays ambience with mpv. No Audacious / Qt 6 |
 | Distribution | `iprps-os-1.0-<edition>.img.xz` (recommended) + live `.iso` + checksums; complete corresponding source per release |

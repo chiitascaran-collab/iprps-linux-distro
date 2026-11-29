@@ -58,8 +58,21 @@ The repository lives on the G: drive (`/mnt/g/IPRPS/iprps-os`).
 ```bash
 cd /mnt/g/IPRPS/iprps-os
 ls artwork/icons/*.png | wc -l        # 72 (the repository zip includes them)
+git pull                             # before every Release Desk task
 git status
 git add -A && git commit -m "Update IPRPS OS" && git push
+```
+
+Commit here, not in the build image's copy (`/build/src/iprps-os`). Git in Debian needs your name and a GitHub login once (GITHUB-SETUP.md, *Git in Debian*); until then, run the last two lines from a Windows terminal in `G:\IPRPS\iprps-os`.
+
+**The Oracle's AI models (on an IPRPS OS computer):**
+
+```bash
+ollama list                          # installed models (Models… names them iprps-<id>)
+iprps-ai-model status                # the default model, iprps-storyteller
+sudo iprps-ai-model reset            # the default back to the IPRPS OS original
+ls -l /var/lib/iprps-oracle          # Models…: list cache, downloads, install records
+free -h                              # memory; Models… shows what fits
 ```
 
 ## C.4 Debian ↔ a running test VM (SSH)

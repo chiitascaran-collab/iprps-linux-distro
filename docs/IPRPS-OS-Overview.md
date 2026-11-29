@@ -191,6 +191,7 @@ The **IPRPS Oracle** is a storyteller AI for Session Masters. Its model, **Llama
 - **Character sheets:** **NPC sheet** and **Creature sheet** write complete IPRPS sheets and save them to Character Sheets. Name a character in your message and the Oracle reads their sheet.
 - **It knows your campaign.** It reads the campaign, its latest sessions and log, NPCs, open quests, characters, character sheets and facts you pin.
 - **Show players** sends a description to the player display.
+- **More models: Models….** Download the **IPRPS AI models** trained on the Infinite Plane Role Playing System (from **infiniteplane.space/iprps-ai-models**), or any other model in GGUF format, and use it for your Oracle. Models… shows how much memory your computer has free and the largest model it can run, marks each model *Fits well*, *Tight* or *Too big*, and downloads in the background. Each Session Master keeps their own list.
 - **Optional: Claude online.** For faster, richer answers, choose **Claude Haiku, Sonnet, Opus or Fable** in the Oracle's Model menu. This needs internet and your own Anthropic API key (**Online AI…**), and Anthropic charges your account for each reply. While Claude is chosen, your message and campaign memory go to Anthropic, and the Oracle says so on screen. **Check for new models** adds new Claude releases to the menu without an update.
 
 ![The IPRPS Oracle: quick generators, character sheets and campaign memory on the left, the conversation on the right](images/oracle.jpg "w=6.5")
@@ -343,7 +344,7 @@ These are plans, not promises, and dates aren't set; each release's notes say wh
 2. **AI Session Master:** one app as the entry point to AI profiles, profile patches, session run patches and capstones. It arrives first as an update through IPRPS Updates, then comes included in **version 1.1** of Medium and Advanced.
 3. **IPRPS CD/DVD Player** for music and video discs at the table: the same way, first as an update, then included in version 1.1 of Medium and Advanced.
 4. **More optional software** through IPRPS Updates, such as Advanced's creative apps for Medium, and the Oracle for Lite on 16 GB machines.
-5. **A custom-trained IPRPS model** for the Oracle, which can replace the bundled one without changing the app.
+5. **Custom-trained IPRPS models** for the Oracle and the AI Session Master. The Oracle's **Models…** downloads them from infiniteplane.space as they are released, next to the bundled model.
 6. **A persistent live USB** that keeps your changes, and a graphical installer.
 
 Follow infiniteplane.space and the GitHub repository for announcements.
@@ -365,6 +366,8 @@ Follow infiniteplane.space and the GitHub repository for announcements.
 **Does it need the internet?** No, not for running games. The Hub, the IPRPS Table, the session tools, the Soundboard, IPRPS Writer and the IPRPS Oracle (with its local model) all work offline. You need internet to download IPRPS OS, for updates, for the Oracle's optional Claude models, and for the online AI apps (Genesis Character Engine, Writing Assistant).
 
 **How is the IPRPS Oracle different from the online AI apps?** The Oracle's own model runs on your computer, needs no account or key, and keeps your campaign private. You can also point the Oracle at Claude, a larger AI service over the internet, with your own API key, the same way the online apps work.
+
+**Which AI model can my computer run?** Open the Oracle's **Models…**. It shows the memory free for a model and the largest model size that fits (for example *up to about 7B parameters at Q4_K_M*), and marks every model on the list. On computers without a graphics card, 3B–4B models answer the quickest.
 
 **Can the Oracle be faster?** On a computer without a usable graphics chip, a long NPC can take a minute or more with the local model. Choosing a Claude model makes answers arrive in seconds (online, with your own key). The build guide's Part 15 also lists settings that speed up the local model.
 

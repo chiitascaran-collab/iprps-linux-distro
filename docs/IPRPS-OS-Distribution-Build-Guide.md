@@ -22679,7 +22679,7 @@ update-desktop-database /usr/share/applications
 | **IPRPS Media Player** | Music, ambience, CDs and DVDs; IPRPS radio | Exists (Electron + libVLC) | — | ✔ | ✔ |
 | **Genesis Character Engine** | AI character reference sheets | Exists (needs internet + API key) | — | ✔ | ✔ |
 | **Infinite Plane Writing Assistant** | Writing help for campaigns and lore | Exists (needs internet + API key) | — | ✔ | ✔ |
-| **IPRPS Oracle** | Local AI for the Session Master: chat, quick generators (NPC, location, loot, encounter, plot hook, names, read-aloud), campaign memory, save to the campaign, show on the player display | Exists (`oracle/`, Part 15) | — | ✔ | ✔ |
+| **IPRPS Oracle** | Local AI for the Session Master: chat, quick generators (NPC, location, loot, encounter, plot hook, names, read-aloud), campaign memory, save to the campaign, show on the player display; **Models…** downloads IPRPS AI models and other GGUF models | Exists (`oracle/`, Part 15) | — | ✔ | ✔ |
 | **Soundboard** | One-click sound effects and ambience: built-in sounds made by the computer, your own files, boards and hotkeys; plays files on the Table too | Exists (`soundboard/`, 12.11) | ✔ | ✔ | ✔ |
 | **IPRPS Updates** | Security fixes, new app versions and optional software, installed without reinstalling (pacman); Hub tile, notifications | Exists (`iprps-base`, 12.12) | ✔ | ✔ | ✔ |
 | **IPRPS File Viewer** | Open and check `.iprps`, `.ipai`, `.srpatch` and `.capstone`/`.pcapstone` files; import sheets | Exists (`file-viewer/`, 12.10) | ✔ | ✔ | ✔ |
@@ -29368,7 +29368,7 @@ Medium and Advanced include a **local AI** for Session Masters: the **IPRPS Orac
 
 The local model needs about **5 GB of free memory** while answering, so 8 GB machines work (16 GB is comfortable). Graphics cards help through **Vulkan** (AMD and Intel, with Mesa's drivers from Stage B); without a usable GPU it runs on the processor, more slowly. **NVIDIA** acceleration needs NVIDIA's own driver, which IPRPS OS can't ship; it runs on the processor there.
 
-Later, a **custom-trained IPRPS model** replaces the bundled one with one command (`iprps-ai-model install`, below); the app keeps working unchanged because it always asks for the model named `iprps-storyteller`.
+Custom-trained **IPRPS AI models** come two ways: each Session Master can download them in the Oracle's **Models…** (step 11), and `iprps-ai-model install` (below) makes one the computer's default; the app keeps working unchanged because it always asks for the model named `iprps-storyteller` unless the Session Master chooses another.
 
 > **Warning:** **Llama's license terms.** Llama 3.2 comes under the *Llama 3.2 Community License*, not an open-source license. Shipping it in IPRPS OS requires three things, all handled in this part: a copy of the license with the model (`LICENSE-llama3.2.txt`, step 6), the notice *"Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved."* (`ai/NOTICE`), and **"Built with Llama"** shown in the product or its documentation (the Oracle shows it, with a **Licenses** page, and so do the Overview and the manual). Users agree to Meta's Acceptable Use Policy (https://www.llama.com/llama3_2/use-policy). A model **trained** from Llama or its outputs must have a name that starts with "Llama" (see the custom-model tip below).
 
@@ -29575,6 +29575,20 @@ Then open **IPRPS Oracle** from the menu (or Session Master Mode): it asks for t
 | **Where it's set** | `/srv/www/iprps/oracle/llm.php`: the address, API version (`2023-06-01`), the longest reply (`CLAUDE_MAX_TOKENS`, 2048) and the check interval. Override any of them in `config.php` with `define(...)`. |
 
 **Test Claude** (needs internet and a key; skip it otherwise): **Online AI…**, add the key: the list shows four models with their IDs. Choose a Claude model, click **NPC**: the top bar shows **Online · Claude …** in teal, the notice appears, and the answer arrives within seconds. Choose `iprps-storyteller` again and the notice disappears.
+
+**11. More models: Models…** The Oracle's **Models…** (top bar) lets each Session Master download the **IPRPS AI models** from `https://infiniteplane.space/iprps-ai-models/`, or any GGUF model by its address, and use it in their Oracle. It installs through Ollama's own API, so the web server needs no `sudo`.
+
+| | |
+|---|---|
+| **This computer** | Total memory, the memory free for a model (available memory, plus the model Ollama has loaded, minus 1.5 GB for the desktop, browser and database), graphics memory (AMD and Intel Arc), free disk space, and the largest model size that fits at Q4_K_M and Q8_0. Each model gets **Fits well**, **Tight** or **Too big**; a model that is too big can't be installed |
+| **The list** | The site's `?format=json` list (then `models.json`, then the `.gguf` links on the folder's page), cached for an hour in `/var/lib/iprps-oracle/catalog.json`. Each Session Master can hide IPRPS models and add their own (setting `oracle.model_list`) |
+| **Installing** | One download at a time, in the background (PHP-FPM keeps working after the page has its answer), with progress and **Cancel**. The file must be GGUF (and match the list's SHA-256 when given); its chat format (Llama 3, ChatML, Gemma, Phi-3, Mistral) is read from the file. It becomes the Ollama model `iprps-<id>`, optionally also `iprps-storyteller` (**Also make it this computer's default**) |
+| **Files** | `models.php`, `gguf.php`, `model-worker.php` in `/srv/www/iprps/oracle`; data in `/var/lib/iprps-oracle` (made by the `iprps-oracle` package, owned by `apache`, mode 700). Settings `ORACLE_CATALOG_URL`, `ORACLE_DATA_DIR`, `ORACLE_RESERVE_GB` (optional, in `config.php`) |
+| **The website folder** | `ai/models-site/` (`index.php`, `gguf.php`, `models.json`): upload it next to the `.gguf` files. Models trained from Llama keep the Llama license: their names start with "Llama" |
+
+Test it: in the test VM, open the Oracle, **Models…**, check the memory line, download the smallest IPRPS model with **Use a model for my Oracle** ticked, and ask it a question. Details: `docs/ORACLE-MODELS.md`.
+
+> **Side note:** **The page after an update.** The Oracle opens through `index.php`, which sends `Cache-Control: no-cache` and gives `oracle.css`, `markdown.js` and `oracle.js` a `?v=<date>` address, so a browser shows a new version at once. Other apps open their `index.html` directly; after their updates a Session Master may need **Ctrl+Shift+R**.
 
 > **Side note:** **An installed computer.** IPRPS Updates brings the new Oracle (with Claude) like any app update. The new local model is a separate 3.4 GB download: the update leaves the current model working, the Oracle shows *A new local model is ready*, and the Session Master runs `sudo iprps-ai-model upgrade` once. It downloads Llama 3.2, rebuilds `iprps-storyteller`, writes `LICENSE-llama3.2.txt`, and offers to delete the old model.
 
@@ -30251,6 +30265,8 @@ bash /mnt/g/IPRPS/iprps-os/tools/release-desk/iprps-desk install
 
 Open the build image first (`bash /root/iprps-enter.sh`): from DEBIAN ROOT the Desk runs the BUILDER and IPRPS CHROOT steps inside it. Tasks are saved in `/build/.iprps-desk`, which all three windows see.
 
+**Before each task: bring your repository up to date. [WINDOWS]** In `G:\IPRPS\iprps-os`: `git pull`. The Desk builds from that folder, so a copy that is behind GitHub builds the old app under the new version number. After the task, commit and push from the same folder (the Desk's last step, or a Windows terminal), never from the build image's copy.
+
 **Folders** (its third tab) sets where your repository, the incoming folder for new app versions, the upload folders and the build image are. Windows paths work. The defaults are the ones in this guide.
 
 | Problem | Fix |
@@ -30260,7 +30276,10 @@ Open the build image first (`bash /root/iprps-enter.sh`): from DEBIAN ROOT the D
 | The page says *Open the Desk with its link* | Open the link that starts with `http://127.0.0.1:7791/#k=`, shown in the Desk's window; it changes each time the Desk starts |
 | *The build image is not open* | `bash /root/iprps-enter.sh` in the IPRPS CHROOT window |
 | The signing step fails with a GnuPG *pinentry* or *passphrase* error | GnuPG needs a terminal for the passphrase: run that step from `iprps-desk menu` in DEBIAN ROOT, or copy its command there, then **Mark done** |
-| *git push*: *could not read Username* / authentication failed | The Desk runs Git as the folder's owner (`chiita`): set up Git's login for that user once (GITHUB-SETUP.md), or run the step from a terminal |
+| *git push*: *could not read Username* / authentication failed | The Desk runs Git as the folder's owner (`chiita`): set up Git's login for that user once (GITHUB-SETUP.md, *Git in Debian*), or run the step from a Windows terminal in `G:\IPRPS\iprps-os` |
+| *Author identity unknown* / *empty ident name* | Git in Debian doesn't know your name yet: GITHUB-SETUP.md, *Git in Debian* (two `git config` lines), or commit from Windows |
+| The update installs but the app hasn't changed | The local copy was behind GitHub when the Desk built it: before each task run `git pull` in `G:\IPRPS\iprps-os` and check that the app's new files are there. If the files are right, the browser kept the old page: **Ctrl+Shift+R** |
+| A commit lists hundreds of files, or `pkg/` folders | It ran in the build image's copy (`/build/src/iprps-os`, BUILDER), not your repository. Don't push it; remove that copy's old Git folder once (`rm -rf /build/src/iprps-os/.git` in IPRPS CHROOT) and commit from `G:\IPRPS\iprps-os`. `.gitignore` keeps build output and `.gguf` files out |
 | A password check stops on an example value | **Mark as safe** (recorded in `.iprps-desk-allow`) |
 
 ---
@@ -30273,7 +30292,7 @@ The local AI is part of 1.0: the **IPRPS Oracle** with Ollama and the bundled `i
 
 | Next step | Notes |
 |---|---|
-| A custom-trained IPRPS model | `iprps-ai-model` (Part 15) installs it in place of the bundled model; the Oracle doesn't change |
+| A custom-trained IPRPS model | **Models…** in the Oracle downloads IPRPS AI models from infiniteplane.space (Part 15, step 11); `iprps-ai-model` (Part 15) makes one the default in place of the bundled model |
 | Larger optional models | Downloaded on demand for 16 GB+ machines, rather than shipped in the image |
 | The Hub's campaign tools | Session log, NPC and quest screens give the Oracle more campaign context |
 | The IPRPS Table | Oracle descriptions sent straight to players' devices, as they are to the player display |

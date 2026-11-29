@@ -38,4 +38,4 @@ Needs Ollama 0.5.5 or newer (the `/api/create` with `files`).
 
 ## The model folder on infiniteplane.space
 
-`ai/models-site/` has the files for the folder: see its README.
+`ai/models-site/` has the files for the folder: see its README. Models trained from Llama 3.2 keep its license: their names start with "Llama" (for example `Llama-IPRPS-Oracle-3B.Q4_K_M.gguf`), the Llama license and notice go with them, and the folder's page says "Built with Llama".
