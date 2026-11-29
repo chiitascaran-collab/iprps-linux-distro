@@ -19,3 +19,12 @@ __pycache__/
 *.pyc
 node_modules/
 blfs-full.xml
+# makepkg output in package folders (built in the build image; never commit)
+packages/*/pkg/
+packages/*/src/
+*.pkg.tar.zst
+*.pkg.tar.zst.sig
+*.tar.zst
+# AI model files (published on infiniteplane.space/iprps-ai-models, not in git)
+*.gguf
+tests/oracle-models/site/
