@@ -1,7 +1,12 @@
 # Changelog
 
+## 2026-11-29
+
+- Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
+
 ## 2026-11-28
 
+- Update IPRPS Oracle (iprps-oracle 2026.11.28-1)
 - **IPRPS Oracle, Models… (new):** each Session Master can download and use more local AI models.
   - The list comes from `https://infiniteplane.space/iprps-ai-models/` (the IPRPS models for the Oracle and, later, the AI Session Master). Each Session Master can hide IPRPS models and add any GGUF model by its address (Hugging Face page links are changed to download links).
   - **This computer** shows the memory free for a model, graphics memory and disk space, and recommends the largest model size that fits (at Q4_K_M and Q8_0). Every model gets a badge: Fits well, Tight or Too big; models that are too big can't be installed.
