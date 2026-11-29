@@ -2,6 +2,8 @@
 
 ## 2026-11-29
 
+- **IPRPS Oracle:** after an update the Oracle shows the new version straight away. `apps/oracle/index.php` (new) serves the page with `Cache-Control: no-cache` and gives its `.css` and `.js` files `?v=<date>` addresses, so the browser can't show the old page or old scripts. (Before, Models… only appeared after Ctrl+Shift+R.)
+- **Release Desk:** the "Test the update in the VM" step says to reload an app with Ctrl+Shift+R if it still looks like the old version.
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
 
 ## 2026-11-28
