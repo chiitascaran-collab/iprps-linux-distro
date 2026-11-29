@@ -314,7 +314,8 @@ Let the players decide. Send each choice's outcome as a **text card**:
 | "That join code is not right" | Read the code from the console again, or scan the QR code instead. If you made a **New code**, the old one no longer works. |
 | A player hears nothing | They need to tap **Tap to turn on the table sound** once, and check their volume. |
 | Someone joined who shouldn't have | **Remove** them under **At the table**, make a **New code**, and tick **Lock**. |
-| The Oracle is slow | Its first answer loads the model; later ones are quicker. Close large programs you aren't using. |
+| The Oracle is slow | Its first answer loads the model; later ones are quicker. Close large programs you aren't using. **Models…** shows the largest model your computer runs well; smaller models answer sooner. |
+| An app looks the same after an update | The browser kept the old page: close the app's window, open it again and press **Ctrl+Shift+R**. |
 | A player closed their browser | They open the address again; they're still at the table with the same name and history. |
 
 ## Glossary

@@ -100,5 +100,8 @@ In IPRPS OS, open the <b>IPRPS Oracle</b> and choose <b>Models…</b> to downloa
   <?php if (!empty($m['sha256'])): ?><div class="facts">SHA-256 <code><?= $h($m['sha256']) ?></code></div><?php endif; ?>
 </div>
 <?php endforeach; ?>
+<?php if (array_filter($models, fn($m) => ($m['architecture'] ?? '') === 'llama' || stripos($m['file'], 'llama') !== false)): ?>
+<p class="facts"><b>Built with Llama.</b> Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.<?php if (is_file(__DIR__ . '/LICENSE-llama3.2.txt')): ?> <a href="LICENSE-llama3.2.txt">License</a>.<?php endif; ?></p>
+<?php endif; ?>
 <p class="facts">For programs: <a href="?format=json">this list as JSON</a>.</p>
 </main></body></html>

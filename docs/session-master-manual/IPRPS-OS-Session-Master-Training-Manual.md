@@ -37,7 +37,7 @@ If you have run the walkthrough adventure *Fog on Pier Nine*, you already know t
 | 5. Roll the IPRPS way | Read checks, bands and BTN | 15 minutes |
 | 6. Run a fight | Track initiative, HP, AR and conditions | 20 minutes |
 | 7. Set the mood | Use the Soundboard and the Table's sound | 10 minutes |
-| 8. Ask the IPRPS Oracle | Improvise NPCs and scenes with private AI | 15 minutes |
+| 8. Ask the IPRPS Oracle | Improvise NPCs and scenes with private AI, and add more AI models | 25 minutes |
 | 9. Wrap up the night | Write the recap and track XP | 10 minutes |
 | 10. Keep it running | Install updates and invite remote players | 10 minutes |
 
@@ -496,6 +496,38 @@ Every answer has three parts:
 >
 > **Check:** the new sheet appears in Character Sheets under **NPCs**, ready to add to a fight.
 
+### More AI models: Models…
+
+The Oracle comes with one local model. **Models…** in the top bar lets you add more. You can download the **IPRPS AI models**, which are trained on the Infinite Plane Role Playing System, from **infiniteplane.space/iprps-ai-models**. You can also add any other model in **GGUF** format, the file type local AI models come in.
+
+![Models…: what this computer can run, and your model list with a badge for each model](images/oracle-models.jpg "w=4.6")
+
+**What it shows you:**
+
+- **This computer.** How much memory (RAM) your computer has, how much is free for a model, and the free disk space. Below that, a line like *This computer can run models up to about 8B parameters at Q4_K_M*. **8B** means 8 billion parameters: bigger models write better but need more memory and answer more slowly. **Q4_K_M** and **Q8_0** are two sizes of the same model: Q4_K_M is smaller and quicker, Q8_0 is a little better.
+- **Your model list.** Every model has a badge. **Fits well** means it runs fine. **Tight** means close other programs first. **Too big** means your computer can't run it, so it can't be installed.
+
+**Your own list.** Every Session Master has their own list. **Hide from list** takes an IPRPS model off your list, and **Show hidden IPRPS models** brings it back. To add another model, paste the address of its `.gguf` file under **Add a GGUF model** and choose **Add to my list**. A Hugging Face page address works too. **Delete from list** removes a model you added.
+
+> **Walkthrough: download an IPRPS model**
+>
+> 1. Open the **IPRPS Oracle** and choose **Models…**.
+> 2. Read the line under **This computer**. Pick a model marked **Fits well**. If you're not sure, take the smallest one.
+> 3. Leave **Use a model for my Oracle when it's installed** ticked.
+> 4. Choose **Download and install**. A bar shows the progress, the speed and the time left. You can close the window, or even the Oracle; the download keeps going.
+> 5. When it says the model **is installed**, look at the **Model** menu. The new model is there, and it is chosen for you.
+> 6. Ask it a rules question, for example *How is a Mana Pool worked out?*
+>
+> **Check:** the **Model** menu shows the new model's name. To go back, choose **iprps-storyteller**.
+
+**Good to know:**
+
+- One download at a time. **Cancel** stops it.
+- While it installs, a model needs about **twice its size** in free disk space for a moment.
+- **Remove from computer** deletes a model you downloaded, to free disk space. You can download it again any time. The built-in model, **iprps-storyteller**, is always kept.
+- **Also make it this computer's default** makes the new model the one every Session Master on this computer starts with. To undo it, open a terminal and type `sudo iprps-ai-model reset`.
+- The IPRPS models are built from Meta's Llama, so their names start with **Llama** and they are *Built with Llama*. Every model keeps its own license; read it on the page you download it from.
+
 ### Optional: Claude, the online AI
 
 The local model is free and private, but it is slow, especially on older computers. If you have internet, the Oracle can use **Claude**, an AI made by Anthropic, instead. Claude usually answers in seconds and writes richer scenes. You need your own **Anthropic API key**, and Anthropic charges your account a small amount for each answer.
@@ -575,6 +607,8 @@ Updates can also bring **new apps**. The Master Database, the Character Prompt B
 
 > **Tip:** Install updates the day before game night, not an hour before.
 
+If an app still looks the same after an update, your browser kept the old page. Close the app's window, open it again and press **Ctrl+Shift+R**. The Oracle doesn't need this any more.
+
 ### Remote players
 
 A friend who moved away can still join your IPRPS Table. Both computers install **Tailscale**, a free app that links them over the internet with strong encryption. Your friend then joins exactly like a player on your Wi-Fi, at an address your Table console lists. IPRPS OS itself doesn't change.
@@ -621,6 +655,7 @@ Your console stays on your computer only. Turn remote play off when the session 
 | How far is it? | **Measure** tool (**M**) | Map Maker |
 | A quick NPC or place | **NPC**, **Location** | IPRPS Oracle (Medium and up) |
 | A faster Oracle | **Model** menu → a Claude model (online, your key) | IPRPS Oracle, **Online AI…** |
+| Another AI model, or an IPRPS model | **Models…** → **Download and install** | IPRPS Oracle |
 | End of the night | **Draft from the log**, then **Close the table** | Session Log, Table console |
 
 ## Troubleshooting at the table
@@ -637,6 +672,10 @@ Your console stays on your computer only. Turn remote play off when the session 
 | A character isn't in the **From sheets** list | Import their sheet into Character Sheets, and set its campaign to this one |
 | The Oracle is slow | That is normal for an AI on your own computer (Chapter 8, **How fast is it?**). Start Session Master Mode early, **Clear this chat** between scenes, untick **Use campaign memory** for Names and Loot, and prepare NPCs before the game. For answers in seconds, choose a Claude model |
 | The Oracle says *A new local model is ready* | An update brought a new local model. Open a terminal and type `sudo iprps-ai-model upgrade` once (it downloads 3.4 GB). The old model keeps working until then |
+| **Models…** says *Too big for this computer* | Choose a smaller model (fewer **B**), or the **Q4_K_M** version. For a model marked **Tight**, close other programs first |
+| **Models…** can't reach the IPRPS model list | The computer is offline. The list you saw last time stays, and models you already downloaded keep working |
+| A download stopped with *Not enough disk space* | Installing needs about twice the model's size free. Delete files you don't need, or **Remove from computer** a model you don't use |
+| An app looks the same after an update | Your browser kept the old page. Close the app's window, open it again and press **Ctrl+Shift+R** |
 | Claude: *refused the API key*, or *out of credit* | Copy the key again from console.anthropic.com, or add credit to your Anthropic account. The local model always works |
 | The computer is slow right after installing IPRPS OS | This happens only once. It is finishing its setup in the background. Wait for the message **IPRPS OS setup is finished** (10 to 30 minutes), then restart once |
 | The players see an old picture | Choose **Clear screens**, then show the new one |
@@ -656,6 +695,9 @@ Your console stays on your computer only. Turn remote play off when the session 
 | **.ipmap file** | A map saved by Map Maker, to share with another Session Master or open again later |
 | **IPRPS** | The Infinite Plane Role Playing System, by Mythical Legends Publishing |
 | **IPRPS Oracle** | The storyteller AI (Medium and Advanced). Llama 3.2 runs on your computer; Claude is an optional online choice |
+| **GGUF** | The file type local AI models come in. **Models…** in the Oracle downloads them |
+| **Parameters (B)** | How big an AI model is, in billions. 3B is small and quick; 8B writes better but needs more memory |
+| **Q4_K_M, Q8_0** | Two sizes of the same AI model. Q4_K_M is smaller and quicker; Q8_0 is a little better |
 | **API key** | A secret code from a company like Anthropic that lets an app use its online AI and charges your account |
 | **IPRPS Table** | Lets players join from their own devices to chat, roll and see what you share |
 | **Join code** | The six-character code players type to join an open table |
