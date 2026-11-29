@@ -28,3 +28,6 @@ packages/*/src/
 # AI model files (published on infiniteplane.space/iprps-ai-models, not in git)
 *.gguf
 tests/oracle-models/site/
+# The relay's own settings and data on a web server (config.sample.php is the template in git)
+relay/php/config.php
+relay/php/data/

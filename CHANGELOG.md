@@ -9,7 +9,7 @@
   - Remove a model from the computer; the IPRPS default model is kept. The Model menu shows the models' names.
   - New files `apps/oracle/models.php`, `gguf.php` (reads GGUF headers) and `model-worker.php`; new API actions `models`, `model_add`, `model_remove`, `model_restore`, `model_install`, `model_job`, `model_cancel` and `model_uninstall`. The `iprps-oracle` package makes `/var/lib/iprps-oracle`. Guide: `docs/ORACLE-MODELS.md`.
   - Test: `tests/oracle-models/test_models.py` (19 checks, passed). Tested against MariaDB, a stand-in Ollama and model site, with PHP's own server and with PHP-FPM (the page gets its answer at once and the download continues): list, hide, add, restore, memory and fit, install, use, remove, a file that isn't GGUF, a wrong SHA-256, cancel, one download at a time, and the folder-page and `models.json` fallbacks. Not tested with a real Ollama or a real multi-GB download.
-- **`.gitignore`:** build output in package folders (`packages/*/pkg/`, `packages/*/src/`, `*.pkg.tar.zst` and signatures), `.tar.zst` downloads and `.gguf` model files can no longer be committed by accident.
+- **`.gitignore`:** build output in package folders (`packages/*/pkg/`, `packages/*/src/`, `*.pkg.tar.zst` and signatures), `.tar.zst` downloads and `.gguf` model files can no longer be committed by accident. So can the relay's own `relay/php/config.php` and `relay/php/data/` (the template stays `config.sample.php`).
 - **Model folder (`ai/models-site/`, new):** `index.php`, `gguf.php` and a sample `models.json` for `infiniteplane.space/iprps-ai-models`: a page with every model's details and download link, and `?format=json` for the Oracle.
 
 ## 2026-11-24
