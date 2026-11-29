@@ -2,6 +2,7 @@
 
 ## 2026-11-29
 
+- Update IPRPS Oracle (iprps-oracle 2026.11.29-2)
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
 
 ## 2026-11-28

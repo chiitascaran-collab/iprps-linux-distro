@@ -10,7 +10,7 @@ pkgname=(iprps-lib iprps-hub iprps-writer iprps-table iprps-character-creator ip
          iprps-combat iprps-dice iprps-session-log iprps-welcome iprps-file-viewer iprps-soundboard
          iprps-oracle iprps-updates-tile iprps-master-db iprps-character-prompt-builder iprps-map-maker)
 pkgver=2026.11.29
-pkgrel=1
+pkgrel=2
 arch=(any)
 url='https://github.com/chiitascaran-collab/iprps-linux-distro'
 license=(GPL-2.0-only)
