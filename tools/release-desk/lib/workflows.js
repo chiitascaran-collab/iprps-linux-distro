@@ -50,7 +50,7 @@ function stepsPublish(cfg) {
     { id: 'serve', where: 'debian', long: true, optional: true, title: 'Serve the repository to a test VM',
       text: 'Runs until you stop it. In the test VM (a copy of the **last release**, not the build image): `echo \'Server = http://10.0.2.2:8080/$repo/$arch\' | sudo tee /etc/pacman.d/iprps-mirrorlist`', cmd: `${env}${s} serve` },
     { id: 'vm', where: 'vm', optional: true, title: 'Test the update in the VM',
-      text: '1. **IPRPS Updates → Check now**, then **Install updates** (or `sudo iprps-update upgrade`).\n2. Open what changed and try it.\n3. Put the real server back: `echo \'Server = ' + cfg.repoUrl + '/$repo/$arch\' | sudo tee /etc/pacman.d/iprps-mirrorlist`\n4. Stop the server step above.' },
+      text: '1. **IPRPS Updates → Check now**, then **Install updates** (or `sudo iprps-update upgrade`).\n2. Open what changed and try it. If an app still looks like the old version, the browser kept its old page: reload it with **Ctrl+Shift+R** (in an app window too).\n3. Put the real server back: `echo \'Server = ' + cfg.repoUrl + '/$repo/$arch\' | sudo tee /etc/pacman.d/iprps-mirrorlist`\n4. Stop the server step above.' },
     { id: 'stage', where: 'debian', title: 'Save the packages to the upload folder',
       text: 'Checks again, then copies the signed repository to **' + (C.winPath(cfg.repoUpload) || cfg.repoUpload) + '**, ready for FileZilla.', cmd: `${env}${s} stage` },
     { id: 'upload', where: 'windows', title: 'Upload with FileZilla',
