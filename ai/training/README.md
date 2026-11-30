@@ -6,7 +6,7 @@ fine-tuned with Unsloth (LoRA) and exported as GGUF.
 
 | Folder | What's in it |
 |---|---|
-| `dataset/` | `build_jsonl.py` and its generators: they turn the AI Training Files folder (the AI profiles, patches and First Edition rulebook) into `iprps_train.jsonl` and `iprps_eval.jsonl`. Also `IPRPS_Core_Dictionary.md` (288 core terms). |
+| `dataset/` | `build_jsonl.py` and its generators: they turn the AI Training Files folder (the AI profiles, patches and First Edition rulebook) into `iprps_train.jsonl` and `iprps_eval.jsonl`. Also `IPRPS_Core_Dictionary.md` (288 core terms), and `style.py`, the storytelling add-on (`python style.py <folder>`; merge its files with the main ones for v5). |
 | `kit/` | `train_iprps.py` (fine-tuning and GGUF export), `score_model.py` with `iprps_testset.jsonl` (137 test questions with answer keys), `make_testset.py`, and `fix_chat_template.py` for older GGUF files |
 | `oracle/` | `Modelfile` for installing a trained model as the Oracle's `iprps-storyteller` |
 | `../../tools/model-loader/` | IPRPS Model Loader, a desktop app (Windows, macOS, Linux) for loading any GGUF model and chatting with it |
@@ -54,6 +54,7 @@ system prompt:
 | 2026-11-20 | v3: 3,061 examples | Glossary removed (it outweighed the rules and taught short glossary-style answers). Added the core dictionary and rule-checked worked examples: character builds, skill checks and contests, reaction rolls, all five combat systems, and spellcasting with the 107 official trap and anti-magick spells |
 | 2026-11-20 | Training kit | `train_iprps.py`, the 137-question test set and `score_model.py`. The first glossary-trained model passed 2 of the first 8 questions. |
 | 2026-11-21 | v4: 5,089 examples | Added 560 formula examples (242 of them Mana Pool), 288 builds of all 18 species in administrative, religious, combat and adventurer roles (including roles against their species' reputation), NPC reactions and behavior, weather effects on skills and spellcasting, and dungeon rooms and checks for solo and group play |
+| 2026-11-29 | v5: 5,545 examples | v4 plus a storytelling add-on (`dataset/style.py`, 456 examples, 8.2%): 12 structures, tones and techniques (Hero's Journey, three-act, Story Circle, Five Room Dungeon, kishōtenketsu, mystery, Three-Clue Rule, heist, gothic horror, noir, fail forward, fronts and clocks), 27–37 examples each. Every example names its style in the request, 48 plain examples keep the default voice, all set in IPRPS with First Edition skill checks (71 rolls recalculated, no errors). Train on the full v5, then compare the rules score with v4 |
 
 v4 contents: 1,166 document sections, 305 dictionary entries and 3,618 worked examples. Every roll total, DP total and
 Mana Pool in the worked examples was recalculated by script, with no errors.
