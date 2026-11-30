@@ -2,6 +2,7 @@
 
 ## 2026-11-29
 
+- **AI training data v5:** `ai/training/dataset/style.py` (new) makes a storytelling add-on: 456 examples of 12 storytelling structures, tones and techniques, each named in the request, set in IPRPS with First Edition skill checks, plus plain-voice examples. v5 = v4 + the add-on (5,011 train, 534 eval); the training README has the details.
 - **IPRPS Oracle:** after an update the Oracle shows the new version straight away. `apps/oracle/index.php` (new) serves the page with `Cache-Control: no-cache` and gives its `.css` and `.js` files `?v=<date>` addresses, so the browser can't show the old page or old scripts. (Before, Models… only appeared after Ctrl+Shift+R.)
 - **Release Desk:** the "Test the update in the VM" step says to reload an app with Ctrl+Shift+R if it still looks like the old version.
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
