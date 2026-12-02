@@ -634,6 +634,30 @@ Your console stays on your computer only. Turn remote play off when the session 
 
 **IPRPS Podcast Studio** (optional, from **IPRPS Updates → IPRPS apps and optional software**) records actual-play episodes and recaps. It has a mixer, a soundboard and chapter markers. Co-hosts and guests join from their own browser with an invite link, and each person arrives in the editor on their own track. Edit on a timeline, export MP3 or MP4, and publish a podcast feed. An AI co-host is optional and uses your own API keys. Open it from the IPRPS menu. It keeps running when its window closes, so guests stay connected: stop it with **Settings → Quit Podcast Studio**.
 
+### Screenshots and screen recordings
+
+**IPRPS Screen Capture** (optional, from **IPRPS Updates → IPRPS apps and optional software**) takes pictures of the screen and records it as a video. Open it once from the IPRPS menu: it sets up the **Print Screen** key for you.
+
+| Press | You get |
+| --- | --- |
+| **Print Screen** | A picture of the whole screen |
+| **Alt+Print Screen** | A picture of the window you're using |
+| **Shift+Print Screen** | A picture of part of the screen: drag a box around it |
+| **Ctrl+Print Screen** | Start recording. Press it again to stop and save |
+
+After a picture, a small window shows it. It is already saved in **Pictures/IPRPS Captures** and copied, so you can paste it into another app with **Ctrl+V**. Choose **Edit** to mark it up:
+
+- **Number** puts circles with 1, 2, 3… on a map: "1 is the inn, 2 is the bridge."
+- **Text** and **Arrow** point things out. **Box** and **Highlight** frame them.
+- **Hide** blurs names, e-mail addresses and API keys before you share a picture.
+- **Crop** keeps only the part you want. **Save** when you're done.
+
+To make a handout for the players, choose **Save in → Campaigns/Handouts** on the **Screenshot** tab. Then show it with **Push to screens** on the Table.
+
+To record, open the **Record** tab. Choose what to record, tick **Microphone** to record your voice and **The computer's own sound** to record music and the Soundboard, and choose **Start Recording**. A short countdown runs first. A small bar in the corner shows the time, with **Pause** and **Stop**. Recordings are saved in **Videos/IPRPS Captures**. Use them for "how to join the table" videos for new players, or to replay a great moment.
+
+> **Tip:** On an older computer, choose **Quality → Light**. For long recordings, choose **Save as → MKV**: it is the safest if the power goes out.
+
 ## Quick reference: game night
 
 | Moment | Tool | Where |
@@ -656,6 +680,8 @@ Your console stays on your computer only. Turn remote play off when the session 
 | A quick NPC or place | **NPC**, **Location** | IPRPS Oracle (Medium and up) |
 | A faster Oracle | **Model** menu → a Claude model (online, your key) | IPRPS Oracle, **Online AI…** |
 | Another AI model, or an IPRPS model | **Models…** → **Download and install** | IPRPS Oracle |
+| A picture of the screen | **Print Screen** (part of it: **Shift+Print Screen**) | IPRPS Screen Capture (optional) |
+| Record the screen | **Ctrl+Print Screen**, again to stop | IPRPS Screen Capture (optional) |
 | End of the night | **Draft from the log**, then **Close the table** | Session Log, Table console |
 
 ## Troubleshooting at the table
@@ -680,6 +706,8 @@ Your console stays on your computer only. Turn remote play off when the session 
 | The computer is slow right after installing IPRPS OS | This happens only once. It is finishing its setup in the background. Wait for the message **IPRPS OS setup is finished** (10 to 30 minutes), then restart once |
 | The players see an old picture | Choose **Clear screens**, then show the new one |
 | Map Maker is slow on a big map | Open the **Map** tab and turn off **Painted texture**, or make the map a smaller size |
+| **Print Screen** does nothing | Open **IPRPS Screen Capture**, choose **≡ → Use the Print Screen keys** |
+| A screen recording has no sound | Tick **Microphone** on the **Record** tab and choose your microphone. If the app says it recorded *without sound*, check the microphone in the sound menu on the panel |
 | Battle-scale squares print smaller than 1 inch | In the print window, set the scale to **100%** (not **Fit to page**) |
 
 ## Glossary

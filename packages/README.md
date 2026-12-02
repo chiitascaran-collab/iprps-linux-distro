@@ -10,6 +10,7 @@ Recipes (PKGBUILDs) for the IPRPS OS package repositories. Guide: **12.12** (set
 | `iprps-icons/` | the IPRPS icon theme and Thunar folder icons, from `artwork/icons` (72 PNGs) | `iprps-core` |
 | `iprps-apps/` | one package per IPRPS app, from `apps/` in this repository (menu entries in `iprps-apps/desktop/`) | `iprps-apps` |
 | `iprps-cd-burner/` | IPRPS CD Burner (12.15), optional on every edition, from `apps/cd-burner/` | `iprps-apps` |
+| `iprps-screen-capture/` | IPRPS Screen Capture (12.16), optional on every edition, from `apps/screen-capture/` | `iprps-apps` |
 | `libburn/`, `libisofs/`, `libisoburn/` | BLFS 13.1 disc tools (`cdrskin`, `xorriso`) that IPRPS CD Burner needs | `iprps-core` |
 | `examples/curl/` | worked example: a BLFS package as a security update | `iprps-core` |
 | `examples/calibre/` | worked example: an optional extra (official binary) | `iprps-extra` |

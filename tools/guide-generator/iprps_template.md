@@ -40,6 +40,7 @@ This guide builds **IPRPS OS** for distribution: a generic, ready-to-use Linux s
 | Images | Ristretto (viewer), **Drawing** (simple painting) | + GIMP, Inkscape, ImageMagick | + FontForge, Graphviz, upstream art tools |
 | Documents | **IPRPS Writer** (.docx/.odt/PDF), Evince (PDF), Mousepad (text) | + LibreOffice, printing (CUPS) | + scanning (SANE) |
 | Discs | IPRPS CD Burner (optional) | Xfburn; IPRPS CD Burner (optional) | + cdrdao, libisoburn |
+| Screen capture | IPRPS Screen Capture (optional) | IPRPS Screen Capture (optional) | IPRPS Screen Capture (optional) |
 
 ### How the build is organized
 
@@ -2392,6 +2393,7 @@ update-desktop-database /usr/share/applications
 | **Generative Art Gallery** | Image gallery with accounts | Exists | — | — | ✔ |
 | **RadioStation Manager** | Web radio broadcasting | Exists | — | — | ✔ |
 | **IPRPS CD Burner** | Burn data discs (one-click Campaigns backup), audio CDs and disc images; copy and erase discs | Exists (`cd-burner/`, 12.15) | optional | optional | optional |
+| **IPRPS Screen Capture** | Screenshots (screen, window, area), an editor (arrows, text, numbered markers, hide, crop) and screen recordings with microphone, computer sound and webcam | Exists (`screen-capture/`, 12.16) | optional | optional | optional |
 | **AI Session Master campaign apps** | AI-run campaigns | Exists (React) | — | — | ✔ |
 
 > **Warning:** Apps that call online AI services need internet access and each user's **own** API keys. Never ship keys in the image. **IPRPS Welcome** (12.10) stores each user's keys in one protected place.
@@ -3694,6 +3696,55 @@ Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Upda
 | *Simulate only* fails | DVD+R, DVD+RW and Blu-ray discs can't simulate: burn for real, or test with CD-R or DVD-R |
 | An audio CD skips in an old player or car stereo | Use CD-R (not CD-RW) and **Slowest (most reliable)** |
 | A bar says burning tools aren't installed | `pacman -Q libburn libisofs libisoburn`; remove and install IPRPS CD Burner again in IPRPS Updates |
+
+---
+
+### 12.16 IPRPS Screen Capture (optional)
+
+**IPRPS Screen Capture** takes screenshots (whole screen, a window or part of the screen), marks them up in its own editor, and records the screen with the microphone, the computer's own sound and the webcam. It's optional on every edition: **IPRPS Updates → IPRPS apps and optional software → IPRPS Screen Capture**.
+
+| | |
+|---|---|
+| Package | `iprps-screen-capture`, recipe in `packages/iprps-screen-capture/`; installs to `/opt/iprps/screen-capture`; depends on `iprps-base` |
+| Needs | Python 3 with PyGObject, PyCairo and GTK 3; FFmpeg (x11grab, libx264, AAC; libvpx and GIF for WebM and GIF); PulseAudio's `pactl` and `parec` (through PipeWire's Pulse server) or PipeWire's `pw-record`; Xfconf and libnotify. Every edition has them, built from source |
+| Opens | **IPRPS Screen Capture** in the IPRPS menu (`iprps-capture`), a GTK 3 window; right-click the menu entry for **Screenshot of the Whole Screen**, **Screenshot of Part of the Screen** and **Start or Stop Recording** |
+| Keys | The first time each account opens it, the app sets **Print Screen** (whole screen), **Alt+Print Screen** (active window), **Shift+Print Screen** (part of the screen) and **Ctrl+Print Screen** (start/stop recording) in Xfconf, only on keys that are free or point at a program that isn't installed. **≡ → Use the Print Screen keys** sets them all |
+| Files | Screenshots in *Pictures/IPRPS Captures*, recordings in *Videos/IPRPS Captures*, or any *Campaigns* folder; settings in `~/.config/iprps-capture/settings.json` |
+
+What it does:
+
+- **Screenshot:** the whole screen, a window (click it) or part of the screen (drag a box over a frozen screen). Optional wait and mouse pointer. Saves PNG or JPEG, copies it ready to paste, then shows it with **Edit**, **Copy**, **Show in Folder** and **Delete**.
+- **Editor:** arrows, boxes, pen, highlighter, text, **numbered markers** (for maps and handouts), **Hide** (pixelates names, keys or spoilers) and **Crop**, with undo. Also **≡ → Open a picture to edit…** and `iprps-capture --edit picture.png`.
+- **Record:** the whole screen (or one monitor), a window or part of the screen; microphone and/or the computer's own sound, mixed; the webcam in a chosen corner; 15–60 frames a second; **Pause/Resume**; countdown; MP4, WebM, MKV or animated GIF. A small bar (time, size, Pause, Stop) and a red panel icon while recording.
+- **Safe recordings:** FFmpeg writes the recording in pieces next to the final file, and Stop joins them. If the computer goes off mid-recording, the app offers to save the pieces the next time it opens. If the microphone or webcam can't be opened, it records without them and says so.
+- **Details (for troubleshooting)** on the Record tab shows the exact FFmpeg command and its messages.
+
+**Publish it once. [BUILDER] then [DEBIAN ROOT]**
+
+```bash
+cd /build/src/iprps-os/packages/iprps-screen-capture && makepkg -f --nodeps --noconfirm
+```
+
+The `check()` step runs the app's tests: it must print **OK**. Without a display the screen-recording tests are skipped (`OK (skipped=5)` is fine); in a desktop session they record the real screen.
+
+```bash
+D=/mnt/iprps/build/repo
+/root/iprps-repo.sh add iprps-apps $D/iprps-screen-capture-*-any.pkg.tar.zst
+/root/iprps-repo.sh check && /root/iprps-repo.sh stage
+```
+
+Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Update IPRPS OS files or a recipe**, package folder `iprps-screen-capture` (**The usual one**: `iprps-apps`).
+
+**Test it. [TEST VM]** Install it from IPRPS Updates and open **IPRPS Screen Capture**: no yellow bar about missing tools. Press **Print Screen**: a preview opens and the picture is in *Pictures/IPRPS Captures*. **Shift+Print Screen**, drag a box, **Edit**, add a **Number** and **Hide**, **Save**. On **Record**, choose **Part of the screen**, **Start Recording**, wait for the countdown, record 10 seconds with **Pause** once, then **Stop**: **Play** opens the video. In a VM the microphone may not exist: the app records without sound and says so. The repository's tests: `cd apps/screen-capture && xvfb-run python3 -m unittest discover -s tests -v`.
+
+| Problem | Fix |
+|---|---|
+| Print Screen does nothing | **≡ → Use the Print Screen keys**, or check **Settings → Keyboard → Application Shortcuts** for `iprps-capture` |
+| *Recording without sound: it couldn't be opened* | Check the microphone in the panel's sound menu (Pavucontrol or the PulseAudio plugin); `pactl list short sources` must list it. Choose it in **Sound → Microphone** |
+| The computer's own sound is silent | `pactl get-default-sink` must name the speakers you're listening on; switch outputs in the panel's sound menu, then record again |
+| The recording stutters | **Quality → Light**, 24 or 15 frames a second, or record **Part of the screen** |
+| The recording bar is in the video | Record **Part of the screen** (the bar moves outside it), or hide the bar: Ctrl+Print Screen or the red panel icon still stop |
+| *A recording didn't finish* | **Save it** joins the pieces into an `.mkv` file; the pieces are in a hidden `.<name>.parts` folder next to it |
 
 ---
 
@@ -5566,7 +5617,7 @@ Installed computers notice within 6 hours (or at once with **Check now**). **Tes
 
 The **IPRPS Release Desk** (17.7) does steps 1–2 for you and walks you through the rest.
 
-Three apps have their own recipe folder instead of a function in `iprps-apps`: `packages/iprps-link/` (12.13), `packages/iprps-podcast-studio/` (12.14) and `packages/iprps-cd-burner/` (12.15). Update them like any package folder (raise `pkgver`, build in that folder, add to `iprps-apps`); in the Release Desk, choose **Update IPRPS OS files or a recipe**.
+Four apps have their own recipe folder instead of a function in `iprps-apps`: `packages/iprps-link/` (12.13), `packages/iprps-podcast-studio/` (12.14), `packages/iprps-cd-burner/` (12.15) and `packages/iprps-screen-capture/` (12.16). Update them like any package folder (raise `pkgver`, build in that folder, add to `iprps-apps`); in the Release Desk, choose **Update IPRPS OS files or a recipe**.
 
 A **new app** for an edition: add a `package_iprps-<app>()` function and its name to `pkgname=()` in `iprps-apps/PKGBUILD`, a menu entry in `iprps-apps/desktop/`, and the name to the edition lists (`_apps_lite`, …) in `iprps-base/PKGBUILD`. Then publish a new `iprps-base` (17.3) too: the edition packages then depend on it, so every computer of that edition installs it with the next update.
 

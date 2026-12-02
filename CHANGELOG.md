@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02
+
+- **IPRPS Screen Capture (new, optional on every edition):** screenshots, a screenshot editor and screen recordings. `apps/screen-capture/` (GTK 3, Python), launcher `iprps-capture`, recipe `packages/iprps-screen-capture/` (2026.12.02-1, `iprps-apps`); guide 12.16.
+  - **Screenshot:** whole screen, a window (click it) or part of the screen (drag over a frozen screen); optional wait and pointer; PNG or JPEG in *Pictures/IPRPS Captures* or a *Campaigns* folder; copied ready to paste; a preview with Edit, Copy, Show in Folder and Delete; the last 12 shown in the window.
+  - **Editor:** arrow, box, pen, highlight, text, numbered markers, Hide (pixelate) and Crop, with undo/redo; Save, Save As, Copy.
+  - **Record:** whole screen or one monitor, a window or part of the screen; microphone and the computer's own sound (pactl/parec through PipeWire, or pw-record), mixed; webcam in a corner; 15–60 fps, three quality levels; Pause/Resume; countdown; MP4, WebM, MKV or animated GIF; a recording bar and a panel icon. Recordings are written in pieces and joined at Stop; unfinished ones can be saved the next time the app opens; a microphone or webcam that can't be opened is left out with a message.
+  - **Keys:** Print Screen, Alt+, Shift+ and Ctrl+Print Screen set in Xfconf the first time each account opens the app (only free keys, or keys whose program isn't installed); `iprps-capture --screenshot screen|window|region`, `--record start|stop|toggle|pause`, `--edit FILE`.
+  - Test: `apps/screen-capture/tests/test_backend.py` (23 tests, passed under Xvfb with real FFmpeg recordings: Pause/Resume, sound through a pipe, a broken microphone, all four formats, recovering pieces). The window, area chooser, editor and recording bar were tried under Xvfb with xfwm4. Not yet tried on IPRPS OS hardware (microphone, PipeWire, webcam).
+- **Release Desk:** `iprps-screen-capture` is an optional app (kept out of the build image) published to `iprps-apps`.
+- **Guides:** build guide (and template, Word) 12.16, the editions table and the apps table. Session Master manual: Chapter 10 "Screenshots and screen recordings", two quick-reference and two troubleshooting rows; website, Word and PDF (43 pages) rebuilt. README, packages README, BUILD-STATUS and ROADMAP.
+
 ## 2026-11-29
 
 - **AI training data v5:** `ai/training/dataset/style.py` (new) makes a storytelling add-on: 456 examples of 12 storytelling structures, tones and techniques, each named in the request, set in IPRPS with First Edition skill checks, plus plain-voice examples. v5 = v4 + the add-on (5,011 train, 534 eval); the training README has the details.
