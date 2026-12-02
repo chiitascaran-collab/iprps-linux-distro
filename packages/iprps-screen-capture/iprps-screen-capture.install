@@ -1,0 +1,8 @@
+# IPRPS Screen Capture: tell people where it is and how the Print Screen keys work.
+# The keys are per account (Xfconf), so the app sets them itself the first time each person opens it.
+# The menu and icon caches are refreshed by iprps-base's pacman hooks.
+
+post_install() {
+  echo ":: IPRPS Screen Capture is in the IPRPS menu."
+  echo "   Open it once to set up the Print Screen keys (Print Screen, Alt+, Shift+ and Ctrl+Print Screen)."
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Opens IPRPS Screen Capture (screenshots, the screenshot editor and screen recordings).
+# iprps-capture --screenshot screen|window|region, --record toggle|start|stop|pause, --edit FILE
+APP="${IPRPS_CAPTURE_APP:-/opt/iprps/screen-capture}"
+export PYTHONPATH="$APP${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m iprps_screen_capture "$@"

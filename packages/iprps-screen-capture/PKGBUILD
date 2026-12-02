@@ -1,0 +1,44 @@
+# IPRPS OS: IPRPS Screen Capture (an update for every edition, offered as optional software)
+# Maintainer: Mythical Legends Publishing, LLC <https://infiniteplane.space>
+#
+# Built from a copy of the IPRPS OS repository (default /build/src/iprps-os; set IPRPS_REPO to use another),
+# like packages/iprps-cd-burner. Publish to iprps-apps; it isn't in any edition's list, so IPRPS Updates offers
+# it under "IPRPS apps and optional software" on every edition (guide 12.16).
+
+pkgname=iprps-screen-capture
+pkgver=2026.12.02
+pkgrel=1
+pkgdesc='IPRPS Screen Capture: screenshots, a screenshot editor and screen recordings'
+arch=(any)
+url='https://github.com/chiitascaran-collab/iprps-linux-distro'
+license=(GPL-2.0-only)
+# Python 3 with PyGObject, PyCairo and GTK 3, FFmpeg, PulseAudio's tools (pactl, parec), Xfconf and libnotify
+# are part of every IPRPS OS edition, built from source rather than installed as pacman packages, so they
+# can't be listed here.
+depends=(iprps-base)
+install=iprps-screen-capture.install
+options=(!strip !debug)
+
+_repo=${IPRPS_REPO:-/build/src/iprps-os}
+_app=$_repo/apps/screen-capture
+
+prepare() {
+  [ -f "$_app/iprps_screen_capture/app.py" ] || { echo "No apps/screen-capture in $_repo (copy the repository there, or set IPRPS_REPO)" >&2; return 1; }
+}
+
+check() {
+  # The engine's tests. With a display (DISPLAY set, or xvfb-run) they also record the real screen with
+  # FFmpeg; without one those are skipped and the rest still run.
+  cd "$_app" && python3 -m unittest discover -s tests
+}
+
+package() {
+  install -dm755 "$pkgdir/opt/iprps/screen-capture/iprps_screen_capture"
+  install -m644 "$_app"/iprps_screen_capture/*.py "$pkgdir/opt/iprps/screen-capture/iprps_screen_capture/"
+  python3 -m compileall -q -d /opt/iprps/screen-capture/iprps_screen_capture "$pkgdir/opt/iprps/screen-capture/iprps_screen_capture"
+  install -Dm755 "$_repo/rootfs/usr/bin/iprps-capture" "$pkgdir/usr/bin/iprps-capture"
+  install -Dm644 "$_app/icon.svg" "$pkgdir/usr/share/iprps/icons/iprps-screen-capture.svg"
+  install -Dm644 "$_app/icon.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/iprps-screen-capture.svg"   # window, panel and About icon
+  install -Dm644 "$startdir/iprps-screen-capture.desktop" "$pkgdir/usr/share/applications/iprps-screen-capture.desktop"
+  install -Dm644 "$_app/README.md" "$pkgdir/usr/share/doc/iprps-screen-capture/README.md"
+}
