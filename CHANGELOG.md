@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-02
+
+- Add IPRPS Screen Capture (iprps-screen-capture 2026.12.02-2): screenshots, a screenshot editor and screen recordings
+
 ## 2026-11-29
 
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-2)
