@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=IPRPS Screen Capture
+GenericName=Screenshots and Screen Recorder
+Comment=Take screenshots, mark them up, and record the screen
+Exec=iprps-capture
+Icon=/usr/share/iprps/icons/iprps-screen-capture.svg
+Terminal=false
+Categories=X-IPRPS;Graphics;AudioVideo;Recorder;
+Keywords=screenshot;screen;capture;record;recording;video;print screen;snip;annotate;GIF;
+StartupNotify=true
+StartupWMClass=iprps-screen-capture
+Actions=screenshot;region;record;
+
+[Desktop Action screenshot]
+Name=Screenshot of the Whole Screen
+Exec=iprps-capture --screenshot screen --delay 1
+
+[Desktop Action region]
+Name=Screenshot of Part of the Screen
+Exec=iprps-capture --screenshot region
+
+[Desktop Action record]
+Name=Start or Stop Recording
+Exec=iprps-capture --record toggle

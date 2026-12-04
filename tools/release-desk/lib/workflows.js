@@ -50,7 +50,7 @@ function stepsPublish(cfg) {
     { id: 'serve', where: 'debian', long: true, optional: true, title: 'Serve the repository to a test VM',
       text: 'Runs until you stop it. In the test VM (a copy of the **last release**, not the build image): `echo \'Server = http://10.0.2.2:8080/$repo/$arch\' | sudo tee /etc/pacman.d/iprps-mirrorlist`', cmd: `${env}${s} serve` },
     { id: 'vm', where: 'vm', optional: true, title: 'Test the update in the VM',
-      text: '1. **IPRPS Updates → Check now**, then **Install updates** (or `sudo iprps-update upgrade`).\n2. Open what changed and try it.\n3. Put the real server back: `echo \'Server = ' + cfg.repoUrl + '/$repo/$arch\' | sudo tee /etc/pacman.d/iprps-mirrorlist`\n4. Stop the server step above.' },
+      text: '1. **IPRPS Updates → Check now**, then **Install updates** (or `sudo iprps-update upgrade`).\n2. Open what changed and try it. If an app still looks like the old version, the browser kept its old page: reload it with **Ctrl+Shift+R** (in an app window too).\n3. Put the real server back: `echo \'Server = ' + cfg.repoUrl + '/$repo/$arch\' | sudo tee /etc/pacman.d/iprps-mirrorlist`\n4. Stop the server step above.' },
     { id: 'stage', where: 'debian', title: 'Save the packages to the upload folder',
       text: 'Checks again, then copies the signed repository to **' + (C.winPath(cfg.repoUpload) || cfg.repoUpload) + '**, ready for FileZilla.', cmd: `${env}${s} stage` },
     { id: 'upload', where: 'windows', title: 'Upload with FileZilla',
@@ -177,16 +177,16 @@ function pkgSteps(job, cfg, dir, repoName, opts = {}) {
     OPTIONAL_DIRS.has(dir) ? null : stepInstall(cfg, inst, '', opts.takeover ? "--overwrite '/usr/*' " : ''),
     stepRepoAdd(cfg, [[repoName, fl]])].filter(Boolean);
 }
-const OPTIONAL_DIRS = new Set(['iprps-link', 'iprps-podcast-studio', 'iprps-cd-burner']);
-// Apps in their own recipe folder (iprps-link, iprps-podcast-studio, iprps-cd-burner) go to iprps-apps like the others
-const APP_DIRS = new Set(['iprps-apps', 'iprps-link', 'iprps-podcast-studio', 'iprps-cd-burner']);
+const OPTIONAL_DIRS = new Set(['iprps-link', 'iprps-podcast-studio', 'iprps-cd-burner', 'iprps-screen-capture']);
+// Apps in their own recipe folder (iprps-link, iprps-podcast-studio, iprps-cd-burner, iprps-screen-capture) go to iprps-apps like the others
+const APP_DIRS = new Set(['iprps-apps', 'iprps-link', 'iprps-podcast-studio', 'iprps-cd-burner', 'iprps-screen-capture']);
 const defaultRepo = dir => APP_DIRS.has(dir) ? 'iprps-apps' : 'iprps-core';
 
 WF['update-package'] = {
   title: 'Update IPRPS OS files or a recipe', icon: '✎', blurb: 'You changed files in a package folder (IPRPS Updates, the keyring, a recipe…): raise its version, build and publish it.',
   params: [
     { key: 'dir', label: 'Package folder', type: 'package', required: true },
-    { key: 'repo', label: 'Repository', type: 'choice', def: 'auto', choices: [['auto', 'The usual one (iprps-apps for apps, including iprps-link, iprps-podcast-studio and iprps-cd-burner; iprps-core otherwise)'], ['iprps-core', 'iprps-core'], ['iprps-apps', 'iprps-apps'], ['iprps-extra', 'iprps-extra (optional software)']] },
+    { key: 'repo', label: 'Repository', type: 'choice', def: 'auto', choices: [['auto', 'The usual one (iprps-apps for apps, including iprps-link, iprps-podcast-studio, iprps-cd-burner and iprps-screen-capture; iprps-core otherwise)'], ['iprps-core', 'iprps-core'], ['iprps-apps', 'iprps-apps'], ['iprps-extra', 'iprps-extra (optional software)']] },
     { key: 'note', label: 'What changed (changelog and commit message)', type: 'text', required: true },
   ],
   title_of: j => 'Update ' + j.params.dir,

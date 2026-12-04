@@ -40,6 +40,7 @@ This guide builds **IPRPS OS** for distribution: a generic, ready-to-use Linux s
 | Images | Ristretto (viewer), **Drawing** (simple painting) | + GIMP, Inkscape, ImageMagick | + FontForge, Graphviz, upstream art tools |
 | Documents | **IPRPS Writer** (.docx/.odt/PDF), Evince (PDF), Mousepad (text) | + LibreOffice, printing (CUPS) | + scanning (SANE) |
 | Discs | IPRPS CD Burner (optional) | Xfburn; IPRPS CD Burner (optional) | + cdrdao, libisoburn |
+| Screen capture | IPRPS Screen Capture (optional) | IPRPS Screen Capture (optional) | IPRPS Screen Capture (optional) |
 
 ### How the build is organized
 
@@ -2379,7 +2380,7 @@ update-desktop-database /usr/share/applications
 | **IPRPS Media Player** | Music, ambience, CDs and DVDs; IPRPS radio | Exists (Electron + libVLC) | — | ✔ | ✔ |
 | **Genesis Character Engine** | AI character reference sheets | Exists (needs internet + API key) | — | ✔ | ✔ |
 | **Infinite Plane Writing Assistant** | Writing help for campaigns and lore | Exists (needs internet + API key) | — | ✔ | ✔ |
-| **IPRPS Oracle** | Local AI for the Session Master: chat, quick generators (NPC, location, loot, encounter, plot hook, names, read-aloud), campaign memory, save to the campaign, show on the player display | Exists (`oracle/`, Part 15) | — | ✔ | ✔ |
+| **IPRPS Oracle** | Local AI for the Session Master: chat, quick generators (NPC, location, loot, encounter, plot hook, names, read-aloud), campaign memory, save to the campaign, show on the player display; **Models…** downloads IPRPS AI models and other GGUF models | Exists (`oracle/`, Part 15) | — | ✔ | ✔ |
 | **Soundboard** | One-click sound effects and ambience: built-in sounds made by the computer, your own files, boards and hotkeys; plays files on the Table too | Exists (`soundboard/`, 12.11) | ✔ | ✔ | ✔ |
 | **IPRPS Updates** | Security fixes, new app versions and optional software, installed without reinstalling (pacman); Hub tile, notifications | Exists (`iprps-base`, 12.12) | ✔ | ✔ | ✔ |
 | **IPRPS File Viewer** | Open and check `.iprps`, `.ipai`, `.srpatch` and `.capstone`/`.pcapstone` files; import sheets | Exists (`file-viewer/`, 12.10) | ✔ | ✔ | ✔ |
@@ -2392,6 +2393,7 @@ update-desktop-database /usr/share/applications
 | **Generative Art Gallery** | Image gallery with accounts | Exists | — | — | ✔ |
 | **RadioStation Manager** | Web radio broadcasting | Exists | — | — | ✔ |
 | **IPRPS CD Burner** | Burn data discs (one-click Campaigns backup), audio CDs and disc images; copy and erase discs | Exists (`cd-burner/`, 12.15) | optional | optional | optional |
+| **IPRPS Screen Capture** | Screenshots (screen, window, area), an editor (arrows, text, numbered markers, hide, crop) and screen recordings with microphone, computer sound and webcam | Exists (`screen-capture/`, 12.16) | optional | optional | optional |
 | **AI Session Master campaign apps** | AI-run campaigns | Exists (React) | — | — | ✔ |
 
 > **Warning:** Apps that call online AI services need internet access and each user's **own** API keys. Never ship keys in the image. **IPRPS Welcome** (12.10) stores each user's keys in one protected place.
@@ -3694,6 +3696,55 @@ Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Upda
 | *Simulate only* fails | DVD+R, DVD+RW and Blu-ray discs can't simulate: burn for real, or test with CD-R or DVD-R |
 | An audio CD skips in an old player or car stereo | Use CD-R (not CD-RW) and **Slowest (most reliable)** |
 | A bar says burning tools aren't installed | `pacman -Q libburn libisofs libisoburn`; remove and install IPRPS CD Burner again in IPRPS Updates |
+
+---
+
+### 12.16 IPRPS Screen Capture (optional)
+
+**IPRPS Screen Capture** takes screenshots (whole screen, a window or part of the screen), marks them up in its own editor, and records the screen with the microphone, the computer's own sound and the webcam. It's optional on every edition: **IPRPS Updates → IPRPS apps and optional software → IPRPS Screen Capture**.
+
+| | |
+|---|---|
+| Package | `iprps-screen-capture`, recipe in `packages/iprps-screen-capture/`; installs to `/opt/iprps/screen-capture`; depends on `iprps-base` |
+| Needs | Python 3 with PyGObject, PyCairo and GTK 3; FFmpeg (x11grab, libx264, AAC; libvpx and GIF for WebM and GIF); PulseAudio's `pactl` and `parec` (through PipeWire's Pulse server) or PipeWire's `pw-record`; Xfconf and libnotify. Every edition has them, built from source |
+| Opens | **IPRPS Screen Capture** in the IPRPS menu (`iprps-capture`), a GTK 3 window; right-click the menu entry for **Screenshot of the Whole Screen**, **Screenshot of Part of the Screen** and **Start or Stop Recording** |
+| Keys | The first time each account opens it, the app sets **Print Screen** (whole screen), **Alt+Print Screen** (active window), **Shift+Print Screen** (part of the screen) and **Ctrl+Print Screen** (start/stop recording) in Xfconf, only on keys that are free or point at a program that isn't installed. **≡ → Use the Print Screen keys** sets them all |
+| Files | Screenshots in *Pictures/IPRPS Captures*, recordings in *Videos/IPRPS Captures*, or any *Campaigns* folder; settings in `~/.config/iprps-capture/settings.json` |
+
+What it does:
+
+- **Screenshot:** the whole screen, a window (click it) or part of the screen (drag a box over a frozen screen). Optional wait and mouse pointer. Saves PNG or JPEG, copies it ready to paste, then shows it with **Edit**, **Copy**, **Show in Folder** and **Delete**.
+- **Editor:** arrows, boxes, pen, highlighter, text, **numbered markers** (for maps and handouts), **Hide** (pixelates names, keys or spoilers) and **Crop**, with undo. Also **≡ → Open a picture to edit…** and `iprps-capture --edit picture.png`.
+- **Record:** the whole screen (or one monitor), a window or part of the screen; microphone and/or the computer's own sound, mixed; the webcam in a chosen corner; 15–60 frames a second; **Pause/Resume**; countdown; MP4, WebM, MKV or animated GIF. A small bar (time, size, Pause, Stop) and a red panel icon while recording.
+- **Safe recordings:** FFmpeg writes the recording in pieces next to the final file, and Stop joins them. If the computer goes off mid-recording, the app offers to save the pieces the next time it opens. If the microphone or webcam can't be opened, it records without them and says so.
+- **Details (for troubleshooting)** on the Record tab shows the exact FFmpeg command and its messages.
+
+**Publish it once. [BUILDER] then [DEBIAN ROOT]**
+
+```bash
+cd /build/src/iprps-os/packages/iprps-screen-capture && makepkg -f --nodeps --noconfirm
+```
+
+The `check()` step runs the app's tests: it must print **OK**. Without a display the screen-recording tests are skipped (`OK (skipped=5)` is fine); in a desktop session they record the real screen.
+
+```bash
+D=/mnt/iprps/build/repo
+/root/iprps-repo.sh add iprps-apps $D/iprps-screen-capture-*-any.pkg.tar.zst
+/root/iprps-repo.sh check && /root/iprps-repo.sh stage
+```
+
+Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Update IPRPS OS files or a recipe**, package folder `iprps-screen-capture` (**The usual one**: `iprps-apps`).
+
+**Test it. [TEST VM]** Install it from IPRPS Updates and open **IPRPS Screen Capture**: no yellow bar about missing tools. Press **Print Screen**: a preview opens and the picture is in *Pictures/IPRPS Captures*. **Shift+Print Screen**, drag a box, **Edit**, add a **Number** and **Hide**, **Save**. On **Record**, choose **Part of the screen**, **Start Recording**, wait for the countdown, record 10 seconds with **Pause** once, then **Stop**: **Play** opens the video. In a VM the microphone may not exist: the app records without sound and says so. The repository's tests: `cd apps/screen-capture && xvfb-run python3 -m unittest discover -s tests -v`.
+
+| Problem | Fix |
+|---|---|
+| Print Screen does nothing | **≡ → Use the Print Screen keys**, or check **Settings → Keyboard → Application Shortcuts** for `iprps-capture` |
+| *Recording without sound: it couldn't be opened* | Check the microphone in the panel's sound menu (Pavucontrol or the PulseAudio plugin); `pactl list short sources` must list it. Choose it in **Sound → Microphone** |
+| The computer's own sound is silent | `pactl get-default-sink` must name the speakers you're listening on; switch outputs in the panel's sound menu, then record again |
+| The recording stutters | **Quality → Light**, 24 or 15 frames a second, or record **Part of the screen** |
+| The recording bar is in the video | Record **Part of the screen** (the bar moves outside it), or hide the bar: Ctrl+Print Screen or the red panel icon still stop |
+| *A recording didn't finish* | **Save it** joins the pieces into an `.mkv` file; the pieces are in a hidden `.<name>.parts` folder next to it |
 
 ---
 
@@ -5205,7 +5256,7 @@ Medium and Advanced include a **local AI** for Session Masters: the **IPRPS Orac
 
 The local model needs about **5 GB of free memory** while answering, so 8 GB machines work (16 GB is comfortable). Graphics cards help through **Vulkan** (AMD and Intel, with Mesa's drivers from Stage B); without a usable GPU it runs on the processor, more slowly. **NVIDIA** acceleration needs NVIDIA's own driver, which IPRPS OS can't ship; it runs on the processor there.
 
-Later, a **custom-trained IPRPS model** replaces the bundled one with one command (`iprps-ai-model install`, below); the app keeps working unchanged because it always asks for the model named `iprps-storyteller`.
+Custom-trained **IPRPS AI models** come two ways: each Session Master can download them in the Oracle's **Models…** (step 11), and `iprps-ai-model install` (below) makes one the computer's default; the app keeps working unchanged because it always asks for the model named `iprps-storyteller` unless the Session Master chooses another.
 
 > **Warning:** **Llama's license terms.** Llama 3.2 comes under the *Llama 3.2 Community License*, not an open-source license. Shipping it in IPRPS OS requires three things, all handled in this part: a copy of the license with the model (`LICENSE-llama3.2.txt`, step 6), the notice *"Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved."* (`ai/NOTICE`), and **"Built with Llama"** shown in the product or its documentation (the Oracle shows it, with a **Licenses** page, and so do the Overview and the manual). Users agree to Meta's Acceptable Use Policy (https://www.llama.com/llama3_2/use-policy). A model **trained** from Llama or its outputs must have a name that starts with "Llama" (see the custom-model tip below).
 
@@ -5413,6 +5464,20 @@ Then open **IPRPS Oracle** from the menu (or Session Master Mode): it asks for t
 
 **Test Claude** (needs internet and a key; skip it otherwise): **Online AI…**, add the key: the list shows four models with their IDs. Choose a Claude model, click **NPC**: the top bar shows **Online · Claude …** in teal, the notice appears, and the answer arrives within seconds. Choose `iprps-storyteller` again and the notice disappears.
 
+**11. More models: Models…** The Oracle's **Models…** (top bar) lets each Session Master download the **IPRPS AI models** from `https://infiniteplane.space/iprps-ai-models/`, or any GGUF model by its address, and use it in their Oracle. It installs through Ollama's own API, so the web server needs no `sudo`.
+
+| | |
+|---|---|
+| **This computer** | Total memory, the memory free for a model (available memory, plus the model Ollama has loaded, minus 1.5 GB for the desktop, browser and database), graphics memory (AMD and Intel Arc), free disk space, and the largest model size that fits at Q4_K_M and Q8_0. Each model gets **Fits well**, **Tight** or **Too big**; a model that is too big can't be installed |
+| **The list** | The site's `?format=json` list (then `models.json`, then the `.gguf` links on the folder's page), cached for an hour in `/var/lib/iprps-oracle/catalog.json`. Each Session Master can hide IPRPS models and add their own (setting `oracle.model_list`) |
+| **Installing** | One download at a time, in the background (PHP-FPM keeps working after the page has its answer), with progress and **Cancel**. The file must be GGUF (and match the list's SHA-256 when given); its chat format (Llama 3, ChatML, Gemma, Phi-3, Mistral) is read from the file. It becomes the Ollama model `iprps-<id>`, optionally also `iprps-storyteller` (**Also make it this computer's default**) |
+| **Files** | `models.php`, `gguf.php`, `model-worker.php` in `/srv/www/iprps/oracle`; data in `/var/lib/iprps-oracle` (made by the `iprps-oracle` package, owned by `apache`, mode 700). Settings `ORACLE_CATALOG_URL`, `ORACLE_DATA_DIR`, `ORACLE_RESERVE_GB` (optional, in `config.php`) |
+| **The website folder** | `ai/models-site/` (`index.php`, `gguf.php`, `models.json`): upload it next to the `.gguf` files. Models trained from Llama keep the Llama license: their names start with "Llama" |
+
+Test it: in the test VM, open the Oracle, **Models…**, check the memory line, download the smallest IPRPS model with **Use a model for my Oracle** ticked, and ask it a question. Details: `docs/ORACLE-MODELS.md`.
+
+> **Side note:** **The page after an update.** The Oracle opens through `index.php`, which sends `Cache-Control: no-cache` and gives `oracle.css`, `markdown.js` and `oracle.js` a `?v=<date>` address, so a browser shows a new version at once. Other apps open their `index.html` directly; after their updates a Session Master may need **Ctrl+Shift+R**.
+
 > **Side note:** **An installed computer.** IPRPS Updates brings the new Oracle (with Claude) like any app update. The new local model is a separate 3.4 GB download: the update leaves the current model working, the Oracle shows *A new local model is ready*, and the Session Master runs `sudo iprps-ai-model upgrade` once. It downloads Llama 3.2, rebuilds `iprps-storyteller`, writes `LICENSE-llama3.2.txt`, and offers to delete the old model.
 
 > **Pro tip:** **A custom IPRPS model.** When the trained IPRPS storyteller model exists (as a `.gguf` file, the format Ollama imports), one command makes it the Oracle's model on any IPRPS OS computer: `sudo iprps-ai-model install iprps-storyteller-v1.Q4_K_M.gguf`. It keeps the IPRPS system prompt (`/usr/share/iprps/ai/system-prompt.txt`); a model that needs its own chat template comes with a Modelfile instead: `sudo iprps-ai-model install-modelfile Modelfile`. `sudo iprps-ai-model reset` returns to the shipped model. To ship the custom model in a release instead, change the `FROM` line of `ai/Modelfile` to the `.gguf` file's path and repeat step 6 with that file instead of the `pull`. The license of the model it was trained from still applies: a model trained from Llama 3.2 (or from its outputs) must be named starting with "Llama" (for example `Llama-IPRPS-Storyteller`), ship the Llama license and notice, and say "Built with Llama".
@@ -5552,7 +5617,7 @@ Installed computers notice within 6 hours (or at once with **Check now**). **Tes
 
 The **IPRPS Release Desk** (17.7) does steps 1–2 for you and walks you through the rest.
 
-Three apps have their own recipe folder instead of a function in `iprps-apps`: `packages/iprps-link/` (12.13), `packages/iprps-podcast-studio/` (12.14) and `packages/iprps-cd-burner/` (12.15). Update them like any package folder (raise `pkgver`, build in that folder, add to `iprps-apps`); in the Release Desk, choose **Update IPRPS OS files or a recipe**.
+Four apps have their own recipe folder instead of a function in `iprps-apps`: `packages/iprps-link/` (12.13), `packages/iprps-podcast-studio/` (12.14), `packages/iprps-cd-burner/` (12.15) and `packages/iprps-screen-capture/` (12.16). Update them like any package folder (raise `pkgver`, build in that folder, add to `iprps-apps`); in the Release Desk, choose **Update IPRPS OS files or a recipe**.
 
 A **new app** for an edition: add a `package_iprps-<app>()` function and its name to `pkgname=()` in `iprps-apps/PKGBUILD`, a menu entry in `iprps-apps/desktop/`, and the name to the edition lists (`_apps_lite`, …) in `iprps-base/PKGBUILD`. Then publish a new `iprps-base` (17.3) too: the edition packages then depend on it, so every computer of that edition installs it with the next update.
 
@@ -5643,6 +5708,8 @@ bash /mnt/g/IPRPS/iprps-os/tools/release-desk/iprps-desk install
 
 Open the build image first (`bash /root/iprps-enter.sh`): from DEBIAN ROOT the Desk runs the BUILDER and IPRPS CHROOT steps inside it. Tasks are saved in `/build/.iprps-desk`, which all three windows see.
 
+**Before each task: bring your repository up to date. [WINDOWS]** In `G:\IPRPS\iprps-os`: `git pull`. The Desk builds from that folder, so a copy that is behind GitHub builds the old app under the new version number. After the task, commit and push from the same folder (the Desk's last step, or a Windows terminal), never from the build image's copy.
+
 **Folders** (its third tab) sets where your repository, the incoming folder for new app versions, the upload folders and the build image are. Windows paths work. The defaults are the ones in this guide.
 
 | Problem | Fix |
@@ -5652,7 +5719,10 @@ Open the build image first (`bash /root/iprps-enter.sh`): from DEBIAN ROOT the D
 | The page says *Open the Desk with its link* | Open the link that starts with `http://127.0.0.1:7791/#k=`, shown in the Desk's window; it changes each time the Desk starts |
 | *The build image is not open* | `bash /root/iprps-enter.sh` in the IPRPS CHROOT window |
 | The signing step fails with a GnuPG *pinentry* or *passphrase* error | GnuPG needs a terminal for the passphrase: run that step from `iprps-desk menu` in DEBIAN ROOT, or copy its command there, then **Mark done** |
-| *git push*: *could not read Username* / authentication failed | The Desk runs Git as the folder's owner (`chiita`): set up Git's login for that user once (GITHUB-SETUP.md), or run the step from a terminal |
+| *git push*: *could not read Username* / authentication failed | The Desk runs Git as the folder's owner (`chiita`): set up Git's login for that user once (GITHUB-SETUP.md, *Git in Debian*), or run the step from a Windows terminal in `G:\IPRPS\iprps-os` |
+| *Author identity unknown* / *empty ident name* | Git in Debian doesn't know your name yet: GITHUB-SETUP.md, *Git in Debian* (two `git config` lines), or commit from Windows |
+| The update installs but the app hasn't changed | The local copy was behind GitHub when the Desk built it: before each task run `git pull` in `G:\IPRPS\iprps-os` and check that the app's new files are there. If the files are right, the browser kept the old page: **Ctrl+Shift+R** |
+| A commit lists hundreds of files, or `pkg/` folders | It ran in the build image's copy (`/build/src/iprps-os`, BUILDER), not your repository. Don't push it; remove that copy's old Git folder once (`rm -rf /build/src/iprps-os/.git` in IPRPS CHROOT) and commit from `G:\IPRPS\iprps-os`. `.gitignore` keeps build output and `.gguf` files out |
 | A password check stops on an example value | **Mark as safe** (recorded in `.iprps-desk-allow`) |
 
 ---
@@ -5665,7 +5735,7 @@ The local AI is part of 1.0: the **IPRPS Oracle** with Ollama and the bundled `i
 
 | Next step | Notes |
 |---|---|
-| A custom-trained IPRPS model | `iprps-ai-model` (Part 15) installs it in place of the bundled model; the Oracle doesn't change |
+| A custom-trained IPRPS model | **Models…** in the Oracle downloads IPRPS AI models from infiniteplane.space (Part 15, step 11); `iprps-ai-model` (Part 15) makes one the default in place of the bundled model |
 | Larger optional models | Downloaded on demand for 16 GB+ machines, rather than shipped in the image |
 | The Hub's campaign tools | Session log, NPC and quest screens give the Oracle more campaign context |
 | The IPRPS Table | Oracle descriptions sent straight to players' devices, as they are to the player display |

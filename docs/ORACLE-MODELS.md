@@ -16,6 +16,10 @@ The IPRPS Oracle runs on a local AI model (through Ollama) or on Claude (online)
 - **Add a GGUF model:** paste the address of a `.gguf` file (a Hugging Face page link `…/blob/main/…gguf` is changed to its download link). Choose the chat format if the file doesn't say (Llama 3, ChatML, Gemma, Phi-3, Mistral); *automatic* reads it from the file.
 - **Installed from the Oracle:** **Remove from computer** deletes the model from Ollama. The IPRPS default model is never removed here.
 
+## After an update
+
+The Oracle opens through `index.php`, which tells the browser not to keep the page and gives its `.css` and `.js` files new addresses with each version, so an update shows at once. Updates from before this change may still need one reload with **Ctrl+Shift+R** (close every Oracle window first if it opens in its own window).
+
 ## Where things are kept
 
 - `/var/lib/iprps-oracle/` (made by the `iprps-oracle` package, owned by the web server): `catalog.json` (the last IPRPS list), `installed.json`, `jobs/` (download progress) and `downloads/` (a file while it downloads; deleted when it's installed).
@@ -34,4 +38,4 @@ Needs Ollama 0.5.5 or newer (the `/api/create` with `files`).
 
 ## The model folder on infiniteplane.space
 
-`ai/models-site/` has the files for the folder: see its README.
+`ai/models-site/` has the files for the folder: see its README. Models trained from Llama 3.2 keep its license: their names start with "Llama" (for example `Llama-IPRPS-Oracle-3B.Q4_K_M.gguf`), the Llama license and notice go with them, and the folder's page says "Built with Llama".

@@ -1,13 +1,40 @@
 # Changelog
 
+## 2026-12-03
+
+- Add IPRPS Screen Capture (iprps-screen-capture 2026.12.02-2): screenshots, a screenshot editor and screen recordings
+
 ## 2026-12-02
 
+<<<<<<< HEAD
 - Add IPRPS Screen Capture (iprps-screen-capture 2026.12.02-2): screenshots, a screenshot editor and screen recordings
 
 ## 2026-11-29
 
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-2)
+=======
+- **IPRPS Screen Capture (new, optional on every edition):** screenshots, a screenshot editor and screen recordings. `apps/screen-capture/` (GTK 3, Python), launcher `iprps-capture`, recipe `packages/iprps-screen-capture/` (2026.12.02-1, `iprps-apps`); guide 12.16.
+  - **Screenshot:** whole screen, a window (click it) or part of the screen (drag over a frozen screen); optional wait and pointer; PNG or JPEG in *Pictures/IPRPS Captures* or a *Campaigns* folder; copied ready to paste; a preview with Edit, Copy, Show in Folder and Delete; the last 12 shown in the window.
+  - **Editor:** arrow, box, pen, highlight, text, numbered markers, Hide (pixelate) and Crop, with undo/redo; Save, Save As, Copy.
+  - **Record:** whole screen or one monitor, a window or part of the screen; microphone and the computer's own sound (pactl/parec through PipeWire, or pw-record), mixed; webcam in a corner; 15–60 fps, three quality levels; Pause/Resume; countdown; MP4, WebM, MKV or animated GIF; a recording bar and a panel icon. Recordings are written in pieces and joined at Stop; unfinished ones can be saved the next time the app opens; a microphone or webcam that can't be opened is left out with a message.
+  - **Keys:** Print Screen, Alt+, Shift+ and Ctrl+Print Screen set in Xfconf the first time each account opens the app (only free keys, or keys whose program isn't installed); `iprps-capture --screenshot screen|window|region`, `--record start|stop|toggle|pause`, `--edit FILE`.
+  - Test: `apps/screen-capture/tests/test_backend.py` (23 tests, passed under Xvfb with real FFmpeg recordings: Pause/Resume, sound through a pipe, a broken microphone, all four formats, recovering pieces). The window, area chooser, editor and recording bar were tried under Xvfb with xfwm4. Not yet tried on IPRPS OS hardware (microphone, PipeWire, webcam).
+- **Release Desk:** `iprps-screen-capture` is an optional app (kept out of the build image) published to `iprps-apps`.
+- **Guides:** build guide (and template, Word) 12.16, the editions table and the apps table. Session Master manual: Chapter 10 "Screenshots and screen recordings", two quick-reference and two troubleshooting rows; website, Word and PDF (43 pages) rebuilt. README, packages README, BUILD-STATUS and ROADMAP.
+
+## 2026-11-29
+
+- **AI training data v5:** `ai/training/dataset/style.py` (new) makes a storytelling add-on: 456 examples of 12 storytelling structures, tones and techniques, each named in the request, set in IPRPS with First Edition skill checks, plus plain-voice examples. v5 = v4 + the add-on (5,011 train, 534 eval); the training README has the details.
+- **IPRPS Oracle:** after an update the Oracle shows the new version straight away. `apps/oracle/index.php` (new) serves the page with `Cache-Control: no-cache` and gives its `.css` and `.js` files `?v=<date>` addresses, so the browser can't show the old page or old scripts. (Before, Models… only appeared after Ctrl+Shift+R.)
+- **Release Desk:** the "Test the update in the VM" step says to reload an app with Ctrl+Shift+R if it still looks like the old version.
+>>>>>>> 0488860e96e964fe1405021d8db7619b3d8bfa6b
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
+- **Guides updated for Models…, the reload fix and the Git changes:**
+  - Session Master manual: Chapter 8 "More AI models: Models…" with a screenshot and a ninth walkthrough (download an IPRPS model), quick-reference and troubleshooting rows (too big, offline, disk space, an app that looks unchanged after an update), glossary (GGUF, parameters, Q4_K_M/Q8_0), the Updates tip; website, Word and PDF (42 pages) rebuilt.
+  - Overview (and its PDF): Models… in the Oracle section, the roadmap and a new FAQ answer. Walkthrough (and PDF): troubleshooting rows. ROADMAP and BUILD-STATUS.
+  - Build guide (and template, Word): Part 15 step 11 "More models: Models…" and the page-after-an-update note; 17.7 "Before each task: git pull", and new problems (Git identity, a stale local copy, a commit from the build image's copy).
+  - GITHUB-SETUP: what `.gitignore` blocks, and *Git in Debian* (name, email, token) for the Release Desk. USEFUL-COMMANDS and the Release Desk README: `git pull` first, commit from `G:\IPRPS\iprps-os`, the Oracle's model commands.
+  - `ai/models-site`: sample names start with "Llama" (Llama 3.2 license), and the page says "Built with Llama" for Llama models.
 
 ## 2026-11-28
 

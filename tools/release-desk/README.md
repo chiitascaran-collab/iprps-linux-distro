@@ -71,7 +71,8 @@ The **Folders** tab sets where everything is. Windows paths (`G:\IPRPS\…`) wor
 - **Backups:** the Desk copies every file before changing it, to `/build/.iprps-desk/backups/<date-time>/`.
 - **Only this computer:** the Desk listens on `127.0.0.1` only, answers only requests that carry the key from its link, and runs only the steps of your tasks. It never takes a command typed into the page.
 - It never stores your hosting login, GitHub login or signing passphrase.
-- **Git as you:** the Desk runs as root, so it runs Git as the owner of your repository folder (`runuser -l <owner>`) and gives the files it writes back to that owner.
+- **Git as you:** the Desk runs as root, so it runs Git as the owner of your repository folder (`runuser -l <owner>`) and gives the files it writes back to that owner. That user needs Git's name and GitHub login once (`GITHUB-SETUP.md`, *Git in Debian*); until then, run the last step from a Windows terminal.
+- **Start from GitHub's version:** run `git pull` in your repository before each task. The Desk builds whatever is in that folder, so an old copy builds the old app under the new version number.
 
 ## When the repository is replaced
 
