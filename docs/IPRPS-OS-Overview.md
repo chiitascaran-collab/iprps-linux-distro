@@ -196,6 +196,8 @@ The **IPRPS Oracle** is a storyteller AI for Session Masters. Its model, **Llama
 
 ![The IPRPS Oracle: quick generators, character sheets and campaign memory on the left, the conversation on the right](images/oracle.jpg "w=6.5")
 
+> **AI can make mistakes.** The IPRPS Oracle and the AI Session Master are AI models. They're a big help, but they aren't 100% accurate: they can misremember a rule, get a number wrong or invent a detail. Check anything that matters before you rely on it. For rules, keep the full IPRPS rulebook handy (or the free IPRPS Lite rules at infiniteplane.space/LITE/): when in doubt, the rulebook is right.
+
 ### Let the AI run the game: the AI Session Master (Medium and Advanced)
 
 The **AI Session Master** reads your **AI profiles**, **profile patches**, **session run patches**, **triggers** and **capstones** from its **CEREBRUM DATABASE**, the same files as the Infinite Plane Rooms online (**Sync from Infinite Plane** downloads them; you can import and edit your own). What you load decides what it becomes:
@@ -204,7 +206,7 @@ The **AI Session Master** reads your **AI profiles**, **profile patches**, **ses
 - **Tool:** does exactly what each command asks: generate, look up, calculate, track.
 - **Autonomous Session Master:** runs the game itself, for one player (solo play, such as a solo night in Maple Heights) or for your whole group at the **IPRPS Table**. It narrates, plays every NPC, rolls for monsters, asks players to roll, and keeps a memory ledger. You can step in any time.
 
-It uses the Oracle's models: the local model reads condensed digests of long files, and Claude (online, your own key) reads them in full.
+It uses the Oracle's models: the local model reads condensed digests of long files, and Claude (online, your own key) reads them in full. Like the Oracle, it can make mistakes: you stay the final judge at your table, and the rulebook settles rules questions.
 
 ### Create
 

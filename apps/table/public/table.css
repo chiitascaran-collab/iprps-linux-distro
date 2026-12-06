@@ -248,6 +248,7 @@ button:disabled { opacity: .5; cursor: default; }
 .msg.fromai .who { color: #f0a36a !important; }
 .msg.problem { border-left-color: var(--bad, #e0675f); opacity: .85; }
 .askbtn { margin-top: 6px; }
+.ainote { padding: 2px 14px 4px; margin: 0; }
 .aibusy { font-size: 13px; color: #f0a36a; padding: 4px 14px; animation: aipulse 1.6s ease-in-out infinite; }
 @keyframes aipulse { 50% { opacity: .45; } }
 .aicard.on { border-color: #8a5a32; }

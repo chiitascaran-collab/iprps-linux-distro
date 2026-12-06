@@ -114,6 +114,8 @@ Writer saves automatically to your account; the document list on the left shows 
 
 The IPRPS Oracle can improvise NPCs, places and descriptions that fit your campaign. It reads the campaign you choose from the campaign database.
 
+> **AI can make mistakes.** The IPRPS Oracle and the AI Session Master are AI models. They're a big help, but they aren't 100% accurate: they can misremember a rule, get a number wrong or invent a detail. Check anything that matters before you rely on it. For rules, keep the full IPRPS rulebook handy (or the free IPRPS Lite rules at infiniteplane.space/LITE/): when in doubt, the rulebook is right.
+
 **Create the campaign first.** The Hub's campaign screens are still in development, so for this beta add the campaign with one command in **Terminal**:
 
 ```

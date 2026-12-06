@@ -451,6 +451,8 @@ Players often go somewhere you didn't plan. The **IPRPS Oracle** helps you keep 
 
 ![The IPRPS Oracle: quick generators, character sheets and campaign memory on the left, the conversation on the right](images/oracle.jpg "w=6.5")
 
+> **AI can make mistakes.** The IPRPS Oracle and the AI Session Master are AI models. They're a big help, but they aren't 100% accurate: they can misremember a rule, get a number wrong or invent a detail. Check anything that matters before you rely on it. For rules, keep the full IPRPS rulebook handy (or the free IPRPS Lite rules at infiniteplane.space/LITE/): when in doubt, the rulebook is right.
+
 **What it can do:**
 
 - **Quick generators:** **NPC**, **Location**, **Loot**, **Encounter**, **Plot hook**, **Names** and **Read-aloud**. Type a few words, such as *a nervous dockhand*, then choose a generator.
@@ -539,6 +541,8 @@ The **AI Session Master** goes one step further than the Oracle. You give it you
 | **Autonomous Session Master** | Runs the game itself: describes scenes, plays every NPC, asks for rolls, rolls for monsters | The player (solo), or the whole table |
 
 Open it from the IPRPS menu or the Hub (**AI Session Master**), or from the IPRPS Table console (**🧠 AI Session Master**). It arrives through IPRPS Updates on Medium and Advanced.
+
+> **Even in Autonomous mode, you're the Session Master.** The AI Session Master is an AI model and can make mistakes, like the Oracle: a wrong rule, a forgotten detail, a number that doesn't add up. Keep an eye on the table, step in when it slips, and keep the full IPRPS rulebook handy: when in doubt, the rulebook is right. Tell your players so before a session it runs.
 
 ![The AI Session Master: a solo run with its loaded files and memory ledger on the left, the story on the right](images/ai-session-master.jpg "w=6.5")
 
