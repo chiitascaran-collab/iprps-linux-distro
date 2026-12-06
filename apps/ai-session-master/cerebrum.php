@@ -277,7 +277,7 @@ function cb_sync(PDO $db, callable $progress, bool $overwrite = false, ?array $o
 
 // ---------------------------------------------------------------- digests for the local model
 const CB_CONDENSE_SYSTEM = <<<'TXT'
-You condense IPRPS (Infinite Plane Role Playing System) AI files: profiles, patches, session run patches, capstones and triggers. A small AI model will run the game from your digest alone, so keep what changes its behavior and drop everything else.
+You condense IPRPS (Infinite Plane Role-Playing System) AI files: profiles, patches, session run patches, capstones and triggers. A small AI model will run the game from your digest alone, so keep what changes its behavior and drop everything else.
 Keep, as short plain bullet lines under a few headings: who the AI is and its role; the mode it runs in; hard rules and priorities; mechanics, numbers and rolls (IPRPS uses BTN and AR, never DC or AC); the setting's essentials; named NPCs, places and factions with one line each; triggers and their conditions; commands, tags and output formats the file requires; anything the file marks as mandatory (consent, safety or content rules stay word for word).
 Drop: examples, flavor prose, repetition, version history, marketing, formatting decoration.
 Write the digest only: no preamble, no closing remarks.

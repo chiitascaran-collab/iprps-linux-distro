@@ -384,7 +384,7 @@ async function buildReport(ids){
     </style></head><body>
     <div class="noprint"><button onclick="window.print()">🖨 Print / Save as PDF</button></div>
     <header class="rp"><h1>✦ IPRPS Master Database — Report</h1>
-      <div class="m">${entries.length} entr${entries.length===1?'y':'ies'} · generated ${new Date().toLocaleString()} · Infinite Plane Role Playing System</div></header>
+      <div class="m">${entries.length} entr${entries.length===1?'y':'ies'} · generated ${new Date().toLocaleString()} · Infinite Plane Role-Playing System™ (IPRPS)</div></header>
     ${blocks}
     <footer style="margin-top:30px;color:#999;font-size:11px">© 2026 Mythical Legends Publishing, LLC · infiniteplane.space</footer>
     </body></html>`;

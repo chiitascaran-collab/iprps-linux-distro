@@ -477,7 +477,9 @@
         } else if (o.error) { $('syncInfo').textContent = o.error; toast(o.error, true); }
       });
     } finally { $('syncBtn').disabled = false; }
+    const said = $('syncInfo').textContent;          // keep the result: loadStatus would put "Last synced" back
     await loadFiles(); await loadStatus();
+    $('syncInfo').textContent = said;
   });
   $('condenseBtn').onclick = act(async () => {
     const id = openFile.file.id, model = $('condenseModel').value;

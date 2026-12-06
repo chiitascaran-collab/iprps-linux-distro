@@ -113,10 +113,10 @@ def clean(text):
         if re.match(r"^(#+\s*)?(\*\*)?END OF\b", s): i+=1; continue
         if re.match(r"^IPRPS_First_edition_\d+\w*$", s): i+=1; continue
         if i < 45 and META.match(s) and len(s) > 150:
-            s2 = re.sub(r"(System:\s*Infinite Plane Role Playing System( \(IPRPS\))?|Patch ID:\s*\S+|Version:\s*\S+)\s*", "", s).strip()
+            s2 = re.sub(r"(System:\s*Infinite Plane Role[- ]Playing System(™|\(TM\))?( \(IPRPS\))?|Patch ID:\s*\S+|Version:\s*\S+)\s*", "", s).strip()
             if s2: out.append(s2)
             i+=1; continue
-        if i < 45 and (META.match(s) or re.match(r"^(#+\s*)?INFINITE PLANE ROLE PLAYING SYSTEM$", s, re.I)): i+=1; continue
+        if i < 45 and (META.match(s) or re.match(r"^(#+\s*)?INFINITE PLANE ROLE[- ]PLAYING SYSTEM(™|\(TM\))?$", s, re.I)): i+=1; continue
         if re.search(r"[═─━]{3,}", s):
             l = re.sub(r"[═─━]{2,}","",l).rstrip(); s=l.strip()
             if not s.strip("# "): i+=1; continue
@@ -293,7 +293,7 @@ def glossary(text):
         if " — " in p and not re.match(r"^[=\-]{3,}", p):
             term, d = p.split(" — ", 1); add(term, d.replace("\n"," "))
     return entries
-GTEMPL=["What does \"{t}\" mean in IPRPS?","Define the IPRPS term \"{t}\".","In the Infinite Plane Role Playing System, what is {t}?","Explain {t} as used in IPRPS."]
+GTEMPL=["What does \"{t}\" mean in IPRPS?","Define the IPRPS term \"{t}\".","In the Infinite Plane Role-Playing System, what is {t}?","Explain {t} as used in IPRPS."]
 
 def h(s): return int(hashlib.sha1(s.encode()).hexdigest(), 16)
 
@@ -347,7 +347,7 @@ fe_text = open(FE_MD, encoding="utf8").read()
 entries = DICT.build(fe_text, open(os.path.join(SRC,"IPRPS_MASTER_AI_PROFILE_v6.md"),encoding="utf8").read(),
                      open(os.path.join(SRC,"IPRPS_Glossary.txt"),encoding="utf8").read())
 open(os.path.join(OUT,"IPRPS_Core_Dictionary.md"),"w",encoding="utf8").write(DICT.to_markdown(entries))
-DQ = ["What is {t} in IPRPS?", "Define the IPRPS term \"{t}\".", "Quick rules lookup: {t}.", "In the Infinite Plane Role Playing System, what does {t} mean?"]
+DQ = ["What is {t} in IPRPS?", "Define the IPRPS term \"{t}\".", "Quick rules lookup: {t}.", "In the Infinite Plane Role-Playing System, what does {t} mean?"]
 for c,t,d in entries:
     add("eval" if h("d"+t)%10==0 else "train", "dictionary", "IPRPS Core Dictionary", t, DQ[h(t)%len(DQ)].format(t=t), f"**{t}** — {d}")
 bycat = collections.OrderedDict()

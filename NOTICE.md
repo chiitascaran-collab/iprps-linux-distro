@@ -24,7 +24,8 @@ Each IPRPS OS release image contains many independent programs, each under its o
 - **Ollama** (MIT) and Meta's **Llama 3.2 3B Instruct** model (8-bit) run the IPRPS Oracle in Medium and Advanced. **Built with Llama.** Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. The license ships with the model as `/usr/share/iprps/ai/LICENSE-llama3.2.txt` and the notice as `ai/NOTICE`; use is subject to Meta's Acceptable Use Policy. `iprps-storyteller` is the unmodified model with IPRPS settings and a system prompt (`ai/Modelfile`).
 - **Claude** (Anthropic) is the Oracle's optional online AI: a service each Session Master uses with their own API key; nothing of it ships in IPRPS OS.
 - **Firefox** is a trademark of the Mozilla Foundation. IPRPS OS builds Firefox **without** official branding, as Mozilla's trademark policy requires for modified builds.
-- **IPRPS**, **Infinite Plane Role Playing System**, **Mythical Legends Publishing** and their logos are trademarks of Mythical Legends Publishing, LLC. The GPL covers the code and text in this repository, not the use of these names and logos.
+- **Infinite Plane Role-Playing System™ (IPRPS)** is a trademark of Mythical Legends Publishing, LLC: U.S. trademark application Serial No. 50254010.
+- **IPRPS**, **Mythical Legends Publishing** and their logos are also trademarks of Mythical Legends Publishing, LLC. The GPL covers the code and text in this repository, not the use of these names and logos.
 - Other names are trademarks of their respective owners. Mention does not imply endorsement.
 
 ## Patents and media formats

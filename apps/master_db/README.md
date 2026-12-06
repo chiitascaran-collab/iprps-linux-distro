@@ -1,6 +1,6 @@
 # IPRPS Master Database (IPRPS OS)
 
-One web app over one catalog database for the Infinite Plane Role Playing System: bestiary,
+One web app over one catalog database for the Infinite Plane Role-Playing System™ (IPRPS): bestiary,
 tavern ledger, humanoid species, physical weapons, weapon armory, grimoire, flora and fauna,
 gear, covenants and dungeon traps, in one searchable place, with printable reports and
 `.iprps` exports. Mythical Legends Publishing, LLC © 2026.

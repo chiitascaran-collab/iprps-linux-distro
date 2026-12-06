@@ -104,7 +104,7 @@ def to_markdown(entries):
     by = collections.OrderedDict()
     for c, t, d in entries: by.setdefault(c, []).append((t, d))
     out = ["# IPRPS Core Dictionary", "",
-           "Core terms of the Infinite Plane Role Playing System, from the First Edition rulebook, the Master AI Profile v6.0 and the hand-checked core concepts of the IPRPS Glossary.", ""]
+           "Core terms of the Infinite Plane Role-Playing System, from the First Edition rulebook, the Master AI Profile v6.0 and the hand-checked core concepts of the IPRPS Glossary.", ""]
     for c, items in by.items():
         out += [f"## {c}", ""] + [f"- **{t}** — {d}" for t, d in items] + [""]
     return "\n".join(out)

@@ -5,7 +5,7 @@ A training guide for Session Masters using IPRPS OS, at an 8th-grade reading lev
 | File | What it is |
 | --- | --- |
 | [`IPRPS-OS-Session-Master-Training-Manual.md`](IPRPS-OS-Session-Master-Training-Manual.md) | The manual (source text; reads well on GitHub) |
-| [`IPRPS-OS-Session-Master-Training-Manual.pdf`](IPRPS-OS-Session-Master-Training-Manual.pdf) | Print and share (46 pages) |
+| [`IPRPS-OS-Session-Master-Training-Manual.pdf`](IPRPS-OS-Session-Master-Training-Manual.pdf) | Print and share (49 pages) |
 | [`IPRPS-OS-Session-Master-Training-Manual.docx`](IPRPS-OS-Session-Master-Training-Manual.docx) | Word, for editing |
 | `index.html`, `assets/` | The website edition |
 | `images/` | Screenshots and diagrams, used by all editions |

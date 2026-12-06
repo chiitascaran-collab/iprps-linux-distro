@@ -1,6 +1,6 @@
 # IPRPS OS Session Master Training Manual
 
-*Learn to prepare, run and wrap up great games with IPRPS OS · Version 1.0 · November 2026*
+*Learn to prepare, run and wrap up great games of the Infinite Plane Role-Playing System™ (IPRPS) with IPRPS OS · Version 1.0 · December 2026*
 
 ![IPRPS OS wallpaper artwork](images/iprps-wallpaper.jpg "w=4.4")
 
@@ -51,7 +51,7 @@ Most digital tools for tabletop games are **websites**. You and your players sig
 
 **1. It works with no internet at all.** Your players join from their own phones, tablets or laptops over your home Wi-Fi. They don't need an account, an app or a password. They scan a QR code, type a six-letter join code, and they are in. If the internet goes down on game night, nothing stops.
 
-**2. It speaks IPRPS.** Other tools are made for many game systems, or for one other system. IPRPS OS is made for the Infinite Plane Role Playing System. The dice know the **success bands**, the **BTN** (Base Target Number), **Skill Shift** and **Attribute Shift**. The combat tracker subtracts **AR** (Armor Rating) from damage and supports all **five IPRPS combat modes**. The Character Creator counts **Development Points** for you.
+**2. It speaks IPRPS.** Other tools are made for many game systems, or for one other system. IPRPS OS is made for the Infinite Plane Role-Playing System™ (IPRPS). The dice know the **success bands**, the **BTN** (Base Target Number), **Skill Shift** and **Attribute Shift**. The combat tracker subtracts **AR** (Armor Rating) from damage and supports all **five IPRPS combat modes**. The Character Creator counts **Development Points** for you.
 
 **3. It has a private AI helper.** In the Medium and Advanced editions, the **IPRPS Oracle** runs on your own computer. It can invent an NPC, a place or a read-aloud description for you. It reads your campaign, so its ideas fit your story. Its own model keeps everything on your computer, with no account or fee. If you want faster answers, you can switch it to Claude, an online AI, with your own key.
 
@@ -498,7 +498,7 @@ Every answer has three parts:
 
 ### More AI models: Models…
 
-The Oracle comes with one local model. **Models…** in the top bar lets you add more. You can download the **IPRPS AI models**, which are trained on the Infinite Plane Role Playing System, from **infiniteplane.space/iprps-ai-models**. You can also add any other model in **GGUF** format, the file type local AI models come in.
+The Oracle comes with one local model. **Models…** in the top bar lets you add more. You can download the **IPRPS AI models**, which are trained on the Infinite Plane Role-Playing System, from **infiniteplane.space/iprps-ai-models**. You can also add any other model in **GGUF** format, the file type local AI models come in.
 
 ![Models…: what this computer can run, and your model list with a badge for each model](images/oracle-models.jpg "w=4.6")
 
@@ -548,14 +548,19 @@ Open it from the IPRPS menu or the Hub (**AI Session Master**), or from the IPRP
 - **Import files…** adds your own `.md`, `.txt`, `.ipai`, `.iprps`, `.srpatch`, `.capstone` and `.ipcmd` files. **＋ New file** starts an empty one.
 - Click a file to read or edit it, then **Save**. **Load into run** adds it to the run you have open.
 
-![The CEREBRUM DATABASE: folders on the left, files in the middle, the file open on the right](images/aism-cerebrum.jpg "w=6.5")
+![The CEREBRUM DATABASE after Sync: the folders and their files on the left, the result under the Sync button, a session run patch in the middle](images/aism-sync.jpg "w=6.5")
 
 **A run** is one set-up: a name, where it plays (**Solo, here** or **At the IPRPS Table**), a mode, a model, a campaign and the files loaded into it. Open **Run setup** to change it. The AI reads the files in this order: profile, then campaign and patches, then the session run patch, then triggers, and capstones last, because a capstone has the final word. With **Mode: Automatic** the files decide: a solo overlay, a living Session Master profile or a session run patch makes it **Autonomous**; a writer's assistant or tutorial file makes it an **Assistant**; a script program makes it a **Tool**.
+
+![Run setup: where it plays, the mode (here chosen by the loaded files), the model and the campaign on the left; the loaded files in reading order on the right](images/aism-setup.jpg "w=6.5")
 
 **Which model?**
 
 - **Claude** (online, your Anthropic key from the Oracle's **Online AI…**) reads every loaded file in full and answers in seconds. The files are sent once and then reused for a few minutes (prompt caching), which keeps the cost down.
 - **The local model** is private and free, but it can only read about 8,000 tokens at a time, and one profile is often bigger than that. So the local model reads a **digest**: open the file, open **Digest for the local model** and choose **Condense**. A digest is made once and reused. Condensing with Claude takes seconds; with the local model, a minute or more for each part of the file. Until a file has a digest, the local model gets a cut-short copy, and the run says so under **Heads up**.
+
+![MAPLEWOOD_HEIGHTS_PATCH open in the CEREBRUM DATABASE, with its digest for the local model below the text](images/aism-cerebrum.jpg "w=6.5")
+
 
 **What the AI can do by itself.** It rolls dice for monsters and the world (you see the roll and the total), asks a player to roll (they get a **🎲 Roll** button), keeps a **memory ledger** of important facts (they stay when you **Start over**), and, with Claude, keeps notes in its own *AI files* folder.
 
@@ -567,9 +572,13 @@ Open it from the IPRPS menu or the Hub (**AI Session Master**), or from the IPRP
 4. In **Autonomous** mode it also answers what the table does in public. Tick **Players can talk to the AI** to let players write to it privately; it answers them privately.
 5. In **Assistant** and **Tool** modes it answers only you, and it doesn't react to the players.
 
+![The console's 🧠 AI Session Master button opens the app beside the Table: here the run that sits at the table, in Autonomous mode](images/table-ai-drawer.jpg "w=6.5")
+
 The AI sees what a seated player would: messages to everyone, messages to it, and dice everyone sees. Players-only chat and whispers between players stay hidden from it. You can always step in: write to it privately (*slow down*, *give Ben the next scene*) and it follows you, out of character. Untick **AI at the table** to send it away.
 
 ![The IPRPS Table console with the AI Session Master card on the right](images/table-ai.jpg "w=6.5")
+
+![A player's phone: the AI Session Master answers what Dr. Kessel does, then asks Leo privately for a Perception roll, with a button that rolls it](images/table-ai-phone.jpg "w=2.7")
 
 > **Walkthrough 8: A solo night in Maple Heights**
 >
@@ -793,7 +802,7 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | **Console** | The Session Master's screen of the IPRPS Table |
 | **Development Points (DP)** | The points players spend to build characters |
 | **.ipmap file** | A map saved by Map Maker, to share with another Session Master or open again later |
-| **IPRPS** | The Infinite Plane Role Playing System, by Mythical Legends Publishing |
+| **IPRPS** | The Infinite Plane Role-Playing System™, by Mythical Legends Publishing |
 | **IPRPS Oracle** | The storyteller AI (Medium and Advanced). Llama 3.2 runs on your computer; Claude is an optional online choice |
 | **GGUF** | The file type local AI models come in. **Models…** in the Oracle downloads them |
 | **Parameters (B)** | How big an AI model is, in billions. 3B is small and quick; 8B writes better but needs more memory |
@@ -813,4 +822,4 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 
 ---
 
-*IPRPS OS and the Infinite Plane Role Playing System are by Mythical Legends Publishing, LLC (infiniteplane.space). The IPRPS Oracle's local model is Built with Llama: Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. Claude is a product of Anthropic. Screenshots show IPRPS OS 1.0 with example data. Roll20, Owlbear Rodeo, Alchemy RPG, Fantasy Grounds and D&D Beyond are trademarks of their owners and are named only for comparison. Their features and prices change; check their websites for current details.*
+*IPRPS OS and the Infinite Plane Role-Playing System™ (IPRPS) are by Mythical Legends Publishing, LLC (infiniteplane.space). Infinite Plane Role-Playing System is a trademark of Mythical Legends Publishing, LLC (U.S. trademark application Serial No. 50254010). The IPRPS Oracle's local model is Built with Llama: Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. Claude is a product of Anthropic. Screenshots show IPRPS OS 1.0 with example data. Roll20, Owlbear Rodeo, Alchemy RPG, Fantasy Grounds and D&D Beyond are trademarks of their owners and are named only for comparison. Their features and prices change; check their websites for current details.*

@@ -86,7 +86,7 @@ a { color: #4fc3c7; } .dl { display: inline-block; padding: 6px 14px; border-rad
 code { background: #121731; padding: 1px 5px; border-radius: 4px; }
 </style></head><body><main>
 <h1>IPRPS AI Models</h1>
-<p class="lead">Models trained on the Infinite Plane Role Playing System by Mythical Legends Publishing, LLC, for the IPRPS Oracle and the AI Session Master.
+<p class="lead">Models trained on the Infinite Plane Role-Playing System™ (IPRPS) by Mythical Legends Publishing, LLC, for the IPRPS Oracle and the AI Session Master.
 In IPRPS OS, open the <b>IPRPS Oracle</b> and choose <b>Models…</b> to download and use them. They are GGUF files and also work in other programs that run GGUF models, such as the IPRPS Model Loader, Ollama and llama.cpp.</p>
 <?php if (!$models): ?><p>No models yet.</p><?php endif; ?>
 <?php foreach ($models as $m): ?>
@@ -104,4 +104,5 @@ In IPRPS OS, open the <b>IPRPS Oracle</b> and choose <b>Models…</b> to downloa
 <p class="facts"><b>Built with Llama.</b> Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.<?php if (is_file(__DIR__ . '/LICENSE-llama3.2.txt')): ?> <a href="LICENSE-llama3.2.txt">License</a>.<?php endif; ?></p>
 <?php endif; ?>
 <p class="facts">For programs: <a href="?format=json">this list as JSON</a>.</p>
+<p class="facts">Infinite Plane Role-Playing System™ (IPRPS) is a trademark of Mythical Legends Publishing, LLC (U.S. trademark application Serial No. 50254010).</p>
 </main></body></html>

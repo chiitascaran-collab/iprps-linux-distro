@@ -6,7 +6,7 @@
 
 ## What IPRPS OS is
 
-IPRPS OS is a free, ready-to-use operating system for running and creating tabletop role-playing games, built around the Infinite Plane Role Playing System (IPRPS) by Mythical Legends Publishing. It turns an ordinary 64-bit PC into a Session Master's workstation: your campaign apps on one home page, play over the local network with your players' own phones and tablets, character sheets, an initiative and combat tracker, dice, a session log, a soundboard, writing, art and video tools, and (in Medium and Advanced) a storyteller AI that runs entirely on your computer.
+IPRPS OS is a free, ready-to-use operating system for running and creating tabletop role-playing games, built around the Infinite Plane Role-Playing System™ (IPRPS) by Mythical Legends Publishing. It turns an ordinary 64-bit PC into a Session Master's workstation: your campaign apps on one home page, play over the local network with your players' own phones and tablets, character sheets, an initiative and combat tracker, dice, a session log, a soundboard, writing, art and video tools, and (in Medium and Advanced) a storyteller AI that runs entirely on your computer.
 
 - **Built for the table.** The desktop, menus and apps are organized around preparing and running sessions, not around office work.
 - **Local-first.** Campaign data lives in a database on your own computer. The IPRPS apps run on a built-in web server that only your computer can reach, and they work without internet.
@@ -191,7 +191,7 @@ The **IPRPS Oracle** is a storyteller AI for Session Masters. Its model, **Llama
 - **Character sheets:** **NPC sheet** and **Creature sheet** write complete IPRPS sheets and save them to Character Sheets. Name a character in your message and the Oracle reads their sheet.
 - **It knows your campaign.** It reads the campaign, its latest sessions and log, NPCs, open quests, characters, character sheets and facts you pin.
 - **Show players** sends a description to the player display.
-- **More models: Models….** Download the **IPRPS AI models** trained on the Infinite Plane Role Playing System (from **infiniteplane.space/iprps-ai-models**), or any other model in GGUF format, and use it for your Oracle. Models… shows how much memory your computer has free and the largest model it can run, marks each model *Fits well*, *Tight* or *Too big*, and downloads in the background. Each Session Master keeps their own list.
+- **More models: Models….** Download the **IPRPS AI models** trained on the Infinite Plane Role-Playing System (from **infiniteplane.space/iprps-ai-models**), or any other model in GGUF format, and use it for your Oracle. Models… shows how much memory your computer has free and the largest model it can run, marks each model *Fits well*, *Tight* or *Too big*, and downloads in the background. Each Session Master keeps their own list.
 - **Optional: Claude online.** For faster, richer answers, choose **Claude Haiku, Sonnet, Opus or Fable** in the Oracle's Model menu. This needs internet and your own Anthropic API key (**Online AI…**), and Anthropic charges your account for each reply. While Claude is chosen, your message and campaign memory go to Anthropic, and the Oracle says so on screen. **Check for new models** adds new Claude releases to the menu without an update.
 
 ![The IPRPS Oracle: quick generators, character sheets and campaign memory on the left, the conversation on the right](images/oracle.jpg "w=6.5")
@@ -344,7 +344,7 @@ Your campaigns, players and session records stay on your computer. Nothing is se
 - **Firmware.** Hardware firmware comes from the official linux-firmware collection, with its license texts included.
 - **The Oracle's model** is Meta's Llama 3.2 3B Instruct with IPRPS instructions on top. Built with Llama. Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved; the license ships with the model.
 
-IPRPS apps are by Mythical Legends Publishing; each app states its own license. IPRPS OS's own system scripts, configuration, apps it adds (the Hub, the IPRPS Table, IPRPS Writer, the IPRPS Oracle, the session tools, IPRPS Updates), icons and build guide are free software under the GNU General Public License, version 2.
+IPRPS apps are by Mythical Legends Publishing; each app states its own license. *Infinite Plane Role-Playing System™ (IPRPS)* is a trademark of Mythical Legends Publishing, LLC (U.S. trademark application Serial No. 50254010). IPRPS OS's own system scripts, configuration, apps it adds (the Hub, the IPRPS Table, IPRPS Writer, the IPRPS Oracle, the session tools, IPRPS Updates), icons and build guide are free software under the GNU General Public License, version 2.
 
 ## Future expansion
 
@@ -399,7 +399,7 @@ Follow infiniteplane.space and the GitHub repository for announcements.
 
 | Term | Meaning |
 | --- | --- |
-| **IPRPS** | Infinite Plane Role Playing System, the tabletop RPG system by Mythical Legends Publishing |
+| **IPRPS** | Infinite Plane Role-Playing System™, the tabletop RPG system by Mythical Legends Publishing |
 | **Session Master** | The person who runs a game session (often called a game master) |
 | **Storyteller** | A writer or worldbuilder who creates campaigns, lore and settings |
 | **Edition** | One of the three versions of IPRPS OS: Lite, Medium or Advanced |

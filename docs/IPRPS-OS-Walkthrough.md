@@ -1,6 +1,6 @@
 # IPRPS OS Walkthrough: Your First Game Night
 
-*From first boot to the final scene of "Fog on Pier Nine", a ready-to-run IPRPS one-shot · Beta, October 2026*
+*From first boot to the final scene of "Fog on Pier Nine", a ready-to-run one-shot for the Infinite Plane Role-Playing System™ (IPRPS) · Beta, October 2026*
 
 ![IPRPS OS wallpaper artwork](images/iprps-wallpaper.jpg "w=5")
 
@@ -330,4 +330,4 @@ Let the players decide. Send each choice's outcome as a **text card**:
 | **Noise Spike** | One of the Five Signals: loud action that draws attention |
 | **Join code** | The six characters players type to join an open IPRPS Table |
 
-*IPRPS OS is beta software from Mythical Legends Publishing, LLC, free under the GNU General Public License version 2, without warranty. The Infinite Plane Role Playing System and its setting belong to Mythical Legends Publishing, LLC. "Fog on Pier Nine" may be copied and run freely at your own table. Download IPRPS OS at https://infiniteplane.space/downloads/iprps/1.0; source code and bug reports at https://github.com/chiitascaran-collab/iprps-linux-distro.*
+*IPRPS OS is beta software from Mythical Legends Publishing, LLC, free under the GNU General Public License version 2, without warranty. The Infinite Plane Role-Playing System™ (IPRPS) and its setting belong to Mythical Legends Publishing, LLC; *Infinite Plane Role-Playing System* is a trademark of Mythical Legends Publishing, LLC (U.S. trademark application Serial No. 50254010). "Fog on Pier Nine" may be copied and run freely at your own table. Download IPRPS OS at https://infiniteplane.space/downloads/iprps/1.0; source code and bug reports at https://github.com/chiitascaran-collab/iprps-linux-distro.*

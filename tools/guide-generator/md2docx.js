@@ -18,6 +18,13 @@ const CALLOUT = {
   'Checkpoint': { color: '6D28D9', fill: 'F5F3FF' },
 };
 
+// ---------- the trademark sign ----------
+// In body text the ™ glyph is already the right size. In large headings it looks oversized, so there it becomes a
+// superscript run (smaller and raised), as typesetters set it.
+function tmRuns(text, opts) {
+  return text.split(/(™)/).filter(Boolean).map(t => new TextRun(t === '™' ? { ...opts, text: t, superScript: true } : { ...opts, text: t }));
+}
+
 // ---------- inline parsing ----------
 function inline(text, base = {}) {
   const runs = [];
@@ -145,17 +152,17 @@ while (i < src.length) {
   }
   if (line.startsWith('# ')) {
     P({ alignment: process.env.NO_PAGEBREAK ? AlignmentType.LEFT : AlignmentType.CENTER, spacing: { before: process.env.NO_PAGEBREAK ? 120 : 2400, after: 240, line: 240, lineRule: 'auto' },
-      children: [new TextRun({ text: line.slice(2), bold: true, size: 52, color: '1E3A5F', font: FONT })] });
+      children: tmRuns(line.slice(2), { bold: true, size: 52, color: '1E3A5F', font: FONT }) });
     i++; continue;
   }
   if (line.startsWith('## ')) {
     const t = line.slice(3);
     if (!titleDone && !process.env.NO_PAGEBREAK && !process.env.NO_SUBTITLE) { // subtitle on cover page
-      P({ alignment: AlignmentType.CENTER, spacing: { after: 480 }, children: [new TextRun({ text: t, size: 30, color: '475569', font: FONT })] });
+      P({ alignment: AlignmentType.CENTER, spacing: { after: 480 }, children: tmRuns(t, { size: 30, color: '475569', font: FONT }) });
       titleDone = true; i++; continue;
     }
     h2count++;
-    P({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !process.env.NO_PAGEBREAK, children: [new TextRun(t)] });
+    P({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !process.env.NO_PAGEBREAK, children: tmRuns(t, {}) });
     i++; continue;
   }
   if (line.startsWith('### ')) { P({ heading: HeadingLevel.HEADING_2, keepNext: true, children: inline(line.slice(4)) }); i++; continue; }
