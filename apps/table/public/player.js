@@ -78,7 +78,7 @@
         ctx.me = s.me.id; me = s.me; roster = s.roster;
         $('campaign').textContent = s.table.name; document.title = `${s.table.name} · IPRPS Table`;
         $('sheetBtn').hidden = !s.table.sheet;
-        ai = s.table.ai || {}; $('aiBusy').hidden = !ai.busy;
+        ai = s.table.ai || {}; $('aiBusy').hidden = !ai.busy; $('aiNote').hidden = !ai.on;
         feed.clear(); s.messages.forEach(feed.add);
         dice.setPresets(s.presets);
         renderRoster(); renderMe();
@@ -90,7 +90,7 @@
       roster: r => { roster = r; renderRoster(); renderMe(); },
       stage: showStage,
       audio: playAudio,
-      table: t => { $('campaign').textContent = t.name; ai = t.ai || {}; renderRoster(); },
+      table: t => { $('campaign').textContent = t.name; ai = t.ai || {}; $('aiNote').hidden = !ai.on; renderRoster(); },
       aibusy: b => { $('aiBusy').hidden = !b.busy; },
       presets: p => dice.setPresets(p),
       closed: e => stop('The table is closed', e.message, true),

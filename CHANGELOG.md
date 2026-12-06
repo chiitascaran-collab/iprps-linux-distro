@@ -6,6 +6,7 @@
   - The Word converter and the manual's website builder set a ™ in large headings smaller and raised; in body text the ™ sign is already the right size.
   - The IPRPS Oracle's and the AI Session Master's own prompts use the hyphenated name (without ™). The training data's dictionary and question templates use it too. The system prompt the IPRPS models were trained with stays word for word, so those models keep working as trained.
 - **Session Master manual:** four more AI Session Master screenshots (Run setup, the CEREBRUM after Sync, the AI Session Master beside the Table console, and a player's phone with the AI's roll request); 49 pages.
+- **AI disclaimer:** wherever the IPRPS Oracle and the AI Session Master appear, a short note says they are AI models that can make mistakes, and that the full IPRPS rulebook (or the free IPRPS Lite rules) is right when in doubt: the Oracle and AI Session Master windows, the IPRPS Table console (beside the AI seat) and the players' phones while the AI is at the table, the Overview (and PDF), the Walkthrough (and PDF), the build guide (and template, Word) 12.17 and the Oracle section, and the Session Master manual (website, Word, PDF), whose AI Session Master section also says the Session Master keeps the final word in Autonomous mode.
 - **AI Session Master:** the Sync result ("Synced: N new, …") now stays under the button instead of being replaced at once by "Last synced".
 
 ## 2026-12-05

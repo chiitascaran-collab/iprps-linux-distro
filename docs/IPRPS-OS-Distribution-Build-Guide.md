@@ -24062,6 +24062,8 @@ Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Upda
 
 ### 12.17 AI Session Master (Medium and Advanced)
 
+> **For users:** the IPRPS Oracle and the AI Session Master are AI models and can make mistakes. Their screens, the Overview and the Session Master manual say so, and tell Session Masters to check rules in the full IPRPS rulebook when in doubt.
+
 The **AI Session Master** gives the Session Master's AI profiles, profile patches, session run patches, triggers, script programs and capstones to an AI model: the IPRPS Oracle's local model, or Claude with the Session Master's own Anthropic key. What's loaded decides what it becomes: an **Assistant** (helps the Session Master privately), a **Tool** (does exactly what each command asks) or an **Autonomous Session Master** (runs the game), for solo play in the app or for a whole group at the IPRPS Table. Its files live in the **CEREBRUM DATABASE**, the same folders as the Infinite Plane Rooms (`/Rooms/table/cerebrum/`), and **Sync from Infinite Plane** downloads them.
 
 | | |
@@ -29455,6 +29457,8 @@ The `ls` should show a `chromium.desktop` helper (it comes with Xfce's exo). If 
 > **Pro tip:** **Updating Chromium.** Each IPRPS release ships the newest ungoogled-chromium. Between releases, an administrator updates it in a minute with steps 1–3 (download, check, `rm -rf /opt/chromium`, unpack, sandbox permission); the settings in steps 4–6 stay in place. Check the releases page about every two weeks.
 
 ### Local AI: Ollama and the IPRPS Oracle (Medium and Advanced)
+
+> **For users:** the IPRPS Oracle and the AI Session Master are AI models and can make mistakes. Their screens, the Overview and the Session Master manual say so, and tell Session Masters to check rules in the full IPRPS rulebook when in doubt.
 
 Medium and Advanced include a **local AI** for Session Masters: the **IPRPS Oracle**, an app in Session Master Mode that improvises NPCs, scenes, locations, loot, encounters, plot hooks and names, answers questions about the campaign, and sends descriptions to the players' screen. Its default model runs **entirely on the computer**: no internet, no account, no API key, and nothing leaves the machine. A Session Master who wants faster or richer answers can switch the Oracle to **Claude**, Anthropic's online AI, with their own API key (step 10); that part needs internet and is never on unless they add a key.
 
