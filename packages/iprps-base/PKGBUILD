@@ -9,7 +9,7 @@
 pkgbase=iprps-base
 pkgname=(iprps-base iprps-lite iprps-medium iprps-advanced)
 pkgver=1.0
-pkgrel=10
+pkgrel=9
 arch=(any)
 url='https://infiniteplane.space/'
 license=(GPL-2.0-only)
