@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-06
+
+- **Trademark:** the name is now written **Infinite Plane Role-Playing System™ (IPRPS)** (with the hyphen), with the ™ and "(IPRPS)" on its first or most prominent use, in README, NOTICE (trademark notice with U.S. trademark application Serial No. 50254010), the Overview (and PDF), the Walkthrough (and PDF), the build guide (and template, Word), the Session Master manual (website, Word, PDF), the IPRPS AI Models page, IPRPS Welcome, the IPRPS Table's join page, the Character Creator, the Master Database's printouts and the IPRPS menu's description. The first-boot setup screen writes "(TM)", because the text console has no ™ sign.
+  - The Word converter and the manual's website builder set a ™ in large headings smaller and raised; in body text the ™ sign is already the right size.
+  - The IPRPS Oracle's and the AI Session Master's own prompts use the hyphenated name (without ™). The training data's dictionary and question templates use it too. The system prompt the IPRPS models were trained with stays word for word, so those models keep working as trained.
+- **Session Master manual:** four more AI Session Master screenshots (Run setup, the CEREBRUM after Sync, the AI Session Master beside the Table console, and a player's phone with the AI's roll request); 49 pages.
+- **AI Session Master:** the Sync result ("Synced: N new, …") now stays under the button instead of being replaced at once by "Last synced".
+
 ## 2026-12-05
 
 - **AI Session Master (new, Medium and Advanced):** `apps/ai-session-master/` (PHP + JavaScript, Universal Login), package `iprps-ai-session-master` in `iprps-apps` (the Release Desk sets the version when it's published); `iprps-base` 1.0-10 adds it to `iprps-medium` and `iprps-advanced`. Guide 12.17.

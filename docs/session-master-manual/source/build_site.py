@@ -63,6 +63,8 @@ def chapter(md_text, last=False):
     # Markdown joins quote boxes that only a blank line separates: keep each Walkthrough, Tip and Try it its own box
     md_text = re.sub(r'(?m)^(>[^\n]*\n)\n(?=> \*\*(?:Walkthrough \d+:|Tip:|Try it:))', '\\1\n<!-- box -->\n\n', md_text)
     h = markdown.markdown(md_text, extensions=['tables'], output_format='html')
+    # ™ in a heading: smaller and raised (in body text the glyph is already the right size)
+    h = re.sub(r'<(h[1-4])([^>]*)>(.*?)</\1>', lambda m: f'<{m.group(1)}{m.group(2)}>' + m.group(3).replace('™', '<sup class="tm">™</sup>') + f'</{m.group(1)}>', h, flags=re.S)
     h = h.replace('<!-- box -->\n', '')
     h = re.sub(r'<p><img alt="([^"]*)" src="([^"]+)"(?: title="w=([\d.]+)")? ?/?></p>', figure, h)
     h = re.sub(r'<h([23])>(.*?)</h\1>', lambda m: anchor(int(m.group(1)), m.group(2)), h)

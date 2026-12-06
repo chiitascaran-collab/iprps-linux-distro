@@ -1,6 +1,6 @@
 # IPRPS OS
 
-**A role-playing game workstation operating system for Session Masters, Storytellers and players of the Infinite Plane Role Playing System (IPRPS).** Built from source with Linux From Scratch 13.1 and Beyond Linux From Scratch 13.1 (systemd), released in three editions — **Lite**, **Medium** and **Advanced** — that boot on most 64-bit Intel and AMD PCs.
+**A role-playing game workstation operating system for Session Masters, Storytellers and players of the Infinite Plane Role-Playing System™ (IPRPS).** Built from source with Linux From Scratch 13.1 and Beyond Linux From Scratch 13.1 (systemd), released in three editions — **Lite**, **Medium** and **Advanced** — that boot on most 64-bit Intel and AMD PCs.
 
 [![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](LICENSE)
 
@@ -98,4 +98,4 @@ Everything is in the build guide. In short: build LFS 13.1-systemd (WSL guide), 
 
 IPRPS OS's own work in this repository — the build guide, scripts, system configuration, database schema and generator tools — is © 2026 Mythical Legends Publishing, LLC and free software under the **GNU General Public License, version 2** ([LICENSE](LICENSE)). Files carry an `SPDX-License-Identifier: GPL-2.0-only` line where the format allows.
 
-IPRPS OS is built from many open-source components that keep **their own licenses** (GPL, LGPL, MIT, BSD, MPL, Apache and others); see [THIRD-PARTY.md](THIRD-PARTY.md), [LICENSES/](LICENSES/) and [SOURCES.md](SOURCES.md). Commands reproduced from the LFS and BLFS books are under the MIT license; see [NOTICE.md](NOTICE.md). IPRPS, the Infinite Plane Role Playing System and the IPRPS apps are by Mythical Legends Publishing, LLC ([infiniteplane.space](https://infiniteplane.space/)); the names and logos are not covered by the GPL.
+IPRPS OS is built from many open-source components that keep **their own licenses** (GPL, LGPL, MIT, BSD, MPL, Apache and others); see [THIRD-PARTY.md](THIRD-PARTY.md), [LICENSES/](LICENSES/) and [SOURCES.md](SOURCES.md). Commands reproduced from the LFS and BLFS books are under the MIT license; see [NOTICE.md](NOTICE.md). The Infinite Plane Role-Playing System™ (IPRPS) and the IPRPS apps are by Mythical Legends Publishing, LLC ([infiniteplane.space](https://infiniteplane.space/)); the names and logos are not covered by the GPL. *Infinite Plane Role-Playing System* is a trademark of Mythical Legends Publishing, LLC (U.S. trademark application Serial No. 50254010); see [NOTICE.md](NOTICE.md#trademarks).

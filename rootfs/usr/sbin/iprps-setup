@@ -34,7 +34,7 @@ ED=${VERSION#* }; [ "$ED" = "$VERSION" ] && ED=""
 msg --title " Welcome to IPRPS OS ${VERSION:-} " --ok-button "Continue" --msgbox "\
 IPRPS OS is a complete operating system for tabletop role-playing: \
 built for Session Masters, Storytellers and players of the Infinite Plane \
-Role Playing System (IPRPS) by Mythical Legends Publishing.
+Role-Playing System(TM) (IPRPS) by Mythical Legends Publishing.
 
 It gives you a fast desktop with your campaign tools ready: the \
 Session Master Hub, dice and initiative, the session log, a player \

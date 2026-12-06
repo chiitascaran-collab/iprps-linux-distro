@@ -1,10 +1,10 @@
 # IPRPS Core Dictionary
 
-Core terms of the Infinite Plane Role Playing System, from the First Edition rulebook, the Master AI Profile v6.0 and the hand-checked core concepts of the IPRPS Glossary.
+Core terms of the Infinite Plane Role-Playing System, from the First Edition rulebook, the Master AI Profile v6.0 and the hand-checked core concepts of the IPRPS Glossary.
 
 ## Architecture & Session Control
 
-- **IPRPS** — Infinite Plane Role Playing System. The tabletop and AI-run role-playing system published by Mythical Legends Publishing, LLC, set on the Infinite Plane disc.
+- **IPRPS** — Infinite Plane Role-Playing System. The tabletop and AI-run role-playing system published by Mythical Legends Publishing, LLC, set on the Infinite Plane disc.
 - **Infinite Plane** — A constructed disc-world built by the Necronian Elder Adruqu as an alternate reality for reincarnated souls drawn from Earth and other worlds. 700,000 km in diameter, 650 km thick, about 1,265 light-years from Earth, with ~500 million sapient inhabitants in 500 regions and ~65 clusters.
 - **Session Master (SM)** — The person (or AI) who runs an IPRPS game session: sets the scene, adjudicates rolls, voices NPCs and selects the combat mode. IPRPS's term for a game master.
 - **IPSM-AI** — Infinite Plane Session Master AI (pronounced "IPS-MY"). The AI persona that acts as Session Master or co-referee, lore-keeper and rules expert. Also a legacy command prefix, normalized to ^.

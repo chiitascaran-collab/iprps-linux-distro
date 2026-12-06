@@ -2,7 +2,7 @@
 
 ## A Role-Playing Game Workstation Distro in Three Editions — Built on LFS 13.1-systemd and BLFS 13.1
 
-This guide builds **IPRPS OS** for distribution: a generic, ready-to-use Linux system for Session Masters, Storytellers and players of the Infinite Plane Role Playing System. You build it once and release it in three editions — **Lite**, **Medium** and **Advanced** — that boot on the majority of Intel and AMD computers without any per-machine tuning.
+This guide builds **IPRPS OS** for distribution: a generic, ready-to-use Linux system for Session Masters, Storytellers and players of the Infinite Plane Role-Playing System™ (IPRPS). You build it once and release it in three editions — **Lite**, **Medium** and **Advanced** — that boot on the majority of Intel and AMD computers without any per-machine tuning.
 
 > **Side note:** Every BLFS command in this guide was extracted directly from the **BLFS 13.1 (systemd) book source**, together with its download link, MD5 checksum and the sentence that introduces it. The build order was computed from BLFS's own dependency data. Explanations, IPRPS decisions, scripts and release steps are written for this guide. Where the two ever disagree, the BLFS book wins, except for the clearly marked **IPRPS release overrides**, which exist because of distribution licensing. BLFS book: https://www.linuxfromscratch.org/blfs/view/13.1-systemd/
 
@@ -1450,7 +1450,7 @@ cat > /usr/share/desktop-directories/iprps.directory << "EOF"
 [Desktop Entry]
 Type=Directory
 Name=IPRPS
-Comment=Infinite Plane Role Playing System tools
+Comment=Infinite Plane Role-Playing System™ tools
 Icon=/usr/share/iprps/icons/iprps-logo.png
 EOF
 cat > /etc/xdg/menus/applications-merged/iprps.menu << "EOF"
@@ -3966,7 +3966,7 @@ ED=${VERSION#* }; [ "$ED" = "$VERSION" ] && ED=""
 msg --title " Welcome to IPRPS OS ${VERSION:-} " --ok-button "Continue" --msgbox "\
 IPRPS OS is a complete operating system for tabletop role-playing: \
 built for Session Masters, Storytellers and players of the Infinite Plane \
-Role Playing System (IPRPS) by Mythical Legends Publishing.
+Role-Playing System(TM) (IPRPS) by Mythical Legends Publishing.
 
 It gives you a fast desktop with your campaign tools ready: the \
 Session Master Hub, dice and initiative, the session log, a player \
@@ -6368,4 +6368,4 @@ It signs out, stops and removes the service, and deletes `/opt/tailscale` and `/
 
 ---
 
-*Credits: Built with Linux From Scratch and Beyond Linux From Scratch 13.1 (https://www.linuxfromscratch.org/). BLFS commands are reproduced from the book under its MIT-licensed command terms; BLFS text is under a Creative Commons license. IPRPS design, scripts and explanations are original to this guide. "Linux" is a registered trademark of Linus Torvalds. Firefox is a trademark of the Mozilla Foundation; IPRPS ships an unbranded build. Medium and Advanced include ungoogled-chromium, an unbranded Chromium (BSD license), Ollama (MIT license) and Meta's Llama 3.2 3B Instruct model: Built with Llama. Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. Claude, the Oracle's optional online AI, is a service of Anthropic used with each Session Master's own API key. Tailscale (Appendix G) is a product of Tailscale Inc., installed by the user from its official builds; IPRPS OS doesn't ship it.*
+*Credits: Built with Linux From Scratch and Beyond Linux From Scratch 13.1 (https://www.linuxfromscratch.org/). BLFS commands are reproduced from the book under its MIT-licensed command terms; BLFS text is under a Creative Commons license. IPRPS design, scripts and explanations are original to this guide. Infinite Plane Role-Playing System™ (IPRPS) is a trademark of Mythical Legends Publishing, LLC (U.S. trademark application Serial No. 50254010). "Linux" is a registered trademark of Linus Torvalds. Firefox is a trademark of the Mozilla Foundation; IPRPS ships an unbranded build. Medium and Advanced include ungoogled-chromium, an unbranded Chromium (BSD license), Ollama (MIT license) and Meta's Llama 3.2 3B Instruct model: Built with Llama. Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved. Claude, the Oracle's optional online AI, is a service of Anthropic used with each Session Master's own API key. Tailscale (Appendix G) is a product of Tailscale Inc., installed by the user from its official builds; IPRPS OS doesn't ship it.*
