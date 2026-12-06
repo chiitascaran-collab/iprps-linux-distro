@@ -8,7 +8,7 @@ Recipes (PKGBUILDs) for the IPRPS OS package repositories. Guide: **12.12** (set
 | `iprps-keyring/` | the public IPRPS signing key (`iprps.gpg`, `iprps-trusted`: made by `iprps-repo.sh key`, never shipped in the zips) | `iprps-core` |
 | `iprps-base/` | `iprps-base` (pacman settings, IPRPS Updates, `iprps-update`, update timer, notifications, pacman hooks) and the edition packages `iprps-lite`, `iprps-medium`, `iprps-advanced` | `iprps-core` |
 | `iprps-icons/` | the IPRPS icon theme and Thunar folder icons, from `artwork/icons` (72 PNGs) | `iprps-core` |
-| `iprps-apps/` | one package per IPRPS app, from `apps/` in this repository (menu entries in `iprps-apps/desktop/`) | `iprps-apps` |
+| `iprps-apps/` | one package per IPRPS app, from `apps/` in this repository (menu entries in `iprps-apps/desktop/`); `iprps-oracle` and `iprps-ai-session-master` are for Medium and Advanced | `iprps-apps` |
 | `iprps-cd-burner/` | IPRPS CD Burner (12.15), optional on every edition, from `apps/cd-burner/` | `iprps-apps` |
 | `iprps-screen-capture/` | IPRPS Screen Capture (12.16), optional on every edition, from `apps/screen-capture/` | `iprps-apps` |
 | `libburn/`, `libisofs/`, `libisoburn/` | BLFS 13.1 disc tools (`cdrskin`, `xorriso`) that IPRPS CD Burner needs | `iprps-core` |

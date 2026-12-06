@@ -5,6 +5,7 @@
   'use strict';
   const { $, h } = T;
   const ctx = { me: 'sm', onSheet: (a, m) => importSheet(a, m) };
+  let aiInfo = null;
   let table = {}, roster = [], groups = [], library = [];
   const selected = new Set(T.store.get('selected', []));
   const feed = T.feed($('feed'), ctx);
@@ -18,6 +19,7 @@
     target: v => {
       if (v === 'all') return { type: 'all' };
       if (v === 'sel') return { type: 'select', ids: [...selected] };
+      if (v === 'ai') return { type: 'ai' };
       if (v.startsWith('g:')) return { type: 'group', id: v.slice(2) };
       return { type: 'select', ids: [v.slice(2)] };
     },
@@ -107,6 +109,7 @@
   }
   function renderTargets() {
     comp.setTargets([['all', 'Everyone'], ['sel', `Selected players (${selected.size})`],
+      ...(aiInfo && aiInfo.on ? [['ai', '🧠 AI Session Master (private)']] : []),
       ...groups.map(g => ['g:' + g.id, g.name, 'Group']),
       ...[...roster].sort((a, b) => a.name.localeCompare(b.name)).map(p => ['p:' + p.id, p.name + (p.online ? '' : ' (away)'), 'Private to one player'])]);
   }
@@ -223,6 +226,49 @@
   });
   frame.addEventListener('load', () => { frameReady = false; });   // reloads (sign-in) announce themselves again
 
+  // ---------------------------------------------------------------- AI Session Master
+  const MODES = { assistant: 'Assistant (answers only you)', tool: 'Tool (answers only you)', autonomous: 'Autonomous Session Master (runs the game)' };
+  function renderAI() {
+    aiInfo = table.aism || null;
+    $('aiCard').hidden = $('aismBtn').hidden = !aiInfo;
+    if (!aiInfo) return;
+    const st = aiInfo.status || {};
+    $('aiOn').checked = !!aiInfo.on; $('aiPlayers').checked = !!aiInfo.players;
+    $('aiPlayers').disabled = !aiInfo.on || st.mode !== 'autonomous';
+    $('aiGo').disabled = !aiInfo.on;
+    $('aiStatus').textContent = !aiInfo.installed ? 'Not installed on this computer. Install iprps-ai-session-master with IPRPS Updates.'
+      : st.error ? st.error
+      : !st.active ? 'No run is set for the table yet. Open the CEREBRUM, make or choose a run, and choose “Run at the IPRPS Table”.'
+      : `${st.run.name}: ${MODES[st.mode] || st.mode}. ${st.label}${st.online ? ' (online)' : ''}, ${st.files} file${st.files === 1 ? '' : 's'} loaded.`;
+    $('aiCard').classList.toggle('on', !!aiInfo.on);
+    $('aiBusy').hidden = !aiInfo.busy;
+    renderTargets();
+  }
+  $('aiOn').onchange = act(async () => {
+    try { const r = await api('ai', { on: $('aiOn').checked }); table = r.table; renderAI(); }
+    catch (e) { $('aiOn').checked = !$('aiOn').checked; throw e; }
+  });
+  $('aiPlayers').onchange = act(async () => { const r = await api('ai', { players: $('aiPlayers').checked }); table = r.table; renderAI(); });
+  $('aiGo').onclick = act(() => api('ai-go', {}));
+  const aFrame = $('aismFrame');
+  let aOrigin = '';
+  function showAism() {
+    if (!aFrame.src) {
+      const u = new URL((aiInfo && aiInfo.page) || 'http://localhost/iprps/ai-session-master/');
+      if (['localhost', '127.0.0.1'].includes(u.hostname) && ['localhost', '127.0.0.1'].includes(location.hostname)) u.hostname = location.hostname;
+      u.searchParams.set('embed', 'table'); aOrigin = u.origin; aFrame.src = u.href;
+    }
+    $('aismDrawer').hidden = false; $('aismBtn').classList.add('on');
+  }
+  const hideAism = () => { $('aismDrawer').hidden = true; $('aismBtn').classList.remove('on'); api('ai-status', {}).then(r => { table = r.table; renderAI(); }).catch(() => {}); };
+  $('aismBtn').onclick = () => ($('aismDrawer').hidden ? showAism() : hideAism());
+  $('aiOpen').onclick = showAism;
+  $('aismClose').onclick = hideAism;
+  window.addEventListener('message', e => {
+    if (e.source !== aFrame.contentWindow || e.origin !== aOrigin) return;
+    if ((e.data || {}).type === 'iprps-aism-changed') api('ai-status', {}).then(r => { table = r.table; renderAI(); }).catch(() => {});
+  });
+
   // ---------------------------------------------------------------- session
   $('newSession').onclick = act(async () => { if (confirm('Start a new session? This clears the chat, the screens and the players\' files. Players, groups and your media stay.')) await api('reset', {}); });
   $('resetAll').onclick = act(async () => { if (confirm('Reset everything? Removes all players, groups, chat and all media, and makes a new join code.')) await api('reset', { everything: true }); });
@@ -236,12 +282,13 @@
       inbox.clear(); s.messages.forEach(noteSheet);
       if (!inbox.size) $('sheetInbox').textContent = '', $('sheetInbox').append(h('span', { class: 'fine', text: 'Players send their sheets with 📜 Sheet on their device; they appear here and in the chat.' }));
       dice.setPresets(s.presets);
-      renderTable(); renderRoster(); renderGroups(); renderLibrary();
+      renderTable(); renderRoster(); renderGroups(); renderLibrary(); renderAI();
     },
     msg: m => { feed.add(m); noteSheet(m); },
     roster: r => { roster = r; renderRoster(); renderGroups(); },
     groups: g => { groups = g; renderGroups(); renderRoster(); },
-    table: t => { table = t; renderTable(); },
+    table: t => { table = t; renderTable(); renderAI(); },
+    aibusy: b => { $('aiBusy').hidden = !b.busy; },
     library: l => { library = l; renderLibrary(); },
     presets: p => dice.setPresets(p),
   });

@@ -89,10 +89,10 @@
     if (m.kind === 'system') return h('div', { class: 'sysmsg', dataset: { id: m.id } }, h('span', { text: m.text }), h('time', { text: T.time(m.ts) }));
     const mine = m.from === ctx.me;
     const priv = m.to && !['all', 'players'].includes(m.to.type);
-    const who = h('span', { class: 'who', text: m.from === 'sm' ? '✦ Session Master' : m.fromName });
+    const who = h('span', { class: 'who', text: m.from === 'sm' ? '✦ Session Master' : m.from === 'ai' ? '🧠 AI Session Master' : m.fromName });
     if (m.color) who.style.color = m.color;
     const copyText = () => (m.roll ? `${m.fromName}: ${m.roll.label} = ${m.roll.total ?? ''} ${m.roll.detail}` : m.text);
-    const el = h('div', { class: `msg${mine ? ' mine' : ''}${priv ? ' private' : ''}${m.kind === 'roll' ? ' rollmsg' : ''}${m.from === 'sm' ? ' fromsm' : ''}`, dataset: { id: m.id } },
+    const el = h('div', { class: `msg${mine ? ' mine' : ''}${priv ? ' private' : ''}${m.kind === 'roll' ? ' rollmsg' : ''}${m.from === 'sm' ? ' fromsm' : ''}${m.from === 'ai' ? ' fromai' : ''}${m.problem ? ' problem' : ''}`, dataset: { id: m.id } },
       h('div', { class: 'meta' }, who,
         m.fromCharacter ? h('span', { class: 'char', text: m.fromCharacter }) : null,
         m.to && m.to.type !== 'all' ? h('span', { class: 'badge', text: m.to.label }) : null,
@@ -106,6 +106,10 @@
           r.lines && r.lines.length ? h('dl', {}, r.lines.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])) : null)));
     }
     if (m.text) el.append(h('div', { class: 'text', text: m.text }));
+    if (m.ask && ctx.onAsk && m.to && m.to.id === ctx.me) {
+      const btn = h('button', { class: 'gold small askbtn', text: `🎲 Roll ${m.ask.expr}`, title: m.ask.why || 'Roll for everyone to see', onclick: () => ctx.onAsk(m.ask, btn) });
+      el.append(btn);
+    }
     for (const a of m.att || []) {
       const src = T.mediaUrl(a.id);
       if (a.kind === 'image') el.append(h('img', { class: 'att', src, alt: a.name, loading: 'lazy', onclick: () => T.lightbox(src) }));

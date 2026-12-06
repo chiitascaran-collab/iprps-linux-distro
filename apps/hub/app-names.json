@@ -94,5 +94,9 @@
   "map-maker": {
     "name": "Map Maker",
     "description": "Top-down travel, battle, dungeon and town maps to draw, label, print and share"
+  },
+  "ai-session-master": {
+    "name": "AI Session Master",
+    "description": "AI profiles, patches and capstones: assistant, tool or autonomous Session Master"
   }
 }

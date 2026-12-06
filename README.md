@@ -24,7 +24,7 @@ Read the user-facing overview: **[docs/IPRPS-OS-Overview.md](docs/IPRPS-OS-Overv
 | Purpose | Set up and run campaigns | Essential creative and office apps | Everything |
 | RAM | 6 GB minimum | 8 GB (runs on 6 GB, slower) | 16 GB (runs on 6 GB, slower) |
 | Storage | 64 GB | 64 GB | 128 GB |
-| Highlights | Xfce IPRPS Desktop, Firefox, Evince, Parole, mpv, Wi-Fi, sudo, web server + database | + IPRPS Oracle (local AI), Chromium (default browser, IPRPS apps as windows), LibreOffice, GIMP, Inkscape, VLC, FFmpeg, printing | + scanning, FontForge, Graphviz, disc tools, upstream creative apps |
+| Highlights | Xfce IPRPS Desktop, Firefox, Evince, Parole, mpv, Wi-Fi, sudo, web server + database | + IPRPS Oracle (local AI), AI Session Master, Chromium (default browser, IPRPS apps as windows), LibreOffice, GIMP, Inkscape, VLC, FFmpeg, printing | + scanning, FontForge, Graphviz, disc tools, upstream creative apps |
 
 ## Repository layout
 
@@ -54,6 +54,7 @@ Read the user-facing overview: **[docs/IPRPS-OS-Overview.md](docs/IPRPS-OS-Overv
 | `apps/screen-capture/` | **IPRPS Screen Capture** (`iprps-capture`, optional): screenshots of the screen, a window or an area, an editor (arrows, text, numbered markers, hide, crop) and screen recordings with microphone, computer sound, webcam and Pause; the Print Screen keys; GTK 3 and FFmpeg (12.16) |
 | `tests/iprps-link/` | End-to-end tests for IPRPS Link with the real Table and both relays |
 | `apps/writer/` | **IPRPS Writer**: a simple word processor (per-account documents; opens and saves .docx, .odt, .txt, .html; PDF via print) |
+| `apps/ai-session-master/` | The **AI Session Master** (Medium and Advanced), PHP + JavaScript, Universal Login: the **CEREBRUM DATABASE** of AI profiles, patches, session run patches, triggers, script programs and capstones (Sync from the Infinite Plane Rooms, import, edit, digests for the local model), runs in Assistant, Tool or Autonomous mode, solo play, and the IPRPS Table's AI seat (`table.php`); uses the Oracle's engine |
 | `apps/oracle/` | The **IPRPS Oracle**: AI for Session Masters (Medium and Advanced), PHP + JavaScript, Universal Login; local Llama 3.2 3B, or Claude online with the Session Master's own API key (`llm.php`); **Models…** downloads IPRPS AI models and other GGUF models and recommends the largest that fits in memory (`models.php`, `docs/ORACLE-MODELS.md`); reads character sheets and writes NPC and creature sheets |
 | `apps/character-creator/` | The **Character Creator**: the IPRPS character sheet as one self-contained HTML file (attributes, DP costs, skills, advantages, spells, portrait; exports `.json`). Works in the Hub, on the IPRPS Table (`/sheet/`) and on its own |
 | `apps/iprps-lib/` | Shared code for the session tools: look and color schemes, campaign/session picker, the IPRPS dice (made from `apps/table/dice.js`), Markdown, the shared API (campaigns, sessions, log, player display and Table bridge) |

@@ -17,6 +17,7 @@
   <button id="openBtn" class="gold">Open the table</button>
   <label class="check" title="When locked, no new players can join. Players already at the table can rejoin."><input type="checkbox" id="lockBox"> Lock</label>
   <div class="spacer"></div>
+  <button id="aismBtn" class="ghost" title="AI Session Master: the CEREBRUM DATABASE, AI runs and solo play" hidden>🧠 AI Session Master</button>
   <button id="sheetsBtn" class="ghost" title="Everyone's character sheets (Character Sheets app)">📜 Character sheets</button>
   <span id="conn" class="conn" title="Connection">●</span>
 </header>
@@ -46,12 +47,24 @@
 
   <section class="feedcol">
     <div id="feed" class="feed" aria-live="polite"></div>
+    <div id="aiBusy" class="aibusy" hidden>✦ The AI Session Master is thinking…</div>
     <div id="dice"></div>
     <div id="composer"></div>
     <p class="fine pad">You see messages to everyone and to you. Players-only messages and private messages between players stay between them.</p>
   </section>
 
   <aside class="smright">
+    <section class="card aicard" id="aiCard" hidden>
+      <h2>🧠 AI Session Master</h2>
+      <p id="aiStatus" class="fine">Checking…</p>
+      <label class="check"><input type="checkbox" id="aiOn"> AI at the table</label>
+      <label class="check" title="Players can write to the AI privately. Only in Autonomous mode, where the AI runs the game."><input type="checkbox" id="aiPlayers"> Players can talk to the AI</label>
+      <div class="rowbtns">
+        <button id="aiOpen" class="ghost small" title="Load profiles, patches, run patches and capstones; choose the mode and model">Open the CEREBRUM…</button>
+        <button id="aiGo" class="ghost small" title="Ask the AI to take its turn now">Ask the AI now</button>
+      </div>
+      <p class="fine">Write to it privately with “AI Session Master” in To. In Autonomous mode it also answers what the table does in public.</p>
+    </section>
     <section class="card">
       <h2>Push to screens</h2>
       <div class="target" id="target">
@@ -91,6 +104,11 @@
     <div id="sheetInbox" class="inbox"><span class="fine">Players send their sheets with <b>📜 Sheet</b> on their device; they appear here and in the chat.</span></div>
     <button id="sheetsClose" class="ghost small">Close</button></div>
   <iframe id="sheetsFrame" title="Character sheets"></iframe>
+</aside>
+<aside id="aismDrawer" class="drawer" hidden aria-label="AI Session Master">
+  <div class="drawerhead"><b>🧠 AI Session Master</b><span class="fine">Runs, the CEREBRUM DATABASE and solo play. Choose <b>Run at the IPRPS Table</b> for the run the table uses.</span>
+    <button id="aismClose" class="ghost small">Close</button></div>
+  <iframe id="aismFrame" title="AI Session Master"></iframe>
 </aside>
 <script src="/assets/qr.js"></script>
 <script src="/assets/common.js"></script>

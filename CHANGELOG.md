@@ -1,18 +1,24 @@
 # Changelog
 
+## 2026-12-05
+
+- **AI Session Master (new, Medium and Advanced):** `apps/ai-session-master/` (PHP + JavaScript, Universal Login), package `iprps-ai-session-master` in `iprps-apps` 2026.12.05-1; `iprps-base` 1.0-10 adds it to `iprps-medium` and `iprps-advanced`. Guide 12.17.
+  - **CEREBRUM DATABASE:** the Rooms' folders (profiles, patches, run_patches, capstones, campaigns, triggers, script_programs) plus `data` for the AI's own files, in `/var/lib/iprps-cerebrum`. **Sync from Infinite Plane** reads `infiniteplane.space/Rooms/table/cerebrum/` (keeps files changed here unless told to replace them; `/etc/iprps/cerebrum-sync-exclude`); import, new, edit, rename, delete, download.
+  - **Runs:** name, solo or IPRPS Table, mode (Automatic, Assistant, Tool, Autonomous Session Master), model, campaign, notes and loaded files, read in tier order (profile → patches → run patch → triggers → capstones). Automatic follows the files (`AISM_MODE:` line, solo overlays, `.srpatch`, assistant and script files).
+  - **Models:** the Oracle's engine. Claude reads the files in full with prompt caching; the local model reads **digests** (**Condense**, in parts that fit its 8K context) and the run warns about files without one.
+  - **Solo play:** streamed story, the AI's own dice (`[ROLL]`, rolled on the computer, then the AI continues with the result), roll buttons for the player (`[ASK_ROLL]`), memory ledger (`[MEMORY]`), the Rooms' file tools in `data/` (Claude), campaign memory from the campaign database.
+- **IPRPS Table:** an AI seat. **🧠 AI Session Master** card and drawer in the console (AI at the table, Players can talk to the AI, Ask the AI now); “AI Session Master (private)” in To for the SM and, in Autonomous mode, players; the AI answers private questions privately, public play in Autonomous mode, and can whisper, ask a player to roll (a 🎲 button on their device), show a text card and note things to the SM. It never sees players-only chat or whispers between players. Talks to `ai-session-master/table.php` with a secret only the Table can read.
+- **Release Desk:** keeps `iprps-ai-session-master` (like the Oracle) off the Lite build image.
+- **Tests:** `tests/ai-session-master/test_aism.py` (64 tests: Sync, CRUD, modes, Claude and local prompts, digests, dice, file tools, the Table's door and a two-player table).
+- **Guides:** build guide (and template, Word) 12.17 and the app and edition tables; Session Master manual: *The AI Session Master* in Chapter 8 with three screenshots, Walkthrough 8 *A solo night in Maple Heights* (the old 8 is now 9), quick reference, troubleshooting and glossary rows; website, Word and PDF (46 pages) rebuilt; Overview (and PDF), README, ROADMAP, BUILD-STATUS.
+- **CHANGELOG:** removed leftover merge-conflict markers from the 2026-12-02 entry.
+
 ## 2026-12-03
 
 - Add IPRPS Screen Capture (iprps-screen-capture 2026.12.02-2): screenshots, a screenshot editor and screen recordings
 
 ## 2026-12-02
 
-<<<<<<< HEAD
-- Add IPRPS Screen Capture (iprps-screen-capture 2026.12.02-2): screenshots, a screenshot editor and screen recordings
-
-## 2026-11-29
-
-- Update IPRPS Oracle (iprps-oracle 2026.11.29-2)
-=======
 - **IPRPS Screen Capture (new, optional on every edition):** screenshots, a screenshot editor and screen recordings. `apps/screen-capture/` (GTK 3, Python), launcher `iprps-capture`, recipe `packages/iprps-screen-capture/` (2026.12.02-1, `iprps-apps`); guide 12.16.
   - **Screenshot:** whole screen, a window (click it) or part of the screen (drag over a frozen screen); optional wait and pointer; PNG or JPEG in *Pictures/IPRPS Captures* or a *Campaigns* folder; copied ready to paste; a preview with Edit, Copy, Show in Folder and Delete; the last 12 shown in the window.
   - **Editor:** arrow, box, pen, highlight, text, numbered markers, Hide (pixelate) and Crop, with undo/redo; Save, Save As, Copy.
@@ -24,10 +30,10 @@
 
 ## 2026-11-29
 
+- Update IPRPS Oracle (iprps-oracle 2026.11.29-2)
 - **AI training data v5:** `ai/training/dataset/style.py` (new) makes a storytelling add-on: 456 examples of 12 storytelling structures, tones and techniques, each named in the request, set in IPRPS with First Edition skill checks, plus plain-voice examples. v5 = v4 + the add-on (5,011 train, 534 eval); the training README has the details.
 - **IPRPS Oracle:** after an update the Oracle shows the new version straight away. `apps/oracle/index.php` (new) serves the page with `Cache-Control: no-cache` and gives its `.css` and `.js` files `?v=<date>` addresses, so the browser can't show the old page or old scripts. (Before, Models… only appeared after Ctrl+Shift+R.)
 - **Release Desk:** the "Test the update in the VM" step says to reload an app with Ctrl+Shift+R if it still looks like the old version.
->>>>>>> 0488860e96e964fe1405021d8db7619b3d8bfa6b
 - Update IPRPS Oracle (iprps-oracle 2026.11.29-1)
 - **Guides updated for Models…, the reload fix and the Git changes:**
   - Session Master manual: Chapter 8 "More AI models: Models…" with a screenshot and a ninth walkthrough (download an IPRPS model), quick-reference and troubleshooting rows (too big, offline, disk space, an app that looks unchanged after an update), glossary (GGUF, parameters, Q4_K_M/Q8_0), the Updates tip; website, Word and PDF (42 pages) rebuilt.
