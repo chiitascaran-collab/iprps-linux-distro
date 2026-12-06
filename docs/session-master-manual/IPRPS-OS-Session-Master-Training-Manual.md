@@ -528,6 +528,67 @@ The Oracle comes with one local model. **Models…** in the top bar lets you add
 - **Also make it this computer's default** makes the new model the one every Session Master on this computer starts with. To undo it, open a terminal and type `sudo iprps-ai-model reset`.
 - The IPRPS models are built from Meta's Llama, so their names start with **Llama** and they are *Built with Llama*. Every model keeps its own license; read it on the page you download it from.
 
+### The AI Session Master: profiles, patches and capstones
+
+The **AI Session Master** goes one step further than the Oracle. You give it your **AI profiles**, **profile patches**, **session run patches**, **triggers** and **capstones**, the same files you use in the Infinite Plane Rooms online. What you load decides what it becomes:
+
+| Mode | What the AI does | Who reads its answers |
+| --- | --- | --- |
+| **Assistant** | Helps you run the game: ideas, rulings with IPRPS numbers, NPC lines, read-aloud text | Only you |
+| **Tool** | Does exactly what each command asks: generate, look up, calculate, track. No story | Only you |
+| **Autonomous Session Master** | Runs the game itself: describes scenes, plays every NPC, asks for rolls, rolls for monsters | The player (solo), or the whole table |
+
+Open it from the IPRPS menu or the Hub (**AI Session Master**), or from the IPRPS Table console (**🧠 AI Session Master**). It arrives through IPRPS Updates on Medium and Advanced.
+
+![The AI Session Master: a solo run with its loaded files and memory ledger on the left, the story on the right](images/ai-session-master.jpg "w=6.5")
+
+**The CEREBRUM DATABASE** holds your files in folders: *AI Profiles*, *Profile patches*, *Session run patches*, *Capstones*, *Campaigns*, *Triggers*, *Script programs* and *AI files* (notes the AI writes itself).
+
+- **⟳ Sync from Infinite Plane** downloads the CEREBRUM from the Infinite Plane Rooms. Choose it again any time to get new and changed files. If you changed a file here, Sync keeps your version (tick **Replace files I changed** to take the server's).
+- **Import files…** adds your own `.md`, `.txt`, `.ipai`, `.iprps`, `.srpatch`, `.capstone` and `.ipcmd` files. **＋ New file** starts an empty one.
+- Click a file to read or edit it, then **Save**. **Load into run** adds it to the run you have open.
+
+![The CEREBRUM DATABASE: folders on the left, files in the middle, the file open on the right](images/aism-cerebrum.jpg "w=6.5")
+
+**A run** is one set-up: a name, where it plays (**Solo, here** or **At the IPRPS Table**), a mode, a model, a campaign and the files loaded into it. Open **Run setup** to change it. The AI reads the files in this order: profile, then campaign and patches, then the session run patch, then triggers, and capstones last, because a capstone has the final word. With **Mode: Automatic** the files decide: a solo overlay, a living Session Master profile or a session run patch makes it **Autonomous**; a writer's assistant or tutorial file makes it an **Assistant**; a script program makes it a **Tool**.
+
+**Which model?**
+
+- **Claude** (online, your Anthropic key from the Oracle's **Online AI…**) reads every loaded file in full and answers in seconds. The files are sent once and then reused for a few minutes (prompt caching), which keeps the cost down.
+- **The local model** is private and free, but it can only read about 8,000 tokens at a time, and one profile is often bigger than that. So the local model reads a **digest**: open the file, open **Digest for the local model** and choose **Condense**. A digest is made once and reused. Condensing with Claude takes seconds; with the local model, a minute or more for each part of the file. Until a file has a digest, the local model gets a cut-short copy, and the run says so under **Heads up**.
+
+**What the AI can do by itself.** It rolls dice for monsters and the world (you see the roll and the total), asks a player to roll (they get a **🎲 Roll** button), keeps a **memory ledger** of important facts (they stay when you **Start over**), and, with Claude, keeps notes in its own *AI files* folder.
+
+**At the IPRPS Table:**
+
+1. In the AI Session Master, open the run and choose **Run at the IPRPS Table**. One run sits at the table at a time.
+2. In the Table console, find the **🧠 AI Session Master** card and tick **AI at the table**.
+3. Talk to it privately: in **To**, choose **🧠 AI Session Master (private)**.
+4. In **Autonomous** mode it also answers what the table does in public. Tick **Players can talk to the AI** to let players write to it privately; it answers them privately.
+5. In **Assistant** and **Tool** modes it answers only you, and it doesn't react to the players.
+
+The AI sees what a seated player would: messages to everyone, messages to it, and dice everyone sees. Players-only chat and whispers between players stay hidden from it. You can always step in: write to it privately (*slow down*, *give Ben the next scene*) and it follows you, out of character. Untick **AI at the table** to send it away.
+
+![The IPRPS Table console with the AI Session Master card on the right](images/table-ai.jpg "w=6.5")
+
+> **Walkthrough 8: A solo night in Maple Heights**
+>
+> 1. Open the **AI Session Master**. In the **CEREBRUM DATABASE**, choose **⟳ Sync from Infinite Plane** and wait for *Synced*.
+> 2. Open **AI Profiles** and click **MAPLEWOOD_HEIGHTS_PATCH.md**. Choose **Load into a new run** and name it *Maple Heights solo*.
+> 3. In **AI Profiles**, click **Soloplane_Universal_Overlay_Patch_v1.0.txt** and choose **Load into “Maple Heights solo”**. Add a master profile the same way if you like.
+> 4. Open **Run setup**. Leave **Solo, here** and **Mode: Automatic** (it says *Autonomous Session Master*). Type your name under **Player name**. Choose a **Model**, then **Save run**.
+> 5. Using the local model? Open each long file in the CEREBRUM, choose **Condense**, and wait for *Done*.
+> 6. Open **Play** and choose **▶ Begin**. Read the opening scene and type what you do. When the AI asks you to roll, choose its **🎲 Roll** button.
+>
+> **Check:** the AI's own rolls show as dice cards, and an important event appears under **Memory ledger**.
+
+**Good to know:**
+
+- The AI Session Master uses the Oracle's models and your Claude key. Set the key once, in the Oracle.
+- **Start over** clears the story but keeps the memory ledger and the loaded files. **Forget all** clears the ledger.
+- Files you delete come back with the next Sync if they're still on the server. To leave some out for good, list them in `/etc/iprps/cerebrum-sync-exclude` (one name or pattern per line).
+- Content rules in the files you load (consent, safety, age ratings) are always followed.
+
 ### Optional: Claude, the online AI
 
 The local model is free and private, but it is slow, especially on older computers. If you have internet, the Oracle can use **Claude**, an AI made by Anthropic, instead. Claude usually answers in seconds and writes richer scenes. You need your own **Anthropic API key**, and Anthropic charges your account a small amount for each answer.
@@ -582,7 +643,7 @@ Open the **Recap** tab:
 
 Use the **Players** tab to record who came and the XP each player earned. XP here is a record. Update each character's XP on their sheet too.
 
-> **Walkthrough 8: Close out the night**
+> **Walkthrough 9: Close out the night**
 >
 > 1. In the **Session Log**, check that tonight's session is selected. Add a **💰 Loot** entry: *A brass key from Sully's coat.*
 > 2. Open the **Recap** tab and choose **Draft from the log**. Shorten it to a few sentences.
@@ -678,6 +739,8 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | Show the battle map you made | **Show to players** | Map Maker |
 | How far is it? | **Measure** tool (**M**) | Map Maker |
 | A quick NPC or place | **NPC**, **Location** | IPRPS Oracle (Medium and up) |
+| Let the AI run the game, or help you | **Load into run**, then **▶ Begin** (solo) or **AI at the table** | AI Session Master (Medium and up) |
+| Get the latest profiles and patches | **⟳ Sync from Infinite Plane** | AI Session Master → CEREBRUM DATABASE |
 | A faster Oracle | **Model** menu → a Claude model (online, your key) | IPRPS Oracle, **Online AI…** |
 | Another AI model, or an IPRPS model | **Models…** → **Download and install** | IPRPS Oracle |
 | A picture of the screen | **Print Screen** (part of it: **Shift+Print Screen**) | IPRPS Screen Capture (optional) |
@@ -702,6 +765,10 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | **Models…** can't reach the IPRPS model list | The computer is offline. The list you saw last time stays, and models you already downloaded keep working |
 | A download stopped with *Not enough disk space* | Installing needs about twice the model's size free. Delete files you don't need, or **Remove from computer** a model you don't use |
 | An app looks the same after an update | Your browser kept the old page. Close the app's window, open it again and press **Ctrl+Shift+R** |
+| The AI Session Master says a file *has no digest yet* | The local model can't read the whole file. Open it in the CEREBRUM DATABASE and choose **Condense**, or choose a Claude model for the run |
+| The Table says *No AI run is set for the IPRPS Table* | In the AI Session Master, open the run and choose **Run at the IPRPS Table** |
+| The AI at the table doesn't answer the players | In **Assistant** and **Tool** modes it answers only you. Make the run **Autonomous Session Master** in **Run setup** |
+| Sync says it *can't reach the CEREBRUM* | The computer is offline. Your files stay; Sync again later |
 | Claude: *refused the API key*, or *out of credit* | Copy the key again from console.anthropic.com, or add credit to your Anthropic account. The local model always works |
 | The computer is slow right after installing IPRPS OS | This happens only once. It is finishing its setup in the background. Wait for the message **IPRPS OS setup is finished** (10 to 30 minutes), then restart once |
 | The players see an old picture | Choose **Clear screens**, then show the new one |
@@ -718,6 +785,11 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | **Band A / Band B** | How to read the d20. Band A: Failure, Zone of Uncertainty, Success. Band B: Weak, Standard, Strong, Peak |
 | **BTN (Base Target Number)** | The number a check's total must reach |
 | **Campaign** | Your whole story. Sessions, sheets, fights and notes belong to it |
+| **Capstone** | A CEREBRUM file with the final word on a run: the AI follows it over every other file |
+| **CEREBRUM DATABASE** | The AI Session Master's library of AI profiles, patches, session run patches, triggers and capstones |
+| **AI profile** | The foundation file that says who the AI is and how it runs the game. Patches add to it |
+| **Digest** | A short version of a long CEREBRUM file, made for the local AI model |
+| **Session run patch (.srpatch)** | A CEREBRUM file for one session or adventure: scenes, beats and NPCs |
 | **Console** | The Session Master's screen of the IPRPS Table |
 | **Development Points (DP)** | The points players spend to build characters |
 | **.ipmap file** | A map saved by Map Maker, to share with another Session Master or open again later |

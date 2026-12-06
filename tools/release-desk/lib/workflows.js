@@ -168,7 +168,8 @@ function pkgSteps(job, cfg, dir, repoName, opts = {}) {
   const fl = v ? names.map(n => C.pkgFile(n, v.ver, v.rel, job.data.arch || 'any')) : null;
   let inst = fl;
   if (fl && dir === 'iprps-base') inst = fl.filter(f => !/^iprps-(lite|medium|advanced)-/.test(f) || f.startsWith('iprps-' + cfg.edition + '-'));
-  if (fl && dir === 'iprps-apps' && cfg.edition === 'lite') inst = fl.filter(f => !/^iprps-oracle-/.test(f));
+  // Medium and Advanced only: the Oracle, and the AI Session Master (which needs the Oracle)
+  if (fl && dir === 'iprps-apps' && cfg.edition === 'lite') inst = fl.filter(f => !/^iprps-(oracle|ai-session-master)-/.test(f));
   return [stepCopy(cfg),
     opts.checksums ? { id: 'checksums', where: 'builder', action: 'checksums', optional: true, title: 'Update the download checksums',
       text: 'Runs `makepkg -g` (downloads the source) and writes the new checksums into your repository\'s PKGBUILD, then copies it into the image again. Compare them with the checksum on the BLFS page or the project\'s site, or check the download\'s signature. Skip this if you typed the checksum yourself.' } : null,

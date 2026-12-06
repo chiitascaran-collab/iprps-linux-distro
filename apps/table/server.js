@@ -6,6 +6,8 @@
 //  Players (any device on the same network):  http://<this computer>:7777/
 //  Session Master console (this computer only): http://localhost:7777/sm/
 //  Character sheet for players:                http://<this computer>:7777/sheet/  (the Character Creator, sent back with /api/p/sheet)
+//  AI Session Master (optional package iprps-ai-session-master): an AI seat at the table. Its brain is the web app
+//  on this computer (ai-session-master/table.php); the Table sends it what the AI may see and posts its answers.
 'use strict';
 const http = require('http'), fs = require('fs'), fsp = fs.promises, path = require('path'), crypto = require('crypto'), os = require('os');
 const Dice = require('./dice');
@@ -22,6 +24,11 @@ const MB = 1 << 20;
 const SHEET_PAGE = process.env.IPRPS_TABLE_SHEET || '/srv/www/iprps/character-creator/index.html';
 const SHEETS_URL = process.env.IPRPS_TABLE_SHEETS_URL || 'http://localhost/iprps/character-sheets/';
 const hasSheetPage = () => fs.existsSync(SHEET_PAGE);
+// The AI Session Master: its Table door (localhost only), the shared secret, and its page for the console's drawer.
+const AISM_URL = process.env.IPRPS_AISM_URL || 'http://127.0.0.1/iprps/ai-session-master/table.php';
+const AISM_TOKEN = process.env.IPRPS_AISM_TOKEN || '/etc/iprps/aism-table.token';
+const AISM_PAGE = process.env.IPRPS_AISM_PAGE || 'http://localhost/iprps/ai-session-master/';
+const AISM_TIMEOUT = (+process.env.IPRPS_AISM_TIMEOUT_S || 900) * 1000;      // the local model can take minutes
 const LIM = { players: 40, text: 2000, history: 3000, att: 6, name: 32,
   playerUpload: (+process.env.IPRPS_TABLE_PLAYER_MB || 15) * MB, sheet: 12 * MB, smUpload: (+process.env.IPRPS_TABLE_SM_MB || 1024) * MB,
   mediaTotal: (+process.env.IPRPS_TABLE_MEDIA_GB || 8) * 1024 * MB };
@@ -40,7 +47,8 @@ const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const COLORS = ['#e8b04a', '#4fc3c7', '#e0675f', '#8fd16a', '#b48cf0', '#f08cc4', '#6aa8f0', '#f0a36a', '#c7d96a', '#6af0c8'];
 
 // ---------------------------------------------------------------- state
-let S = { table: { name: 'Tonight\'s campaign', open: false, locked: false, code: '' }, players: {}, groups: {}, messages: [], media: {}, stage: {}, audio: {}, seq: 1 };
+let S = { table: { name: 'Tonight\'s campaign', open: false, locked: false, code: '' }, players: {}, groups: {}, messages: [], media: {}, stage: {}, audio: {}, seq: 1,
+  ai: { on: false, players: false } };
 const nextId = p => `${p}${(S.seq++).toString(36)}${crypto.randomBytes(3).toString('hex')}`;
 const hash = t => crypto.createHash('sha256').update(String(t)).digest('hex');
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[crypto.randomInt(CODE_CHARS.length)]).join('');
@@ -56,6 +64,7 @@ function load() {
   fs.mkdirSync(MEDIA, { recursive: true, mode: 0o750 });
   try { S = Object.assign(S, JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'))); } catch {}
   S.table.open = false;                       // a restart always starts with the table closed
+  S.ai = Object.assign({ on: false, players: false }, S.ai);
   for (const m of Object.values(S.media)) if (!fs.existsSync(path.join(MEDIA, m.id))) delete S.media[m.id];
 }
 let PRESETS = { presets: [], weapons: [] };
@@ -91,7 +100,7 @@ const pubPlayer = p => ({ id: p.id, name: p.name, character: p.character, color:
 const smPlayer = p => ({ ...pubPlayer(p), device: p.device, ip: p.ip, joinedAt: p.joinedAt, lastSeen: online(p.id) ? Date.now() : p.lastSeen,
   groups: Object.values(S.groups).filter(g => g.members.includes(p.id)).map(g => g.id) });
 const roster = who => Object.values(S.players).map(who === 'sm' ? smPlayer : pubPlayer);
-const nameOf = id => (id === 'sm' ? 'Session Master' : S.players[id] ? S.players[id].name : 'Someone who left');
+const nameOf = id => (id === 'sm' ? 'Session Master' : id === 'ai' ? 'AI Session Master' : S.players[id] ? S.players[id].name : 'Someone who left');
 function viewMsg(m, who) {
   const v = { ...m }; delete v.aud;
   v.att = (m.att || []).map(id => S.media[id]).filter(Boolean).map(x => ({ id: x.id, kind: x.kind, type: x.type, name: x.name, size: x.size }));
@@ -99,10 +108,12 @@ function viewMsg(m, who) {
 }
 function pushRoster() { emit(() => true, 'roster', roster); }
 function tableInfo(who) {
-  const t = { name: S.table.name, open: S.table.open, locked: S.table.locked, sheet: hasSheetPage() };
-  if (who === 'sm') Object.assign(t, { code: S.table.code, port: PORT, addresses: lanAddresses(), presetsFrom: PRESETS.from, sheetsUrl: SHEETS_URL });
+  const t = { name: S.table.name, open: S.table.open, locked: S.table.locked, sheet: hasSheetPage(), ai: aiPublic() };
+  if (who === 'sm') Object.assign(t, { code: S.table.code, port: PORT, addresses: lanAddresses(), presetsFrom: PRESETS.from, sheetsUrl: SHEETS_URL,
+    aism: { installed: aiInstalled(), page: AISM_PAGE, status: AI.status, on: S.ai.on, players: S.ai.players, busy: AI.busy } });
   return t;
 }
+const pushTable = () => { emit(w => w === 'sm', 'table', tableInfo('sm')); emit(w => w !== 'sm', 'table', tableInfo('')); };
 function snapshot(who) {
   return {
     me: who === 'sm' ? { id: 'sm', name: 'Session Master' } : pubPlayer(S.players[who]),
@@ -132,6 +143,7 @@ function post(from, kind, text, att, aud, to, extra = {}) {
   if (S.messages.length > LIM.history) S.messages.splice(0, S.messages.length - LIM.history);
   emit(who => sees(aud, who) || who === from, 'msg', who => viewMsg(m, who));
   save();
+  aiNotice(m);
   return m;
 }
 const system = text => post('sm', 'system', text, [], '*', { type: 'all', label: 'Everyone' });
@@ -141,6 +153,10 @@ function audience(from, to) {
   const t = (to && to.type) || 'all';
   if (from === 'sm') {
     if (t === 'all') return ['*', { type: 'all', label: 'Everyone' }];
+    if (t === 'ai') {
+      if (!S.ai.on) throw httpErr(400, 'Switch on “AI at the table” first');
+      return [['sm', 'ai'], { type: 'ai', label: 'Private: AI Session Master' }];
+    }
     if (t === 'group') {
       const g = S.groups[to.id]; if (!g) throw httpErr(400, 'That group no longer exists');
       return [['sm', ...g.members], { type: 'group', id: g.id, label: `Group: ${g.name}` }];
@@ -152,6 +168,10 @@ function audience(from, to) {
   if (t === 'all') return ['*', { type: 'all', label: 'Everyone' }];
   if (t === 'players') return ['players', { type: 'players', label: 'Players only' }];
   if (t === 'sm') return [[from, 'sm'], { type: 'sm', label: 'Private: Session Master' }];
+  if (t === 'ai') {
+    if (!aiPublic().players) throw httpErr(403, 'The Session Master hasn\'t opened the AI Session Master to players.');
+    return [[from, 'sm', 'ai'], { type: 'ai', label: 'Private: AI Session Master' }];
+  }
   if (t === 'player' && S.players[to.id] && to.id !== from) return [[from, to.id], { type: 'player', id: to.id, label: `Private: ${nameOf(to.id)}` }];
   throw httpErr(400, 'Choose who gets the message');
 }
@@ -215,7 +235,9 @@ async function serveStatic(res, file, headers = {}) {
 // The console may show the Character Sheets app (on this computer's web server) in a frame.
 function smHeaders() {
   const o = new Set();
-  try { const u = new URL(SHEETS_URL); o.add(u.origin); o.add(u.origin.replace('//localhost', '//127.0.0.1')); o.add(u.origin.replace('//127.0.0.1', '//localhost')); } catch {}
+  for (const src of [SHEETS_URL, AISM_PAGE]) {
+    try { const u = new URL(src); o.add(u.origin); o.add(u.origin.replace('//localhost', '//127.0.0.1')); o.add(u.origin.replace('//127.0.0.1', '//localhost')); } catch {}
+  }
   return { 'Content-Security-Policy': SEC['Content-Security-Policy'] + `; frame-src ${[...o].join(' ') || "'none'"}` };
 }
 // The Character Creator is one self-contained page with its own inline script and styles.
@@ -375,6 +397,105 @@ function pushAudio(body) {
   return ids.length;
 }
 
+// ---------------------------------------------------------------- the AI Session Master's seat
+// The AI sees what a seated player would: messages to everyone, messages to it, its own, dice everyone sees, and
+// table events. It answers when someone writes to it, and in Autonomous mode also when the table plays in public.
+const AI = { busy: false, again: false, timer: null, status: { active: false }, why: { pub: false, sm: false, players: new Set() } };
+function aiToken() { try { return fs.readFileSync(AISM_TOKEN, 'utf8').trim(); } catch { return ''; } }
+const aiInstalled = () => !!aiToken();
+const aiPublic = () => ({ on: !!S.ai.on, players: !!(S.ai.on && S.ai.players && AI.status.active && AI.status.mode === 'autonomous'), busy: AI.busy,
+  mode: S.ai.on && AI.status.active ? AI.status.mode : null });
+function aiCall(body, timeout = AISM_TIMEOUT) {
+  return new Promise((resolve, reject) => {
+    const tok = aiToken();
+    if (!tok) return reject(httpErr(503, 'The AI Session Master isn\'t installed on this computer (IPRPS Updates → iprps-ai-session-master).'));
+    const data = Buffer.from(JSON.stringify(body));
+    const u = new URL(AISM_URL);
+    const rq = http.request({ hostname: u.hostname, port: u.port || 80, path: u.pathname + u.search, method: 'POST', timeout,
+      headers: { 'Content-Type': 'application/json', 'Content-Length': data.length, 'X-IPRPS-Table-Token': tok, Host: 'localhost' } }, r => {
+      const chunks = [];
+      r.on('data', c => chunks.push(c));
+      r.on('end', () => {
+        let j; try { j = JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { return reject(httpErr(502, `The AI Session Master sent an answer the Table can't read (HTTP ${r.statusCode}).`)); }
+        if (!j.ok) return reject(httpErr(r.statusCode || 502, j.error || 'The AI Session Master could not answer.'));
+        resolve(j);
+      });
+    });
+    rq.on('timeout', () => rq.destroy(httpErr(504, 'The AI Session Master took too long. The local model may be busy; try again, or choose a Claude model for the run.')));
+    rq.on('error', e => reject(e.status ? e : httpErr(502, `Can't reach the AI Session Master (${e.code || e.message}). Is the web server running?`)));
+    rq.end(data);
+  });
+}
+async function aiRefresh() {
+  try { AI.status = await aiCall({ action: 'status' }, 15000); } catch (e) { AI.status = { active: false, error: e.message }; }
+  pushTable();
+  return AI.status;
+}
+function aiNotice(m) {
+  if (!S.ai.on || m.from === 'ai') return;
+  const direct = Array.isArray(m.aud) && m.aud.includes('ai');
+  const auto = AI.status.active && AI.status.mode === 'autonomous';
+  if (direct) { if (m.from === 'sm') AI.why.sm = true; else AI.why.players.add(m.from); aiSchedule(1200); }
+  else if (auto && m.aud === '*' && m.kind !== 'system') { AI.why.pub = true; aiSchedule(m.kind === 'roll' ? 2500 : 4000); }
+}
+function aiSchedule(ms) { clearTimeout(AI.timer); AI.timer = setTimeout(aiTurn, ms); }
+function aiMsgView(m) {
+  return { from: m.from === 'ai' ? 'ai' : m.from === 'sm' ? 'sm' : m.kind === 'system' ? 'system' : 'player', name: m.fromName, character: m.fromCharacter || '',
+    to: m.to ? m.to.label : '', kind: m.kind, text: m.text, roll: m.roll || null };
+}
+function findPlayer(name) {
+  const n = String(name || '').trim().toLowerCase(); if (!n) return null;
+  const all = Object.values(S.players);
+  return all.find(p => p.name.toLowerCase() === n || (p.character || '').toLowerCase() === n)
+    || all.find(p => p.name.toLowerCase().startsWith(n) || (p.character || '').toLowerCase().startsWith(n) || n.startsWith(p.name.toLowerCase())) || null;
+}
+const toSM = { type: 'sm', label: 'Private: Session Master' };
+async function aiTurn() {
+  if (!S.ai.on) return;
+  if (AI.busy) { AI.again = true; return; }
+  AI.busy = true;
+  const why = AI.why; AI.why = { pub: false, sm: false, players: new Set() };
+  emit(() => true, 'aibusy', { busy: true });
+  try {
+    const seen = S.messages.filter(m => (m.from === 'ai' && !m.problem) || (m.from !== 'ai' && (m.kind === 'system' ? m.aud === '*' : sees(m.aud, 'ai')))).slice(-60).map(aiMsgView);
+    const r = await aiCall({ action: 'turn', messages: seen, players: Object.values(S.players).map(p => ({ name: p.name, character: p.character || '' })) });
+    if (AI.status.mode !== r.mode) { AI.status.mode = r.mode; pushTable(); }
+    const auto = r.mode === 'autonomous';
+    // A reply to a private question goes back privately: to the Session Master, or to the one player who asked
+    let pubAud = '*', pubTo = { type: 'all', label: 'Everyone' };
+    if (auto && !why.pub && why.players.size === 1 && !why.sm) {
+      const pid = [...why.players][0];
+      if (S.players[pid]) pubAud = ['sm', 'ai', pid], pubTo = { type: 'player', id: pid, label: `Private: ${nameOf(pid)}` };
+    } else if (auto && !why.pub && !why.players.size) pubAud = ['sm', 'ai'], pubTo = toSM;
+    for (const x of r.rolls || []) {
+      if (x.error) continue;
+      post('ai', 'roll', '', [], auto ? pubAud : ['sm', 'ai'], auto ? pubTo : toSM, { roll: { label: x.label, total: x.total, detail: x.detail, lines: [] } });
+    }
+    if (r.public) post('ai', 'msg', r.public, [], pubAud, pubTo);
+    for (const p of r.private || []) {
+      const pl = findPlayer(p.to);
+      if (pl) post('ai', 'msg', p.text, [], ['sm', 'ai', pl.id], { type: 'player', id: pl.id, label: `Private: ${pl.name}` });
+      else post('ai', 'msg', `(for ${p.to}, who isn't at the table) ${p.text}`, [], ['sm', 'ai'], toSM);
+    }
+    for (const a of r.asks || []) {
+      const pl = findPlayer(a.to);
+      const text = `🎲 ${pl ? pl.name : a.to}, roll ${a.expr}${a.why ? ` (${a.why})` : ''}.`;
+      if (pl) post('ai', 'msg', text, [], ['sm', 'ai', pl.id], { type: 'player', id: pl.id, label: `Private: ${pl.name}` }, { ask: { expr: a.expr, why: a.why || '' } });
+      else post('ai', 'msg', text, [], pubAud, pubTo, { ask: { expr: a.expr, why: a.why || '' } });
+    }
+    if (r.show && r.show.text && Object.keys(S.players).length) pushStage({ kind: 'text', title: r.show.title, text: r.show.text, target: { type: 'all' } });
+    const notes = [...(r.sm || []).filter(Boolean)];
+    if ((r.files || []).length) notes.push('🗎 ' + r.files.join(' · '));
+    if (notes.length) post('ai', 'msg', notes.join('\n\n'), [], ['sm', 'ai'], { type: 'sm', label: 'Private: Session Master' });
+  } catch (e) {
+    post('ai', 'msg', `⚠ ${e.message}`, [], ['sm', 'ai'], toSM, { problem: true });
+  } finally {
+    AI.busy = false;
+    emit(() => true, 'aibusy', { busy: false });
+    if (AI.again) { AI.again = false; aiSchedule(600); }
+  }
+}
+
 // ---------------------------------------------------------------- routes
 async function route(req, res) {
   const url = new URL(req.url, 'http://x'), p = url.pathname, method = req.method;
@@ -447,6 +568,24 @@ async function route(req, res) {
         if (b.everything) { S.players = {}; S.groups = {}; S.table.code = newCode(); }
         save();
         for (const c of clients) send(c, 'hello', snapshot(c.who));
+        return json(res, 200, { ok: true });
+      }
+      case '/api/sm/ai': {
+        if (b.on !== undefined) {
+          if (b.on && !aiInstalled()) throw httpErr(503, 'The AI Session Master isn\'t installed on this computer. Install it with IPRPS Updates (iprps-ai-session-master).');
+          S.ai.on = !!b.on;
+          if (!S.ai.on) { clearTimeout(AI.timer); AI.why = { pub: false, sm: false, players: new Set() }; }
+          system(S.ai.on ? 'The AI Session Master joined the table.' : 'The AI Session Master left the table.');
+        }
+        if (b.players !== undefined) S.ai.players = !!b.players;
+        save();
+        await aiRefresh();
+        return json(res, 200, { ok: true, table: tableInfo('sm') });
+      }
+      case '/api/sm/ai-status': return json(res, 200, { ok: true, status: await aiRefresh(), table: tableInfo('sm') });
+      case '/api/sm/ai-go': {
+        if (!S.ai.on) throw httpErr(400, 'Switch on “AI at the table” first');
+        AI.why.pub = true; aiSchedule(0);
         return json(res, 200, { ok: true });
       }
       case '/api/sm/reload-presets': loadPresets(); for (const c of clients) send(c, 'presets', presetsOut()); return json(res, 200, { ok: true, from: PRESETS.from });
@@ -547,6 +686,7 @@ server.requestTimeout = 0;                      // big uploads and the live even
 server.headersTimeout = 30000;
 
 load(); loadPresets();
+if (S.ai.on) setTimeout(aiRefresh, 3000);           // the web server may still be starting
 let lastAddrs = JSON.stringify(lanAddresses());
 setInterval(() => {                             // Wi-Fi reconnects can change the address players use
   const now = JSON.stringify(lanAddresses());

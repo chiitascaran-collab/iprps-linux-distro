@@ -1,6 +1,6 @@
 # IPRPS OS — What It Is and What It Can Do
 
-*Reference guide for users · Updated November 9, 2026*
+*Reference guide for users · Updated December 5, 2026*
 
 ![IPRPS OS wallpaper artwork](images/iprps-wallpaper.jpg "w=4.4")
 
@@ -196,6 +196,16 @@ The **IPRPS Oracle** is a storyteller AI for Session Masters. Its model, **Llama
 
 ![The IPRPS Oracle: quick generators, character sheets and campaign memory on the left, the conversation on the right](images/oracle.jpg "w=6.5")
 
+### Let the AI run the game: the AI Session Master (Medium and Advanced)
+
+The **AI Session Master** reads your **AI profiles**, **profile patches**, **session run patches**, **triggers** and **capstones** from its **CEREBRUM DATABASE**, the same files as the Infinite Plane Rooms online (**Sync from Infinite Plane** downloads them; you can import and edit your own). What you load decides what it becomes:
+
+- **Assistant:** helps you privately while you run the game: ideas, rulings, NPC lines, read-aloud text.
+- **Tool:** does exactly what each command asks: generate, look up, calculate, track.
+- **Autonomous Session Master:** runs the game itself, for one player (solo play, such as a solo night in Maple Heights) or for your whole group at the **IPRPS Table**. It narrates, plays every NPC, rolls for monsters, asks players to roll, and keeps a memory ledger. You can step in any time.
+
+It uses the Oracle's models: the local model reads condensed digests of long files, and Claude (online, your own key) reads them in full.
+
 ### Create
 
 - **Write:** IPRPS Writer for session notes and lore (opens and saves Word and OpenDocument files, and prints to PDF), Mousepad for quick notes, LibreOffice for rulebooks (Medium and up), and the IPRPS Writing Assistant (Medium and up).
@@ -235,7 +245,7 @@ The **IPRPS Oracle** is a storyteller AI for Session Masters. Its model, **Llama
 | IPRPS Media Player | Music, ambience, CDs, DVDs and IPRPS radio | Included (Medium and up) |
 | Genesis Character Engine | AI character reference sheets | Included (Medium and up; needs internet and your API key) |
 | IPRPS Writing Assistant | AI-assisted writing for lore and prep | Included (Medium and up; needs internet and your API key) |
-| AI Session Master | One place for AI profiles, patches and capstones | Planned (an update, then 1.1 Medium and Advanced) |
+| AI Session Master | AI profiles, patches, session run patches and capstones from the CEREBRUM DATABASE: an assistant, a tool or an autonomous Session Master, solo or at the IPRPS Table | Update for Medium and Advanced (IPRPS Updates); included in 1.1 |
 | IPRPS CD/DVD Player | Discs at the table | Planned (an update, then 1.1 Medium and Advanced) |
 
 ## The IPRPS Desktop and Session Master Mode
@@ -341,7 +351,7 @@ IPRPS apps are by Mythical Legends Publishing; each app states its own license. 
 These are plans, not promises, and dates aren't set; each release's notes say what actually shipped.
 
 1. **Version 1.0:** the three editions, Session Master Mode, the Hub, the IPRPS Table, character sheets, the session tools, the Soundboard, IPRPS Writer, IPRPS Updates and, in Medium and Advanced, the IPRPS Oracle.
-2. **AI Session Master:** one app as the entry point to AI profiles, profile patches, session run patches and capstones. It arrives first as an update through IPRPS Updates, then comes included in **version 1.1** of Medium and Advanced.
+2. **AI Session Master:** *now available as an update for Medium and Advanced* (IPRPS Updates), and included in **version 1.1** of those editions.
 3. **IPRPS CD/DVD Player** for music and video discs at the table: the same way, first as an update, then included in version 1.1 of Medium and Advanced.
 4. **More optional software** through IPRPS Updates, such as Advanced's creative apps for Medium, and the Oracle for Lite on 16 GB machines.
 5. **Custom-trained IPRPS models** for the Oracle and the AI Session Master. The Oracle's **Models…** downloads them from infiniteplane.space as they are released, next to the bundled model.

@@ -8,8 +8,9 @@
 pkgbase=iprps-apps
 pkgname=(iprps-lib iprps-hub iprps-writer iprps-table iprps-character-creator iprps-character-sheets
          iprps-combat iprps-dice iprps-session-log iprps-welcome iprps-file-viewer iprps-soundboard
-         iprps-oracle iprps-updates-tile iprps-master-db iprps-character-prompt-builder iprps-map-maker)
-pkgver=2026.12.02
+         iprps-oracle iprps-updates-tile iprps-master-db iprps-character-prompt-builder iprps-map-maker
+         iprps-ai-session-master)
+pkgver=2026.12.05
 pkgrel=1
 arch=(any)
 url='https://github.com/chiitascaran-collab/iprps-linux-distro'
@@ -168,4 +169,15 @@ package_iprps-map-maker() {
   depends=(iprps-lib)
   _web map-maker map-maker
   _menu map-maker map-maker/favicon.svg
+}
+
+package_iprps-ai-session-master() {
+  pkgdesc='AI Session Master: AI profiles, patches, run patches and capstones from the CEREBRUM DATABASE; an assistant, a tool or an autonomous Session Master, solo or at the IPRPS Table'
+  # The Oracle's engine (models, Claude, the key vault) and the Table's AI seat
+  depends=(iprps-oracle iprps-table)
+  backup=("$_www/ai-session-master/config.php" etc/iprps/cerebrum-sync-exclude)
+  install=iprps-ai-session-master.install
+  _web ai-session-master ai-session-master
+  _menu ai-session-master ai-session-master/icon.svg
+  install -Dm644 "$_repo/rootfs/etc/iprps/cerebrum-sync-exclude" "$pkgdir/etc/iprps/cerebrum-sync-exclude"
 }

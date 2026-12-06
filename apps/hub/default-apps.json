@@ -23,6 +23,7 @@
     "updates",
     "master_db",
     "character-prompt-builder",
-    "map-maker"
+    "map-maker",
+    "ai-session-master"
   ]
 }

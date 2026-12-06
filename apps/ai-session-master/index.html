@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-2.0-only -->
+<!-- Copyright (C) 2026 Mythical Legends Publishing, LLC -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPRPS AI Session Master</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="aism.css">
+<script src="../auth/auth-client.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><span class="sigil">✦</span> IPRPS <b>AI Session Master</b></div>
+  <label class="field"><span>Run</span><select id="runSel" aria-label="AI run"></select></label>
+  <button id="runNew" class="ghost" type="button" title="Set up a new AI run">＋ New run</button>
+  <span id="modePill" class="pill" hidden></span>
+  <span id="modelPill" class="pill" hidden></span>
+  <span id="tablePill" class="pill table" hidden title="This run answers at the IPRPS Table">⚑ At the IPRPS Table</span>
+  <div class="spacer"></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="play" class="tab on">Play</button>
+    <button role="tab" data-tab="cerebrum" class="tab">🧠 CEREBRUM DATABASE</button>
+    <button role="tab" data-tab="setup" class="tab">Run setup</button>
+  </nav>
+  <span id="who" class="who"></span>
+  <button id="logout" class="ghost hide-embed">Sign out</button>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<!-- ============================================================ PLAY -->
+<main id="tab-play" class="pane playpane">
+  <aside class="side">
+    <section>
+      <h2>This run</h2>
+      <p id="runSummary" class="hint">Make a run first: <b>＋ New run</b>.</p>
+      <ul id="stackMini" class="stackmini"></ul>
+      <div id="warnBox" class="warnbox" hidden></div>
+      <p class="hint"><a href="#" id="toSetup">Change the files, mode or model</a></p>
+    </section>
+    <section>
+      <h2>Memory ledger</h2>
+      <p class="hint">Facts the AI chose to remember with <code>[MEMORY]</code>. They stay when you start the story over.</p>
+      <ul id="memList" class="pins"></ul>
+      <button id="memClear" class="ghost small" type="button">Forget all</button>
+    </section>
+    <section id="tableBox">
+      <h2>IPRPS Table</h2>
+      <p id="tableText" class="hint"></p>
+      <button id="tableBind" type="button">Run at the IPRPS Table</button>
+    </section>
+  </aside>
+
+  <section class="chatcol">
+    <div id="log" class="log" aria-live="polite">
+      <div class="welcome">
+        <h1>✦ AI Session Master</h1>
+        <p>Load an AI profile, patches, a session run patch or a capstone from the <b>CEREBRUM DATABASE</b> into a run.
+          Depending on what you load, the AI becomes your <b>assistant</b>, a <b>tool</b>, or an <b>autonomous Session Master</b>
+          that runs the game: solo here, or for your whole group at the IPRPS Table.</p>
+      </div>
+    </div>
+    <div id="dicebar" class="dicebar">
+      <span class="dl">🎲</span>
+      <input id="rollExpr" type="text" placeholder="1d20+2" maxlength="60" aria-label="Dice">
+      <input id="rollLabel" type="text" placeholder="What for (Perception…)" maxlength="80" aria-label="What the roll is for">
+      <button id="rollBtn" class="ghost" type="button">Roll</button>
+      <div class="spacer"></div>
+      <button id="beginBtn" class="ghost" type="button" title="Ask the AI to open the session">▶ Begin</button>
+      <button id="clearBtn" class="ghost" type="button" title="Start the story over (the memory ledger stays)">Start over</button>
+    </div>
+    <div class="composer">
+      <select id="speaker" aria-label="Speak as">
+        <option value="player">As the player</option>
+        <option value="sm">As the Session Master (out of character)</option>
+      </select>
+      <textarea id="input" rows="2" maxlength="8000" placeholder="What do you do?"></textarea>
+      <button id="send" type="button">Send</button>
+      <button id="stop" class="ghost" type="button" hidden>Stop</button>
+    </div>
+  </section>
+</main>
+
+<!-- ============================================================ CEREBRUM -->
+<main id="tab-cerebrum" class="pane cbpane" hidden>
+  <aside class="side folders">
+    <h2>CEREBRUM DATABASE</h2>
+    <ul id="folderList" class="folderlist"></ul>
+    <div class="cbtools">
+      <button id="syncBtn" type="button" title="Download the CEREBRUM from infiniteplane.space">⟳ Sync from Infinite Plane</button>
+      <label class="check small"><input type="checkbox" id="syncOverwrite"> Replace files I changed</label>
+      <p id="syncInfo" class="hint"></p>
+      <button id="newFile" class="ghost" type="button">＋ New file</button>
+      <label class="ghost filebtn">Import files…<input id="importFiles" type="file" multiple hidden
+        accept=".txt,.md,.ipai,.iprps,.json,.srpatch,.capstone,.pcapstone,.ipcmd"></label>
+    </div>
+  </aside>
+  <section class="filecol">
+    <div class="filehead">
+      <h2 id="folderTitle">Profiles</h2>
+      <input id="fileSearch" type="search" placeholder="Search names" aria-label="Search file names">
+    </div>
+    <p id="folderWhat" class="hint"></p>
+    <ul id="fileList" class="filelist"></ul>
+  </section>
+  <section class="viewcol">
+    <div id="viewEmpty" class="viewempty"><p>Choose a file to read, edit, condense, or load into the run.</p></div>
+    <div id="viewer" hidden>
+      <div class="viewhead">
+        <input id="fileName" type="text" aria-label="File name" maxlength="190">
+        <span id="fileBadges"></span>
+      </div>
+      <div class="rowbtns">
+        <button id="loadBtn" type="button">Load into run</button>
+        <button id="saveBtn" class="ghost" type="button">Save</button>
+        <button id="dlBtn" class="ghost" type="button">Download</button>
+        <button id="delBtn" class="ghost danger" type="button">Delete</button>
+      </div>
+      <textarea id="fileText" class="filetext" spellcheck="false" aria-label="File text"></textarea>
+      <details id="digestBox" class="digestbox">
+        <summary>Digest for the local model <span id="digestState"></span></summary>
+        <p class="hint">The local model can't read a whole profile, so it reads this condensed version instead. Claude reads the full file.</p>
+        <div class="rowbtns">
+          <label class="field"><span>Condense with</span><select id="condenseModel"></select></label>
+          <button id="condenseBtn" type="button">Condense</button>
+          <button id="digestSave" class="ghost" type="button">Save digest</button>
+        </div>
+        <p id="condenseProgress" class="hint"></p>
+        <textarea id="digestText" class="filetext small" spellcheck="false" aria-label="Digest"></textarea>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- ============================================================ SETUP -->
+<main id="tab-setup" class="pane setuppane" hidden>
+  <section class="setupform">
+    <h2 id="setupTitle">New run</h2>
+    <label class="row"><span>Name</span><input id="sName" type="text" maxlength="160" placeholder="Maple Heights solo, Friday table…"></label>
+    <fieldset class="row"><legend>Where it plays</legend>
+      <label class="check"><input type="radio" name="venue" value="solo" checked> Solo, here (one player, or Session Master prep)</label>
+      <label class="check"><input type="radio" name="venue" value="table"> At the IPRPS Table (a group on their phones and laptops)</label>
+    </fieldset>
+    <label class="row"><span>Mode</span>
+      <select id="sMode">
+        <option value="auto">Automatic: as the loaded files say</option>
+        <option value="assistant">Assistant: helps the Session Master privately</option>
+        <option value="tool">Tool: does exactly what each command asks</option>
+        <option value="autonomous">Autonomous Session Master: runs the game</option>
+      </select></label>
+    <p id="modeExplain" class="hint"></p>
+    <label class="row"><span>Model</span><select id="sModel"></select></label>
+    <p id="modelExplain" class="hint"></p>
+    <label class="row"><span>Campaign</span><select id="sCampaign"><option value="">No campaign</option></select></label>
+    <label class="row" id="playerRow"><span>Player name</span><input id="sPlayer" type="text" maxlength="80" placeholder="Who plays (solo)"></label>
+    <label class="row"><span>Notes for the AI</span><textarea id="sNotes" rows="3" placeholder="Anything the AI should know for this run: tone, house rules, where the last session ended…"></textarea></label>
+    <div class="rowbtns">
+      <button id="sSave" type="button">Save run</button>
+      <button id="sDelete" class="ghost danger" type="button">Delete run</button>
+    </div>
+  </section>
+  <section class="setupstack">
+    <h2>Loaded files <small id="stackCount"></small></h2>
+    <p class="hint">Read in this order: profile → campaign and patches → session run patch → triggers → script programs → capstones (the final word). Add files from the <a href="#" id="toCb">CEREBRUM DATABASE</a> with <b>Load into run</b>, or here:</p>
+    <div class="rowbtns">
+      <select id="addFolder" aria-label="Folder"></select>
+      <select id="addFile" aria-label="File"></select>
+      <button id="addBtn" class="ghost" type="button">Add</button>
+    </div>
+    <ol id="stackList" class="stacklist"></ol>
+    <div id="sizeBox" class="hint"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="markdown.js"></script>
+<script src="aism.js"></script>
+</body>
+</html>

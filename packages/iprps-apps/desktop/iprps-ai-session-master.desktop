@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AI Session Master
+GenericName=AI Session Master
+Comment=AI profiles, patches and capstones from the CEREBRUM DATABASE: an assistant, a tool or an autonomous Session Master, solo or at the IPRPS Table
+Exec=iprps-open ai-session-master/
+Icon=iprps-ai-session-master
+Terminal=false
+Categories=X-IPRPS;
+Keywords=ai;session master;cerebrum;profile;patch;capstone;solo;gm;

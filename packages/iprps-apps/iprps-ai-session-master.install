@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Mythical Legends Publishing, LLC
+# iprps-ai-session-master: the CEREBRUM folder, and the key the IPRPS Table uses to reach the AI Session Master.
+
+_cerebrum() {
+  # Files of the CEREBRUM DATABASE (written by the web server; kept when the package is removed)
+  install -dm750 -o apache -g apache /var/lib/iprps-cerebrum 2>/dev/null || install -dm750 /var/lib/iprps-cerebrum
+  for f in profiles patches run_patches capstones campaigns triggers script_programs data; do
+    install -dm750 -o apache -g apache "/var/lib/iprps-cerebrum/$f" 2>/dev/null || install -dm750 "/var/lib/iprps-cerebrum/$f"
+  done
+}
+
+_table_key() {
+  # A random secret only the IPRPS Table can read; the web server only gets its SHA-256 to compare.
+  install -dm755 /etc/iprps
+  if [ ! -s /etc/iprps/aism-table.token ]; then
+    ( umask 077; head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > /etc/iprps/aism-table.token )
+  fi
+  chgrp iprps-table /etc/iprps/aism-table.token 2>/dev/null && chmod 640 /etc/iprps/aism-table.token
+  printf '%s' "$(tr -d '\n' < /etc/iprps/aism-table.token)" | sha256sum | cut -d' ' -f1 > /etc/iprps/aism-table.hash
+  chmod 644 /etc/iprps/aism-table.hash
+}
+
+post_install() {
+  _cerebrum; _table_key
+  echo ">>> AI Session Master: open it from the IPRPS menu or the Session Master Hub, then open the CEREBRUM DATABASE"
+  echo ">>> and choose Sync from Infinite Plane to download the profiles, patches, run patches and capstones."
+}
+post_upgrade() { _cerebrum; _table_key; }
+pre_remove() {
+  # The Table shows the AI Session Master as not installed. The CEREBRUM files in /var/lib/iprps-cerebrum stay.
+  rm -f /etc/iprps/aism-table.token /etc/iprps/aism-table.hash
+}

@@ -32,7 +32,7 @@ This guide builds **IPRPS OS** for distribution: a generic, ready-to-use Linux s
 | RAM | 6 GB minimum | 8 GB minimum, 16 GB recommended | 16 GB recommended |
 | Storage | 64 GB or more | 64 GB or more | 128 GB or more |
 | Desktop | IPRPS Desktop (Xfce) | Same | Same |
-| Local AI | — | **IPRPS Oracle** (Ollama, one bundled storyteller model) | Same as Medium |
+| Local AI | — | **IPRPS Oracle** (Ollama, one bundled storyteller model); **AI Session Master** (12.17) | Same as Medium |
 | Web browser | Firefox (unbranded) | Chromium (ungoogled, default; IPRPS apps open as their own windows) + Firefox | Same as Medium |
 | Campaign tools | IPRPS Session Master Hub, **character sheets** (Character Creator, Character Sheets), IPRPS Table, player display, dice, initiative, session log | + all Medium IPRPS apps | + all IPRPS apps |
 | Audio | Parole (music and ambience); mpv plays ambience in Session Master Mode; **Soundboard** | + VLC | + upstream audio tools (Part 16) |
@@ -1346,7 +1346,7 @@ EOF
 | audio | `applications-multimedia`, `multimedia-volume-control` | Multimedia category, volume |
 | menu, apps | `org.xfce.panel.applicationsmenu`, `start-here`; `applications-other`, `applications-all` | The Applications menu button; Other category |
 | hub, session-master-mode, initiative, dice | `iprps-hub`, `iprps-session`, `iprps-combat`, `iprps-dice` | Session Master Hub, Session Master Mode, Combat Tracker, Dice Roller |
-| ai-session-master, media-player | `iprps-ai-session-master`, `iprps-media-player` | Reserved for two future apps: the **AI Session Master** (one place for AI profiles, patches and capstones) and the **IPRPS CD/DVD player**; their menu entries use these names |
+| ai-session-master, media-player | `iprps-ai-session-master`, `iprps-media-player` | The **AI Session Master** (12.17) and the future **IPRPS CD/DVD player**; their menu entries use these names |
 | folder-root-system and the folder icons | `iprps-` names | The folder icons below |
 
 **IPRPS folder icons in Thunar.** An icon theme names *kinds* of folders, not particular ones, and Thunar 4.20 has no per-folder icon setting. So IPRPS adds a **folder thumbnailer** (`/usr/bin/iprps-folder-thumbnailer`, the method in Thunar's documentation): Thunar asks it for a "thumbnail" of each folder, and it answers with that folder's IPRPS icon. Nothing is written inside the folders; folders without an IPRPS icon keep the `folder` icon.
@@ -2394,6 +2394,7 @@ update-desktop-database /usr/share/applications
 | **RadioStation Manager** | Web radio broadcasting | Exists | — | — | ✔ |
 | **IPRPS CD Burner** | Burn data discs (one-click Campaigns backup), audio CDs and disc images; copy and erase discs | Exists (`cd-burner/`, 12.15) | optional | optional | optional |
 | **IPRPS Screen Capture** | Screenshots (screen, window, area), an editor (arrows, text, numbered markers, hide, crop) and screen recordings with microphone, computer sound and webcam | Exists (`screen-capture/`, 12.16) | optional | optional | optional |
+| **AI Session Master** | AI profiles, patches, session run patches and capstones from the CEREBRUM DATABASE: Assistant, Tool or Autonomous Session Master, solo or at the IPRPS Table | Exists (`ai-session-master/`, 12.17) | — | ✔ | ✔ |
 | **AI Session Master campaign apps** | AI-run campaigns | Exists (React) | — | — | ✔ |
 
 > **Warning:** Apps that call online AI services need internet access and each user's **own** API keys. Never ship keys in the image. **IPRPS Welcome** (12.10) stores each user's keys in one protected place.
@@ -3745,6 +3746,53 @@ Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Upda
 | The recording stutters | **Quality → Light**, 24 or 15 frames a second, or record **Part of the screen** |
 | The recording bar is in the video | Record **Part of the screen** (the bar moves outside it), or hide the bar: Ctrl+Print Screen or the red panel icon still stop |
 | *A recording didn't finish* | **Save it** joins the pieces into an `.mkv` file; the pieces are in a hidden `.<name>.parts` folder next to it |
+
+### 12.17 AI Session Master (Medium and Advanced)
+
+The **AI Session Master** gives the Session Master's AI profiles, profile patches, session run patches, triggers, script programs and capstones to an AI model: the IPRPS Oracle's local model, or Claude with the Session Master's own Anthropic key. What's loaded decides what it becomes: an **Assistant** (helps the Session Master privately), a **Tool** (does exactly what each command asks) or an **Autonomous Session Master** (runs the game), for solo play in the app or for a whole group at the IPRPS Table. Its files live in the **CEREBRUM DATABASE**, the same folders as the Infinite Plane Rooms (`/Rooms/table/cerebrum/`), and **Sync from Infinite Plane** downloads them.
+
+| | |
+|---|---|
+| Package | `iprps-ai-session-master`, a function in `packages/iprps-apps/` (like the Oracle); web app in `/srv/www/iprps/ai-session-master/`; depends on `iprps-oracle` and `iprps-table`. `iprps-medium` and `iprps-advanced` list it, so those editions get it with their next update |
+| Opens | **AI Session Master** in the IPRPS menu and the Hub (`iprps-open ai-session-master/`); in the IPRPS Table console, **🧠 AI Session Master** opens it in a drawer |
+| Engine | The Oracle's `config.php` and `llm.php`: the same Ollama model, Claude models and key vault. Claude reads every loaded file in full, with prompt caching; the local model (8K tokens) reads **digests** made with **Condense** |
+| Files | `/var/lib/iprps-cerebrum/<folder>/` (owned by `apache`; kept when the package is removed): `profiles`, `patches`, `run_patches`, `capstones`, `campaigns`, `triggers`, `script_programs`, and `data` (the AI's own files). Index, digests, runs, solo stories and memory ledgers in the IPRPS database (`aism_*` tables, made on first use) |
+| Sync | `CEREBRUM_SYNC_URL` in `config.php` (default `https://infiniteplane.space/Rooms/table/cerebrum/`), one folder listing per kind. Files changed on the computer are kept unless **Replace files I changed** is ticked. `/etc/iprps/cerebrum-sync-exclude` lists names or patterns Sync leaves out |
+| Table link | The Table calls `ai-session-master/table.php` on `127.0.0.1` with the secret in `/etc/iprps/aism-table.token` (`root:iprps-table`, 0640); the web server has only its SHA-256 (`/etc/iprps/aism-table.hash`). The package's install script makes both |
+
+How it works:
+
+- **Runs.** A run is a name, where it plays (solo or the IPRPS Table), a mode (Automatic, Assistant, Tool, Autonomous), a model, a campaign and the loaded files. The model reads them in tier order: profile → campaign and patches → session run patch → triggers → script programs → capstones (the final word). **Automatic** takes the mode the files ask for: a line `AISM_MODE: autonomous` (or `assistant`, `tool`) wins; otherwise solo overlays, living Session Master profiles and `.srpatch` files mean Autonomous, assistant and tutorial files mean Assistant, script programs mean Tool.
+- **Tags.** The AI acts through tags the app carries out and removes: `[ROLL: 1d20+3 | label]` (rolled on the computer, then the AI continues with the result), `[ASK_ROLL: Name | expr | why]`, `[MEMORY: fact]` (the run's memory ledger), and at the Table `[PRIVATE: Name] … [/PRIVATE]`, `[TO_SM] … [/TO_SM]` and `[SHOW: Title] … [/SHOW]` (a text card on players' screens). With Claude, `[WRITE_FILE]`, `[READ_FILE]`, `[LIST_FILES]`, `[DELETE_FILE]` and `[RENAME_FILE]` work inside `data/`, as in the Rooms.
+- **At the IPRPS Table.** The run chosen with **Run at the IPRPS Table** sits at the table. With **AI at the table** ticked in the console, the AI sees what a seated player would: messages to everyone, messages to it, its own, public dice and table events, never players-only chat or whispers between players. It answers messages sent to it; in Autonomous mode also public play (batched a few seconds), and players may write to it privately if **Players can talk to the AI** is ticked. Answers to a private question go back privately. In Assistant and Tool modes everything goes to the Session Master only.
+
+**Publish it. [BUILDER] then [DEBIAN ROOT]** It's part of `iprps-apps` (with the IPRPS Table changes), and `iprps-base` 1.0-10 adds it to the Medium and Advanced edition packages.
+
+```bash
+cd /build/src/iprps-os/packages/iprps-apps && makepkg -f --nodeps --noconfirm
+cd /build/src/iprps-os/packages/iprps-base && makepkg -f --nodeps --noconfirm
+```
+
+```bash
+D=/mnt/iprps/build/repo
+/root/iprps-repo.sh add iprps-apps $D/iprps-*-2026.12.05-1-any.pkg.tar.zst
+/root/iprps-repo.sh add iprps-core $D/iprps-base-1.0-10-any.pkg.tar.zst $D/iprps-lite-1.0-10-any.pkg.tar.zst $D/iprps-medium-1.0-10-any.pkg.tar.zst $D/iprps-advanced-1.0-10-any.pkg.tar.zst
+/root/iprps-repo.sh check && /root/iprps-repo.sh stage
+```
+
+Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Update IPRPS OS files or a recipe**, package folder `iprps-apps`, then the same for `iprps-base`.
+
+**Test it. [TEST VM, Medium or Advanced]** Install updates, open **AI Session Master**: the banner offers Sync. **CEREBRUM DATABASE → ⟳ Sync from Infinite Plane**: the folders fill. Load a profile and the Soloplane overlay into a new run, choose a model in **Run setup**, then **Play → ▶ Begin**: an opening scene, a dice card if the AI rolls, and a memory ledger entry. With the local model, **Condense** each long file first (**Heads up** lists the ones without a digest). Then choose **Run at the IPRPS Table**, open the Table, tick **AI at the table**, join from a phone and write to the AI. The repository's tests: `python3 tests/ai-session-master/test_aism.py /etc/iprps/db.php` on a test database (64 tests, with stand-ins for Ollama, Claude and the Rooms).
+
+| Problem | Fix |
+|---|---|
+| The console has no 🧠 AI Session Master card | The package isn't installed, or `/etc/iprps/aism-table.token` is missing: reinstall `iprps-ai-session-master` |
+| *The IPRPS Table key does not match* | `sudo pacman -S iprps-ai-session-master` makes the hash again from the token |
+| *No AI run is set for the IPRPS Table* | In the AI Session Master, open a run and choose **Run at the IPRPS Table** |
+| *The web server cannot write to /var/lib/iprps-cerebrum* | `sudo chown -R apache:apache /var/lib/iprps-cerebrum` |
+| Sync: *Can't reach the CEREBRUM on the server* | The computer is offline, or the Rooms moved: check `CEREBRUM_SYNC_URL` in `config.php` |
+| The AI at the table doesn't answer players | The run is in Assistant or Tool mode; choose Autonomous in **Run setup** |
+| Local model answers slowly or forgets rules | Condense the loaded files, load fewer, or choose a Claude model for the run |
 
 ---
 

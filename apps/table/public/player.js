@@ -4,8 +4,8 @@
 (() => {
   'use strict';
   const { $, h } = T;
-  const ctx = { me: null };
-  let roster = [], me = null, stream = null, wantAudio = null;
+  const ctx = { me: null, onAsk: (a, btn) => { btn.disabled = true; T.api('/api/p/roll', { expr: a.expr, note: a.why || '', vis: 'all' }).catch(e => { btn.disabled = false; T.toast(e.message, true); }); } };
+  let roster = [], me = null, stream = null, wantAudio = null, ai = {};
   const feed = T.feed($('feed'), ctx);
 
   const dice = T.diceBar($('dice'), {
@@ -30,6 +30,7 @@
     }
     const others = roster.filter(p => p.id !== ctx.me).sort((a, b) => a.name.localeCompare(b.name));
     comp.setTargets([['all', 'Everyone'], ['players', 'Players only'], ['sm', 'Session Master (private)'],
+      ...(ai.players ? [['ai', '🧠 AI Session Master (private)']] : []),
       ...others.map(p => ['p:' + p.id, `${p.name}${p.online ? '' : ' (away)'}`, 'Private to a player'])]);
   }
   function renderMe() {
@@ -77,6 +78,7 @@
         ctx.me = s.me.id; me = s.me; roster = s.roster;
         $('campaign').textContent = s.table.name; document.title = `${s.table.name} · IPRPS Table`;
         $('sheetBtn').hidden = !s.table.sheet;
+        ai = s.table.ai || {}; $('aiBusy').hidden = !ai.busy;
         feed.clear(); s.messages.forEach(feed.add);
         dice.setPresets(s.presets);
         renderRoster(); renderMe();
@@ -88,7 +90,8 @@
       roster: r => { roster = r; renderRoster(); renderMe(); },
       stage: showStage,
       audio: playAudio,
-      table: t => { $('campaign').textContent = t.name; },
+      table: t => { $('campaign').textContent = t.name; ai = t.ai || {}; renderRoster(); },
+      aibusy: b => { $('aiBusy').hidden = !b.busy; },
       presets: p => dice.setPresets(p),
       closed: e => stop('The table is closed', e.message, true),
       kicked: e => stop('You left the table', e.message, false),
