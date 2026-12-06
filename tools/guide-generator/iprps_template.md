@@ -3766,7 +3766,7 @@ How it works:
 - **Tags.** The AI acts through tags the app carries out and removes: `[ROLL: 1d20+3 | label]` (rolled on the computer, then the AI continues with the result), `[ASK_ROLL: Name | expr | why]`, `[MEMORY: fact]` (the run's memory ledger), and at the Table `[PRIVATE: Name] … [/PRIVATE]`, `[TO_SM] … [/TO_SM]` and `[SHOW: Title] … [/SHOW]` (a text card on players' screens). With Claude, `[WRITE_FILE]`, `[READ_FILE]`, `[LIST_FILES]`, `[DELETE_FILE]` and `[RENAME_FILE]` work inside `data/`, as in the Rooms.
 - **At the IPRPS Table.** The run chosen with **Run at the IPRPS Table** sits at the table. With **AI at the table** ticked in the console, the AI sees what a seated player would: messages to everyone, messages to it, its own, public dice and table events, never players-only chat or whispers between players. It answers messages sent to it; in Autonomous mode also public play (batched a few seconds), and players may write to it privately if **Players can talk to the AI** is ticked. Answers to a private question go back privately. In Assistant and Tool modes everything goes to the Session Master only.
 
-**Publish it. [BUILDER] then [DEBIAN ROOT]** It's part of `iprps-apps` (with the IPRPS Table changes), and `iprps-base` 1.0-10 adds it to the Medium and Advanced edition packages.
+**Publish it. [BUILDER] then [DEBIAN ROOT]** It's part of `iprps-apps` (with the IPRPS Table changes), and `iprps-base` 1.0-10 adds it to the Medium and Advanced edition packages. Raise both versions first: `iprps-apps` to the day's date (`pkgver=YYYY.MM.DD`, `pkgrel=1`), `iprps-base` to `pkgrel=10`. The Release Desk's **Raise the version** step does this.
 
 ```bash
 cd /build/src/iprps-os/packages/iprps-apps && makepkg -f --nodeps --noconfirm
@@ -3775,7 +3775,7 @@ cd /build/src/iprps-os/packages/iprps-base && makepkg -f --nodeps --noconfirm
 
 ```bash
 D=/mnt/iprps/build/repo
-/root/iprps-repo.sh add iprps-apps $D/iprps-*-2026.12.05-1-any.pkg.tar.zst
+/root/iprps-repo.sh add iprps-apps $D/iprps-*-YYYY.MM.DD-1-any.pkg.tar.zst    # the iprps-apps version you set
 /root/iprps-repo.sh add iprps-core $D/iprps-base-1.0-10-any.pkg.tar.zst $D/iprps-lite-1.0-10-any.pkg.tar.zst $D/iprps-medium-1.0-10-any.pkg.tar.zst $D/iprps-advanced-1.0-10-any.pkg.tar.zst
 /root/iprps-repo.sh check && /root/iprps-repo.sh stage
 ```

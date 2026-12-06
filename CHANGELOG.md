@@ -2,7 +2,7 @@
 
 ## 2026-12-05
 
-- **AI Session Master (new, Medium and Advanced):** `apps/ai-session-master/` (PHP + JavaScript, Universal Login), package `iprps-ai-session-master` in `iprps-apps` 2026.12.05-1; `iprps-base` 1.0-10 adds it to `iprps-medium` and `iprps-advanced`. Guide 12.17.
+- **AI Session Master (new, Medium and Advanced):** `apps/ai-session-master/` (PHP + JavaScript, Universal Login), package `iprps-ai-session-master` in `iprps-apps` (the Release Desk sets the version when it's published); `iprps-base` 1.0-10 adds it to `iprps-medium` and `iprps-advanced`. Guide 12.17.
   - **CEREBRUM DATABASE:** the Rooms' folders (profiles, patches, run_patches, capstones, campaigns, triggers, script_programs) plus `data` for the AI's own files, in `/var/lib/iprps-cerebrum`. **Sync from Infinite Plane** reads `infiniteplane.space/Rooms/table/cerebrum/` (keeps files changed here unless told to replace them; `/etc/iprps/cerebrum-sync-exclude`); import, new, edit, rename, delete, download.
   - **Runs:** name, solo or IPRPS Table, mode (Automatic, Assistant, Tool, Autonomous Session Master), model, campaign, notes and loaded files, read in tier order (profile → patches → run patch → triggers → capstones). Automatic follows the files (`AISM_MODE:` line, solo overlays, `.srpatch`, assistant and script files).
   - **Models:** the Oracle's engine. Claude reads the files in full with prompt caching; the local model reads **digests** (**Condense**, in parts that fit its 8K context) and the run warns about files without one.
