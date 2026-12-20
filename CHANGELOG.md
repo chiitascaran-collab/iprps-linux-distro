@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- **IPRPS Oracle:** NPC and Creature sheets work again with the online Claude models. Newer Claude models refuse a forced tool call (`tool_choice` "tool" or "any"), which stopped **Create sheet** in Character Sheets and the Oracle's **NPC sheet** / **Creature sheet** with "HTTP 400: tool_choice: type "tool" and "any" are not supported for this model". `llm_json()` now asks Claude through a new `claude_json()`: `tool_choice` "auto" with an instruction to call `save_sheet`, accepts a sheet written as JSON text too, and asks once more if neither came back. The local models are unchanged.
+
 ## 2026-12-06
 
 - **Trademark:** the name is now written **Infinite Plane Role-Playing System™ (IPRPS)** (with the hyphen), with the ™ and "(IPRPS)" on its first or most prominent use, in README, NOTICE (trademark notice with U.S. trademark application Serial No. 50254010), the Overview (and PDF), the Walkthrough (and PDF), the build guide (and template, Word), the Session Master manual (website, Word, PDF), the IPRPS AI Models page, IPRPS Welcome, the IPRPS Table's join page, the Character Creator, the Master Database's printouts and the IPRPS menu's description. The first-boot setup screen writes "(TM)", because the text console has no ™ sign.

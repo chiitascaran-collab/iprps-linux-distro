@@ -234,17 +234,7 @@ function llm_complete(PDO $db, int $uid, string $model, array $messages, array $
 }
 // A JSON object that follows $schema (character sheets). Returns the decoded array.
 function llm_json(PDO $db, int $uid, string $model, array $messages, array $schema, array $opts = []): array {
-    if (is_claude($model)) {
-        [$system, $msgs] = claude_messages($messages);
-        // A forced tool call is how Claude returns an object that fits a schema.
-        $req = ['model' => substr($model, 7), 'max_tokens' => 2 * CLAUDE_MAX_TOKENS, 'system' => $system, 'messages' => $msgs,
-                'tools' => [['name' => 'save_sheet', 'description' => 'Save the finished IPRPS character sheet.', 'input_schema' => $schema]],
-                'tool_choice' => ['type' => 'tool', 'name' => 'save_sheet']];
-        if (isset($opts['temperature'])) $req['temperature'] = min(1.0, (float)$opts['temperature']);
-        $r = anthropic_request('POST', '/v1/messages', claude_key($db, $uid), $req);
-        foreach ($r['content'] ?? [] as $b) if (($b['type'] ?? '') === 'tool_use' && is_array($b['input'] ?? null)) return $b['input'];
-        throw new LlmError('Claude didn\'t return a sheet. Try again, or describe it differently.');
-    }
+    if (is_claude($model)) return claude_json($db, $uid, substr($model, 7), $messages, $schema, $opts);
     $req = ['model' => $model, 'stream' => false, 'format' => $schema, 'messages' => $messages,
             'options' => ['num_ctx' => ORACLE_NUM_CTX] + (isset($opts['temperature']) ? ['temperature' => $opts['temperature']] : [])];
     ollama_no_think($model, $req);
@@ -255,6 +245,35 @@ function llm_json(PDO $db, int $uid, string $model, array $messages, array $sche
     $j = json_decode($raw, true);
     if (!is_array($j) || array_is_list($j)) throw new LlmError('The Oracle\'s answer was not a usable sheet. Try again, or describe it differently.');
     return $j;
+}
+
+// Claude's sheet: the save_sheet tool carries the schema. Newer Claude models refuse a forced tool call
+// (tool_choice "tool" or "any"), so the Oracle lets Claude choose (tool_choice "auto"), tells it to call
+// save_sheet, and also accepts a sheet written as JSON text. One retry with a firmer nudge if neither came back.
+function claude_json(PDO $db, int $uid, string $id, array $messages, array $schema, array $opts = []): array {
+    [$system, $msgs] = claude_messages($messages);
+    $system = trim($system . "\n\nWhen the sheet is ready, call the save_sheet tool once with the complete sheet. Do not answer in text.");
+    $req = ['model' => $id, 'max_tokens' => 2 * CLAUDE_MAX_TOKENS, 'system' => $system, 'messages' => $msgs,
+            'tools' => [['name' => 'save_sheet', 'description' => 'Save the finished IPRPS character sheet.', 'input_schema' => $schema]],
+            'tool_choice' => ['type' => 'auto']];
+    if (isset($opts['temperature'])) $req['temperature'] = min(1.0, (float)$opts['temperature']);
+    $key = claude_key($db, $uid);
+    for ($try = 0; $try < 2; $try++) {
+        $r = anthropic_request('POST', '/v1/messages', $key, $req);
+        $text = '';
+        foreach ($r['content'] ?? [] as $b) {
+            if (($b['type'] ?? '') === 'tool_use' && ($b['name'] ?? '') === 'save_sheet' && is_array($b['input'] ?? null)) return $b['input'];
+            if (($b['type'] ?? '') === 'text') $text .= $b['text'];
+        }
+        if (preg_match('/\{.*\}/s', $text, $m)) {                       // a sheet written as JSON text
+            $j = json_decode($m[0], true);
+            if (is_array($j) && !array_is_list($j)) return $j;
+        }
+        if (($r['stop_reason'] ?? '') === 'max_tokens') throw new LlmError('Claude ran out of room before the sheet was finished. Try a shorter description.');
+        $req['messages'][] = ['role' => 'assistant', 'content' => trim($text) !== '' ? $text : '(no sheet)'];
+        $req['messages'][] = ['role' => 'user', 'content' => 'Call the save_sheet tool now with the complete sheet.'];
+    }
+    throw new LlmError('Claude didn\'t return a sheet. Try again, or describe it differently.');
 }
 
 function claude_key(PDO $db, int $uid): string {
