@@ -53,6 +53,8 @@ package_iprps-base() {
   install -dm755 "$pkgdir/var/lib/iprps-updates"
   # Apps retired by the distributor: IPRPS Updates removes them after updating (guide 17.6)
   install -Dm644 "$s/retired-apps" "$pkgdir/usr/lib/iprps/retired-apps"
+  # System packages each edition needs, kept when optional software is removed (guide 12.18)
+  install -Dm644 "$s/edition-parts" "$pkgdir/usr/lib/iprps/edition-parts"
 }
 
 _edition() {   # _edition <name> <Title> <apps...>

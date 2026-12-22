@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Opens IPRPS Printers (find, add, set up and test printers). With options it works in a terminal: iprps-printers --help
+APP="${IPRPS_PRINTING_APP:-/opt/iprps/printing}"
+export PYTHONPATH="$APP${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m iprps_printing "$@"

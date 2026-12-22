@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-22
+
+- **IPRPS Printing (new, optional on every edition):** the **IPRPS Printers** app and a print system for Lite, which had none. Guide 12.18.
+  - **IPRPS Printers** (`apps/printing/`, `iprps-printers`, package `iprps-printing` in `iprps-apps`; GTK 3, Python): finds printers on the network and USB, adds by address, usual settings, test page with a 1-inch grid for map scale, jobs, resume, remove; `--find`, `--add`, `--list`, `--test`, `--check`. Automatic (AirPrint, IPP Everywhere) for any modern printer; second drivers for the Epson XP-15000 (Gutenprint) and Xerox WorkCentre 6515 (PostScript).
+  - **`iprps-print-system`** (`iprps-core`): CUPS 2.4.21, libcupsfilters 2.1.2, libppd, cups-filters, QPDF, PDFio, Gutenprint, Avahi, nss-mdns, libdaemon and GTK 3's CUPS print module in one package that builds on any edition's image. Updates the CUPS 2.4.19 on Medium and Advanced (security fixes in 2.4.20 and 2.4.21). No `cups-browsed` or `foomatic-rip`; no sharing.
+- **IPRPS Updates (`iprps-base`):** removing optional software no longer takes away system packages an edition needs (`edition-parts`): CUPS on Medium and Advanced, and Xfburn's libraries when IPRPS CD Burner is removed. Needs `iprps-base` 1.0-11.
+- **Release Desk:** `iprps-printing` and `iprps-print-system` stay out of the build image; `iprps-printing` goes to `iprps-apps`.
+- **Guides:** build guide (and template, Word) 12.18, the editions and apps tables; README, packages README, THIRD-PARTY, BUILD-STATUS, ROADMAP.
+- **Session Master manual:** Chapter 11 *Print for the table* (add a printer, the test page and map scale, what to print from each app, when printing stops) with three screenshots and Walkthrough 11 *Put Gaslight Bridge on the table*; quick-reference, troubleshooting and glossary rows; website, Word and PDF (53 pages) rebuilt.
+
 ## 2026-12-20
 
 - **IPRPS Oracle:** NPC and Creature sheets work again with the online Claude models. Newer Claude models refuse a forced tool call (`tool_choice` "tool" or "any"), which stopped **Create sheet** in Character Sheets and the Oracle's **NPC sheet** / **Creature sheet** with "HTTP 400: tool_choice: type "tool" and "any" are not supported for this model". `llm_json()` now asks Claude through a new `claude_json()`: `tool_choice` "auto" with an instruction to call `save_sheet`, accepts a sheet written as JSON text too, and asks once more if neither came back. The local models are unchanged.

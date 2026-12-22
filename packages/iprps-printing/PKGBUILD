@@ -1,0 +1,44 @@
+# IPRPS OS: IPRPS Printing (an update for every edition, offered as optional software)
+# Maintainer: Mythical Legends Publishing, LLC <https://infiniteplane.space>
+#
+# Built from a copy of the IPRPS OS repository (default /build/src/iprps-os; set IPRPS_REPO to use another),
+# like packages/iprps-cd-burner. Publish to iprps-apps; it isn't in any edition's list, so IPRPS Updates offers it
+# under "IPRPS apps and optional software" on every edition (guide 12.18).
+# Publish packages/iprps-print-system (iprps-core) and packages/iprps-base 1.0-11 or newer (iprps-core) first.
+
+pkgname=iprps-printing
+pkgver=2026.12.22
+pkgrel=1
+pkgdesc='IPRPS Printing: add printers, and print character sheets, handouts and maps'
+arch=(any)
+url='https://github.com/chiitascaran-collab/iprps-linux-distro'
+license=(GPL-2.0-only)
+# iprps-print-system: CUPS, drivers and printer discovery. iprps-base 1.0-11: removing this on Medium or Advanced keeps
+# the print system, which LibreOffice, Chromium and others need there. Python 3 with PyGObject, PyCairo and GTK 3 is part
+# of every edition, built from source, so it can't be listed here.
+depends=('iprps-base>=1.0-11' iprps-print-system)
+install=iprps-printing.install
+options=(!strip !debug)
+
+_repo=${IPRPS_REPO:-/build/src/iprps-os}
+_app=$_repo/apps/printing
+
+prepare() {
+  [ -f "$_app/iprps_printing/app.py" ] || { echo "No apps/printing in $_repo (copy the repository there, or set IPRPS_REPO)" >&2; return 1; }
+}
+
+check() {
+  # Tests of everything except the window; they need no printer and no running CUPS
+  cd "$_app" && python3 -m unittest discover -s tests
+}
+
+package() {
+  install -dm755 "$pkgdir/opt/iprps/printing/iprps_printing"
+  install -m644 "$_app"/iprps_printing/*.py "$pkgdir/opt/iprps/printing/iprps_printing/"
+  python3 -m compileall -q -d /opt/iprps/printing/iprps_printing "$pkgdir/opt/iprps/printing/iprps_printing"
+  install -Dm755 "$_repo/rootfs/usr/bin/iprps-printers" "$pkgdir/usr/bin/iprps-printers"
+  install -Dm644 "$_app/icon.svg" "$pkgdir/usr/share/iprps/icons/iprps-printing.svg"
+  install -Dm644 "$_app/icon.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/iprps-printing.svg"   # window and About icon
+  install -Dm644 "$startdir/iprps-printing.desktop" "$pkgdir/usr/share/applications/iprps-printing.desktop"
+  install -Dm644 "$_app/README.md" "$pkgdir/usr/share/doc/iprps-printing/README.md"
+}

@@ -1,0 +1,7 @@
+# System packages an edition's own programs need. Optional software may bring these in as packages, and they take over
+# files the edition was built with by hand; removing that software must not remove them (iprps-update, guide 12.18).
+# package             editions
+iprps-print-system    medium advanced     # libcups: LibreOffice, Chromium, GIMP
+libburn               medium advanced     # Xfburn
+libisofs              medium advanced     # Xfburn
+libisoburn            advanced            # xorriso

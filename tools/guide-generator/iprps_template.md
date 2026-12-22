@@ -39,6 +39,7 @@ This guide builds **IPRPS OS** for distribution: a generic, ready-to-use Linux s
 | Video | mpv | + VLC, FFmpeg tools | + upstream video tools |
 | Images | Ristretto (viewer), **Drawing** (simple painting) | + GIMP, Inkscape, ImageMagick | + FontForge, Graphviz, upstream art tools |
 | Documents | **IPRPS Writer** (.docx/.odt/PDF), Evince (PDF), Mousepad (text) | + LibreOffice, printing (CUPS) | + scanning (SANE) |
+| Printing | IPRPS Printing (optional, 12.18) | CUPS and Gutenprint; IPRPS Printing (optional): setup app, newer CUPS | Same as Medium |
 | Discs | IPRPS CD Burner (optional) | Xfburn; IPRPS CD Burner (optional) | + cdrdao, libisoburn |
 | Screen capture | IPRPS Screen Capture (optional) | IPRPS Screen Capture (optional) | IPRPS Screen Capture (optional) |
 
@@ -2394,6 +2395,7 @@ update-desktop-database /usr/share/applications
 | **RadioStation Manager** | Web radio broadcasting | Exists | — | — | ✔ |
 | **IPRPS CD Burner** | Burn data discs (one-click Campaigns backup), audio CDs and disc images; copy and erase discs | Exists (`cd-burner/`, 12.15) | optional | optional | optional |
 | **IPRPS Screen Capture** | Screenshots (screen, window, area), an editor (arrows, text, numbered markers, hide, crop) and screen recordings with microphone, computer sound and webcam | Exists (`screen-capture/`, 12.16) | optional | optional | optional |
+| **IPRPS Printing** | IPRPS Printers: find, add, set up and test printers (AirPrint; Epson XP-15000 and Xerox 6515 drivers), with the print system under it | Exists (`printing/`, 12.18) | optional | optional | optional |
 | **AI Session Master** | AI profiles, patches, session run patches and capstones from the CEREBRUM DATABASE: Assistant, Tool or Autonomous Session Master, solo or at the IPRPS Table | Exists (`ai-session-master/`, 12.17) | — | ✔ | ✔ |
 | **AI Session Master campaign apps** | AI-run campaigns | Exists (React) | — | — | ✔ |
 
@@ -3795,6 +3797,66 @@ Upload and check online as in 12.12 step 8. With the Release Desk (17.7): **Upda
 | Sync: *Can't reach the CEREBRUM on the server* | The computer is offline, or the Rooms moved: check `CEREBRUM_SYNC_URL` in `config.php` |
 | The AI at the table doesn't answer players | The run is in Assistant or Tool mode; choose Autonomous in **Run setup** |
 | Local model answers slowly or forgets rules | Condense the loaded files, load fewer, or choose a Claude model for the run |
+
+---
+
+### 12.18 IPRPS Printing (optional)
+
+**IPRPS Printing** adds printing to any edition: the **IPRPS Printers** app (find, add, set up and test printers) and the print system under it. Lite has no printing without it. Medium and Advanced were built with CUPS; there it brings the setup app, printer discovery, printers in GTK programs' print dialogs, and a newer CUPS with security fixes. **IPRPS Updates → IPRPS apps and optional software → IPRPS Printing**.
+
+| | |
+|---|---|
+| App | `iprps-printing` (**iprps-apps**), recipe in `packages/iprps-printing/`; installs to `/opt/iprps/printing`; opens as **IPRPS Printers** (`iprps-printers`) |
+| Print system | `iprps-print-system` (**iprps-core**), recipe in `packages/iprps-print-system/`: CUPS 2.4.21, libcupsfilters 2.1.2, libppd 2.1.1, cups-filters 2.0.1, QPDF 12.4.4, PDFio 1.6.7, Gutenprint 5.3.5, Avahi 0.9-rc5, nss-mdns 0.15.1, libdaemon 0.14 and GTK 3's CUPS print dialog module. IPRPS Updates doesn't list it by itself |
+| Needs | `iprps-base` 1.0-11 or newer. Everything else (Poppler, GnuTLS, libusb, GTK 3, PyGObject, PyCairo) is in every edition |
+| Printers | Any with AirPrint, IPP Everywhere or Mopria (**Automatic**). Second drivers: **Epson XP-15000** (Gutenprint, for photo paper and 13 x 19") and **Xerox WorkCentre 6515** (PostScript, also for USB) |
+| Who can add printers | Accounts in `lpadmin`. Installing adds everyone in `wheel`; other accounts can print, not change printers |
+| Settings | `/etc/cups`. The package never replaces a file there: its defaults are in `/usr/share/iprps-printing/etc`, and only missing files are copied |
+
+**Why one package for the print system.** The parts are compiled against each other in a private folder, so the recipe builds on any edition's build image without installing ten libraries in it first. Its `check()` stops the build if something links to a library that Lite doesn't have (colord, Ghostscript, MuPDF), or if the rules that turn PDF into printer data are missing. PDFs go through Poppler, which every edition has.
+
+**What it changes on a computer:**
+
+- `cups` and `avahi-daemon` start with the computer. CUPS listens on this computer only, shares nothing, and Avahi doesn't announce the computer (on Medium and Advanced, an existing `cupsd.conf` stays as it is).
+- `/etc/nsswitch.conf`: `mdns4_minimal [NOTFOUND=return]` is added to `hosts:`, so names like `EPSON1234.local` work. Removing the package takes it out.
+- `/usr/share/gtk-3.0/settings.ini`: GTK 3 was built before CUPS (Stage E), with "file, lpr" as its built-in list of print backends. This adds `cups`.
+- Medium and Advanced: the hand-built cups-filters' rules for Ghostscript, MuPDF and the "universal" filter are renamed to `*.before-iprps-printing` in `/usr/share/cups/mime`.
+- `cups-browsed` and `foomatic-rip` aren't included (the 2024 CUPS vulnerabilities were in and through them); printers are found without them.
+
+**Removing it.** On Lite everything goes, except your settings in `/etc/cups`. On Medium and Advanced the print system stays, because LibreOffice and Chromium need `libcups`: `packages/iprps-base/edition-parts` lists the system packages each edition needs, and `iprps-update remove` keeps them (from `iprps-base` 1.0-11). The same list protects Xfburn's libraries when IPRPS CD Burner is removed. Use IPRPS Updates or `iprps-update remove`, not `pacman -Rs`.
+
+**Publish it. [BUILDER] then [DEBIAN ROOT]** In this order, because each needs the one before:
+
+```bash
+cd /build/src/iprps-os/packages/iprps-print-system && makepkg -f --nodeps --noconfirm
+cd /build/src/iprps-os/packages/iprps-base         && makepkg -f --nodeps --noconfirm
+cd /build/src/iprps-os/packages/iprps-printing     && makepkg -f --nodeps --noconfirm
+```
+
+The first must print **Print system checks: OK**, the last **OK** (its tests).
+
+```bash
+D=/mnt/iprps/build/repo
+/root/iprps-repo.sh add iprps-core $D/iprps-print-system-*-x86_64.pkg.tar.zst
+/root/iprps-repo.sh add iprps-core $D/iprps-{base,lite,medium,advanced}-1.0-11-any.pkg.tar.zst
+/root/iprps-repo.sh add iprps-apps $D/iprps-printing-*-any.pkg.tar.zst
+/root/iprps-repo.sh check && /root/iprps-repo.sh stage
+```
+
+With the Release Desk (17.7): **Update IPRPS OS files or a recipe**, once for each folder in the same order (**The usual one** picks the right repository).
+
+**Test it. [TEST VM]** On **Lite** first, then Medium or Advanced. Install it, then `iprps-printers --check`: every line must say **OK** (*Every library is here* is the one that catches a build problem). Add a printer, print the test page and measure a square: 1 inch. Print from IPRPS Writer, Firefox and Evince. A VM on QEMU's default network can't hear printers announce themselves: use **Add Printer** and the printer's IP address, or test discovery on a real computer.
+
+**Updating CUPS later.** Don't use the BLFS template for `cups`, `qpdf`, `gutenprint` or `cups-filters`: change the version and checksum in `packages/iprps-print-system/PKGBUILD` and publish that. Computers that have it get the update.
+
+| Problem | Fix |
+|---|---|
+| The printer isn't in the list | It must be on, awake and on the same network (not a guest network). Type its IP address instead. Check that AirPrint or IPP is on in the printer's settings |
+| *This account isn't allowed to change printers* | `sudo usermod -aG lpadmin <name>` |
+| The photo driver says ports 9100 and 515 are closed | Turn on **Port 9100** or **LPD** on the printer's own web page (its IP address in a browser) |
+| A program shows only *Print to File* | Close and open the program. Then `iprps-printers --check` |
+| A map prints too small | Turn off *Fit to page* in the print dialog; choose the paper size you loaded |
+| *Stopped* | **Resume** in IPRPS Printers; the reason is beside it. Details: `/var/log/cups/error_log` |
 
 ---
 
@@ -5669,7 +5731,7 @@ Installed computers notice within 6 hours (or at once with **Check now**). **Tes
 
 The **IPRPS Release Desk** (17.7) does steps 1–2 for you and walks you through the rest.
 
-Four apps have their own recipe folder instead of a function in `iprps-apps`: `packages/iprps-link/` (12.13), `packages/iprps-podcast-studio/` (12.14), `packages/iprps-cd-burner/` (12.15) and `packages/iprps-screen-capture/` (12.16). Update them like any package folder (raise `pkgver`, build in that folder, add to `iprps-apps`); in the Release Desk, choose **Update IPRPS OS files or a recipe**.
+Five apps have their own recipe folder instead of a function in `iprps-apps`: `packages/iprps-link/` (12.13), `packages/iprps-podcast-studio/` (12.14), `packages/iprps-cd-burner/` (12.15), `packages/iprps-screen-capture/` (12.16) and `packages/iprps-printing/` (12.18). Update them like any package folder (raise `pkgver`, build in that folder, add to `iprps-apps`); in the Release Desk, choose **Update IPRPS OS files or a recipe**.
 
 A **new app** for an edition: add a `package_iprps-<app>()` function and its name to `pkgname=()` in `iprps-apps/PKGBUILD`, a menu entry in `iprps-apps/desktop/`, and the name to the edition lists (`_apps_lite`, …) in `iprps-base/PKGBUILD`. Then publish a new `iprps-base` (17.3) too: the edition packages then depend on it, so every computer of that edition installs it with the next update.
 
