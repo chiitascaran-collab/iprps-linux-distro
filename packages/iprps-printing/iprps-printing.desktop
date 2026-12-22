@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=IPRPS Printers
+GenericName=Printers
+Comment=Add printers and print a test page
+Exec=iprps-printers
+Icon=/usr/share/iprps/icons/iprps-printing.svg
+Terminal=false
+Categories=X-IPRPS;Settings;HardwareSettings;Printing;
+Keywords=printer;print;CUPS;paper;ink;Epson;Xerox;
+StartupNotify=true
+StartupWMClass=iprps-printing

@@ -1,0 +1,19 @@
+# IPRPS Printing: let administrators of this computer add printers, and say where it is.
+# Accounts in 'wheel' (they can already use sudo) join 'lpadmin'. Everyone can print; only these can change printers.
+_admins() {
+  getent group lpadmin >/dev/null || return 0
+  local u
+  for u in $(getent group wheel | cut -d: -f4 | tr ',' ' '); do
+    id -nG "$u" 2>/dev/null | grep -qw lpadmin || usermod -aG lpadmin "$u"
+  done
+}
+
+post_install() {
+  _admins
+  echo ":: IPRPS Printing is ready: open IPRPS Printers in the IPRPS menu and choose Add Printer."
+  echo "   Programs that are open now show printers after you close and open them again."
+}
+
+post_upgrade() {
+  _admins
+}

@@ -40,6 +40,7 @@ If you have run the walkthrough adventure *Fog on Pier Nine*, you already know t
 | 8. Ask the IPRPS Oracle | Improvise NPCs and scenes with private AI, and add more AI models | 25 minutes |
 | 9. Wrap up the night | Write the recap and track XP | 10 minutes |
 | 10. Keep it running | Install updates and invite remote players | 10 minutes |
+| 11. Print for the table | Add a printer, and print sheets, handouts and battle maps | 15 minutes |
 
 ## Chapter 1: What makes IPRPS OS different
 
@@ -239,7 +240,7 @@ A place can have **its own map**. On a travel map, click a dungeon and choose **
 
 **How the map looks.** The **Map** tab sets the **style** (full color, parchment, ink, old-school blue or night), the grid and the scale, and which way **north** points. **Turn 90°** switches a map between wide and tall. You can also show or hide the **title**, the **legend**, the **compass**, the **scale bar**, the populations and people, and a **key** that lists numbered rooms beside the map.
 
-**Preview, save and print.** **Preview** shows the finished map. **Save** keeps it in your library, under the campaign at the top. **Library** opens your saved maps. **Print** fits the map on one page, or prints it at **battle scale**: one inch per square, over several pages, for miniatures. Each page is labeled with its row and column, so you can tape them together.
+**Preview, save and print.** **Preview** shows the finished map. **Save** keeps it in your library, under the campaign at the top. **Library** opens your saved maps. **Print** fits the map on one page, or prints it at **battle scale**: one inch per square, over several pages, for miniatures. Each page is labeled with its row and column, so you can tape them together. Chapter 11 shows how to add a printer and check the scale.
 
 **Share it.** **Export** saves the map as a picture (**PNG**, **JPG** or **GIF**), a drawing that stays sharp at any size (**SVG**), a text map (**ASCII**), or an **.ipmap** file. Send the .ipmap file to another Session Master: they open it with **Import** and can change it. An SVG made by Map Maker can be imported and changed too.
 
@@ -732,6 +733,86 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 
 > **Tip:** On an older computer, choose **Quality → Light**. For long recordings, choose **Save as → MKV**: it is the safest if the power goes out.
 
+## Chapter 11: Print for the table
+
+Screens are handy, but paper still has its place. A printed handout feels like a real clue. A printed character sheet never runs out of battery. And a battle map on the table is ready for miniatures.
+
+**IPRPS Printers** connects your printer to IPRPS OS. It is part of **IPRPS Printing**, which is optional in every edition. Install it once: **IPRPS → IPRPS Updates → IPRPS apps and optional software → IPRPS Printing → Install**. Then close and reopen any programs that were already open.
+
+> **Tip:** No printer? In the print window, choose **Save as PDF** or **Print to File**. Take the PDF to a friend's printer or a print shop.
+
+### Add your printer
+
+Most printers made in the last several years work without a driver. Look for **AirPrint**, **Mopria** or **IPP Everywhere** on the box or in the printer's manual. Turn the printer on and connect it to the same network as your computer.
+
+1. Open **IPRPS → IPRPS Printers** and choose **Add Printer**.
+2. Wait a few seconds. Click your printer in the list.
+3. Leave **Automatic** selected, if you see a choice, and choose **Add**.
+
+![Add a Printer: choose your printer in the list, then Add](images/printers-add.jpg "w=4.6")
+
+**Not in the list?** Find the printer's **IP address** on its own screen, in the network settings. It looks like *192.168.1.20*. Type it in the box at the bottom, choose **Find**, then **Add**.
+
+Two printers have a second driver you can choose:
+
+| Printer | Leave it on Automatic for | Choose the other driver for |
+| --- | --- | --- |
+| **Epson XP-15000** | Everyday printing | **Photo driver (Gutenprint):** photo paper, and more control over ink and quality |
+| **Xerox WorkCentre 6515** | Everyday printing | **PostScript:** a USB cable, or if Automatic gives trouble |
+
+Only people who can use the administrator password on your computer can add or remove printers. Everyone with an account can print.
+
+### Test it, then set it up
+
+Click your printer, then choose **Print Test Page**. Check two things:
+
+- **The colors.** Each bar should be smooth, with no stripes. Stripes usually mean the printer needs its own cleaning or ink check.
+- **The squares.** Measure one with a ruler. It must be exactly **1 inch**. This tells you that battle maps will fit your miniatures.
+
+![The test page: color bars, and squares that must measure exactly 1 inch](images/printers-test-page.jpg "w=3.2")
+
+Under **Usual settings**, choose the paper, color, quality and two-sided printing you use most. The list shows only what your printer can do. The ★ marks your **default** printer, the one programs pick first. To change it, click another printer and choose **Make Default**.
+
+![IPRPS Printers: your printers on the left, and the usual settings for the one you clicked](images/printers.jpg "w=5.5")
+
+### What to print, and how
+
+| To print | Do this | Good settings |
+| --- | --- | --- |
+| A character sheet | **Character Sheets** → open the sheet → **🖨 Print** | Two-sided, if your printer can |
+| A blank sheet for a new player | **Character Creator** → **🖨️ Print Blank** | Black and white |
+| Notes, letters and handouts | **IPRPS Writer** → **Ctrl+P** | Thick or cream paper for letters |
+| A monster or a spell | **Master Database** → open the entry → **🖨 Report** | Black and white |
+| The recap | **Session Log** → **Recap** → **Print** | One copy per player |
+| A whole map on one page | **Map Maker** → **Print** → **Fit on one page** | Color, best quality |
+| A battle map for miniatures | **Map Maker** → **Print** → **Battle scale: 1 inch per square** | Scale 100%, never **Fit to page** |
+
+**Save ink.** In Map Maker, open the **Map** tab and choose the **ink** style. It is black and white, and easy on your printer.
+
+**Print bigger.** Map Maker prints up to **Tabloid** (11 x 17 inches). Bigger paper means fewer pages to tape. For a poster on 13 x 19 paper, choose **Export** in Map Maker and save a **PNG** at **Double** size. Open the picture in your web browser, press **Ctrl+P**, and choose the 13 x 19 paper size. A poster made this way isn't at battle scale.
+
+> **Tip:** Print secrets for one player on their own page, and fold it before you hand it over. Print your battle maps the day before, so there is time to tape them.
+
+### If printing stops
+
+Open **IPRPS Printers** and click the printer. The line under its name shows its state, and often what is wrong, such as *Out of paper*.
+
+- If the printer was off or asleep, turn it on. Your pages print by themselves after a short wait.
+- If it says **Stopped**, fix the problem, then choose **Resume**.
+- To throw away pages that are waiting, choose **Cancel All Jobs**.
+
+> **Walkthrough 11: Put Gaslight Bridge on the table**
+>
+> 1. Open **IPRPS Printers**. Add your printer, if you haven't, and choose **Print Test Page**.
+> 2. Measure a square on the test page. It must be 1 inch.
+> 3. Open **Map Maker**. In the **Library**, open *Gaslight Bridge*, the map you made in Chapter 3.
+> 4. Choose **Print…** and set **Print** to **Battle scale: 1 inch per square**. Set **Paper** to the paper in your printer, then choose **Print**.
+> 5. In the print window, pick your printer and set the scale to **100%**. Print.
+> 6. Put the pages in order by the row and column on each one, and tape them together.
+> 7. Open **Character Sheets**, open *Brenna Holt* and choose **🖨 Print**.
+>
+> **Check:** a miniature with a 1-inch base fits exactly in one square of your map.
+
 ## Quick reference: game night
 
 | Moment | Tool | Where |
@@ -758,6 +839,8 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | Another AI model, or an IPRPS model | **Models…** → **Download and install** | IPRPS Oracle |
 | A picture of the screen | **Print Screen** (part of it: **Shift+Print Screen**) | IPRPS Screen Capture (optional) |
 | Record the screen | **Ctrl+Print Screen**, again to stop | IPRPS Screen Capture (optional) |
+| Print a sheet for a new player | **🖨️ Print Blank** | Character Creator |
+| Add or fix a printer | **Add Printer**, **Print Test Page**, **Resume** | IPRPS Printers (optional) |
 | End of the night | **Draft from the log**, then **Close the table** | Session Log, Table console |
 
 ## Troubleshooting at the table
@@ -788,7 +871,11 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | Map Maker is slow on a big map | Open the **Map** tab and turn off **Painted texture**, or make the map a smaller size |
 | **Print Screen** does nothing | Open **IPRPS Screen Capture**, choose **≡ → Use the Print Screen keys** |
 | A screen recording has no sound | Tick **Microphone** on the **Record** tab and choose your microphone. If the app says it recorded *without sound*, check the microphone in the sound menu on the panel |
-| Battle-scale squares print smaller than 1 inch | In the print window, set the scale to **100%** (not **Fit to page**) |
+| Battle-scale squares print smaller than 1 inch | In the print window, set the scale to **100%** (not **Fit to page**). Check that the **Paper** you chose is the paper in the printer |
+| A program shows only *Print to File* or *Save as PDF* | Install **IPRPS Printing** and add your printer (Chapter 11). Then close and reopen the program |
+| Your printer isn't in the **Add Printer** list | It must be on, awake and on the same network as your computer, not the guest Wi-Fi. If it still doesn't show, type its IP address |
+| IPRPS Printers says *This account isn't allowed to change printers* | Ask the person who set up the computer to add the printer. You can print on it as soon as they do |
+| A printer says **Stopped** | Fix what it names (paper, ink, a jam), then choose **Resume** in IPRPS Printers |
 
 ## Glossary
 
@@ -798,11 +885,13 @@ To record, open the **Record** tab. Choose what to record, tick **Microphone** t
 | **Band A / Band B** | How to read the d20. Band A: Failure, Zone of Uncertainty, Success. Band B: Weak, Standard, Strong, Peak |
 | **BTN (Base Target Number)** | The number a check's total must reach |
 | **Campaign** | Your whole story. Sessions, sheets, fights and notes belong to it |
+| **Battle scale** | A map printed so that each square is exactly 1 inch, for miniatures |
 | **Capstone** | A CEREBRUM file with the final word on a run: the AI follows it over every other file |
 | **CEREBRUM DATABASE** | The AI Session Master's library of AI profiles, patches, session run patches, triggers and capstones |
 | **AI profile** | The foundation file that says who the AI is and how it runs the game. Patches add to it |
 | **Digest** | A short version of a long CEREBRUM file, made for the local AI model |
 | **Session run patch (.srpatch)** | A CEREBRUM file for one session or adventure: scenes, beats and NPCs |
+| **Driver** | The part of the computer that speaks a printer's language. Most newer printers don't need their own |
 | **Console** | The Session Master's screen of the IPRPS Table |
 | **Development Points (DP)** | The points players spend to build characters |
 | **.ipmap file** | A map saved by Map Maker, to share with another Session Master or open again later |

@@ -32,6 +32,9 @@ The main components and their licenses (SPDX identifiers; always check the licen
 | Apache HTTP Server | Apache-2.0 |
 | PHP | PHP-3.01 |
 | MariaDB | GPL-2.0-only (client library LGPL-2.1) |
+| CUPS, libcupsfilters, libppd, cups-filters, QPDF, PDFio | Apache-2.0 (CUPS and PDFio with an exception for GPL software; parts of cups-filters GPL and MIT) |
+| Gutenprint | GPL-2.0-or-later |
+| Avahi, nss-mdns, libdaemon | LGPL-2.1-or-later |
 | Firefox, NSS | MPL-2.0 (built without official branding) |
 | LibreOffice | MPL-2.0 |
 | FFmpeg | LGPL-2.1-or-later with GPL-2.0-or-later parts enabled (no non-free parts) |

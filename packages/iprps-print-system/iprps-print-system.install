@@ -1,0 +1,93 @@
+# IPRPS OS print system: accounts, settings that are missing, and services
+_defaults=/usr/share/iprps-printing/etc
+
+_accounts() {
+  getent group lp      >/dev/null || groupadd -g 9 lp
+  getent passwd lp     >/dev/null || useradd -c "Print Service User" -d /var/spool/cups -g lp -s /bin/false -u 9 lp
+  getent group lpadmin >/dev/null || groupadd -g 19 lpadmin 2>/dev/null || groupadd -r lpadmin
+  getent group avahi   >/dev/null || groupadd -g 84 avahi 2>/dev/null || groupadd -r avahi
+  getent passwd avahi  >/dev/null || useradd -c "Avahi Daemon Owner" -d /run/avahi-daemon -u 84 -g avahi -s /bin/false avahi 2>/dev/null \
+    || useradd -r -c "Avahi Daemon Owner" -d /run/avahi-daemon -g avahi -s /bin/false avahi
+  getent group netdev  >/dev/null || groupadd -g 86 netdev 2>/dev/null || groupadd -r netdev
+}
+
+# Copy each default setting that isn't there yet. Files that exist (yours) are never touched.
+_settings() {
+  local f
+  ( cd "$_defaults" && find . -type f -print ) | while read -r f; do
+    f=${f#./}
+    [ -e "/etc/$f" ] || { mkdir -p "/etc/${f%/*}"; cp "$_defaults/$f" "/etc/$f"; }
+  done
+  mkdir -p /etc/cups/ppd /etc/cups/ssl
+  chgrp -R lp /etc/cups
+  chmod 755 /etc/cups /etc/cups/ppd; chmod 700 /etc/cups/ssl
+  chmod 640 /etc/cups/cupsd.conf /etc/cups/cups-files.conf /etc/cups/snmp.conf 2>/dev/null
+  # Folders CUPS works in
+  install -dm710 -g lp /var/spool/cups; install -dm1770 -g lp /var/spool/cups/tmp
+  install -dm770 -g lp /var/cache/cups; install -dm755 -g lp /var/log/cups
+}
+
+# Medium and Advanced: the hand-built cups-filters left rules for filters this package doesn't have (Ghostscript,
+# MuPDF, the "universal" filter). CUPS would still pick them, so they're set aside. Files are renamed, not deleted.
+_old_rules() {
+  local n f
+  for n in universal universal-postscript ghostscript mupdf; do
+    f=/usr/share/cups/mime/cupsfilters-$n.convs
+    [ ! -f "$f" ] || mv -f "$f" "$f.before-iprps-printing"
+  done
+}
+
+# Names ending in .local (how network printers call themselves) are looked up through Avahi
+_names_on() {
+  [ -f /etc/nsswitch.conf ] || return 0
+  grep -q '^hosts:.*mdns' /etc/nsswitch.conf && return 0
+  if grep -qE '^hosts:.*[[:space:]](resolve|dns)([[:space:]]|$)' /etc/nsswitch.conf; then
+    sed -i -E '/^hosts:/ s/[[:space:]](resolve|dns)([[:space:]]|$)/ mdns4_minimal [NOTFOUND=return] \1\2/' /etc/nsswitch.conf
+  fi
+}
+_names_off() {
+  [ -f /etc/nsswitch.conf ] && sed -i -E '/^hosts:/ s/ mdns4_minimal \[NOTFOUND=return\]//' /etc/nsswitch.conf
+  return 0
+}
+
+_start() {
+  systemctl daemon-reload >/dev/null 2>&1
+  systemctl try-reload-or-restart systemd-resolved.service >/dev/null 2>&1
+  systemctl reload dbus.service >/dev/null 2>&1
+  systemctl enable avahi-daemon.service avahi-daemon.socket cups.service cups.socket cups.path >/dev/null 2>&1
+  # Only on a running system (not while an image is being built)
+  if [ -d /run/systemd/system ]; then
+    systemctl restart avahi-daemon.socket avahi-daemon.service >/dev/null 2>&1
+    systemctl restart cups.socket cups.path cups.service >/dev/null 2>&1
+  fi
+  return 0
+}
+
+post_install() {
+  ldconfig
+  _accounts
+  _settings
+  _old_rules
+  _names_on
+  _start
+}
+
+post_upgrade() {
+  post_install
+  # Printers that use Gutenprint keep a copy of its description: bring it up to date
+  if ls /etc/cups/ppd/*.ppd >/dev/null 2>&1; then cups-genppdupdate >/dev/null 2>&1; fi
+  return 0
+}
+
+pre_remove() {
+  _names_off
+  systemctl disable --now cups.path cups.socket cups.service avahi-daemon.socket avahi-daemon.service >/dev/null 2>&1
+  return 0
+}
+
+post_remove() {
+  ldconfig
+  systemctl daemon-reload >/dev/null 2>&1
+  systemctl try-reload-or-restart systemd-resolved.service >/dev/null 2>&1
+  echo ":: Your printers' settings stay in /etc/cups, in case you add printing again."
+}

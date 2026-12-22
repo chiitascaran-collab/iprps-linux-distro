@@ -1,0 +1,249 @@
+# IPRPS OS: the print system (CUPS and what it needs) as one package. Publish to iprps-core.
+# Maintainer: Mythical Legends Publishing, LLC <https://infiniteplane.space>
+#
+# iprps-printing (iprps-apps) is what people install; it brings this package in (guide 12.18).
+#
+# One package on purpose, instead of ten: the parts are built against each other here, in a private folder
+# ($srcdir/dev), so this recipe builds the same on any edition's build image and never needs its own output
+# installed in the image first. Medium and Advanced built older versions by hand (Stage H); there this package
+# takes over those files (same library versions: libcups.so.2, libqpdf.so.30, libpdfio.so.1).
+#
+# Built on an Advanced image but used on Lite: nothing may link to a library only Medium or Advanced has
+# (colord, Ghostscript, MuPDF, ...). Those are switched off below, and check() stops the build if one gets in.
+#
+# pkgver is the CUPS version. To update another part: change its version and checksum, and raise pkgrel.
+
+pkgname=iprps-print-system
+pkgver=2.4.21
+pkgrel=1
+_avahi=0.9-rc5
+_daemon=0.14
+_mdns=0.15.1
+_qpdf=12.4.4
+_pdfio=1.6.7
+_lcf=2.1.2
+_ppd=2.1.1
+_filters=2.0.1
+_gutenprint=5.3.5
+_gtk=3.24.52
+pkgdesc='IPRPS OS print system: CUPS, driverless printing, print filters, Gutenprint and printer discovery'
+arch=(x86_64)
+url='https://openprinting.github.io/cups/'
+license=(Apache-2.0 GPL-2.0-or-later LGPL-2.1-or-later)
+# Everything else it links to (GnuTLS, libusb, Linux-PAM, D-Bus, Poppler, lcms2, libtiff, libexif, libjxl,
+# Fontconfig, GTK 3) is in every edition, built from source, so it can't be listed here.
+depends=(iprps-base)
+provides=("cups=$pkgver" "libcupsfilters=$_lcf" "libppd=$_ppd" "cups-filters=$_filters" "gutenprint=$_gutenprint"
+          "qpdf=$_qpdf" "pdfio=$_pdfio" "avahi=${_avahi/-/}" "nss-mdns=$_mdns" "libdaemon=$_daemon")
+conflicts=(cups libcupsfilters libppd cups-filters gutenprint qpdf pdfio avahi nss-mdns libdaemon)
+install=iprps-print-system.install
+options=(!debug !libtool !staticlibs)
+source=("https://github.com/OpenPrinting/cups/releases/download/v$pkgver/cups-$pkgver-source.tar.gz"
+        "https://github.com/OpenPrinting/libcupsfilters/releases/download/$_lcf/libcupsfilters-$_lcf.tar.xz"
+        "https://github.com/OpenPrinting/libppd/releases/download/$_ppd/libppd-$_ppd.tar.xz"
+        "https://github.com/OpenPrinting/cups-filters/releases/download/$_filters/cups-filters-$_filters.tar.xz"
+        "https://github.com/qpdf/qpdf/releases/download/v$_qpdf/qpdf-$_qpdf.tar.gz"
+        "https://github.com/michaelrsweet/pdfio/releases/download/v$_pdfio/pdfio-$_pdfio.tar.gz"
+        "https://github.com/avahi/nss-mdns/releases/download/v$_mdns/nss-mdns-$_mdns.tar.gz"
+        "avahi-$_avahi.tar.gz::https://github.com/lathiat/avahi/archive/v$_avahi/avahi-$_avahi.tar.gz"
+        "https://0pointer.de/lennart/projects/libdaemon/libdaemon-$_daemon.tar.gz"
+        "https://downloads.sourceforge.net/gimp-print/gutenprint-$_gutenprint.tar.xz"
+        "https://download.gnome.org/sources/gtk/3.24/gtk-$_gtk.tar.xz"
+        "avahi-0.9-rc5-ipv6_race_condition_fix-1.patch"
+        "cups-filters-2.0.1-security_fix-1.patch")
+# SHA-256 of the downloads this recipe was tested with. The four marked SKIP are checked by BLFS's MD5 below.
+sha256sums=('7ec48cf2a818266a31f8c38cb4c986c689f7776605de83b352a55e7281bea70f'
+            'cd1f0003af7cc35beeb4e7b13cb4392b53b9885684bd8b60099036ef0587e54f'
+            '3fa341cc03964046d2bf6b161d80c1b4b2e20609f38d860bcaa11cb70c1285e4'
+            '39e71de3ce06762b342749f1dc7cba6817738f7bf4d322c1bb9ab10b8569ab80'
+            'a01a144904e591f075ffb9e9e559efb52996279badd88ac46d662d3bbc5e36ef'
+            '4ca478ed8399ec0176b7cb849fd9c368305f357a985d44301d669170496e432a'
+            'ddf71453d7a7cdc5921fe53ef387b24fd0c3c49f4dcf94a2a437498596761a21'
+            SKIP SKIP SKIP SKIP
+            '218c909581d0ca2c86c8145bb0797050d987a6b0ae3417949dbe2a6d55c49360'
+            '52e73c96d896d18b28eabc6f507eb1011686d9c436c69983ba485312ed3e573b')
+md5sums=(SKIP SKIP SKIP SKIP SKIP SKIP SKIP
+         d2b4bd13a4dba40a7b56c3da8bf50fd2
+         509dc27107c21bcd9fbf2f95f5669563
+         18968a1376a0fb0155afea4ce832d7fd
+         4dfad1e56bf8ad25dfab58add17e7146
+         SKIP SKIP)
+
+# Where the parts find each other while building
+_env() {
+  _dev=$srcdir/dev; _root=$srcdir/root
+  export PKG_CONFIG_PATH=$_dev/usr/lib/pkgconfig LD_LIBRARY_PATH=$_dev/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} PATH=$_dev/usr/bin:$PATH
+  export CPPFLAGS="-I$_dev/usr/include ${CPPFLAGS:-}"
+  export LDFLAGS="-L$_dev/usr/lib -Wl,-rpath-link,$_dev/usr/lib ${LDFLAGS:-}"
+}
+
+# _keep <command...>: install a part into $_root (what ships) and into $_dev (what the next parts build against)
+_keep() {
+  local d
+  for d in "$_root" "$_dev"; do "$@" DESTDIR="$d"; done
+  find "$_root" "$_dev" -name '*.la' -delete
+  find "$_dev/usr/lib/pkgconfig" -name '*.pc' -exec sed -i -e "s@^prefix=/usr@prefix=$_dev/usr@" \
+    -e "s@^\(exec_prefix\|libdir\|includedir\)=/usr@\1=$_dev/usr@" {} +
+}
+
+prepare() {
+  cd "$srcdir"
+  patch -d avahi-$_avahi -Np1 -i "$srcdir/avahi-0.9-rc5-ipv6_race_condition_fix-1.patch"
+  sed -i '/proc_func)()/s/()/(FILE*, FILE*, void*)/' cups-filters-$_filters/filter/foomatic-rip/process.h   # BLFS: gcc 15
+  patch -d cups-filters-$_filters -Np1 -i "$srcdir/cups-filters-2.0.1-security_fix-1.patch"
+}
+
+build() {
+  _env
+  rm -rf "$_dev" "$_root"; mkdir -p "$_dev" "$_root"
+
+  msg2 'libdaemon and Avahi: finding printers on the network'
+  cd "$srcdir/libdaemon-$_daemon"
+  ./configure --prefix=/usr --disable-static --disable-lynx --docdir=/usr/share/doc/libdaemon-$_daemon
+  make; _keep make install
+  cd "$srcdir/avahi-$_avahi"
+  NOCONFIGURE=1 autoreconf -fi
+  ./configure --prefix=/usr --sbindir=/usr/sbin --sysconfdir=/etc --localstatedir=/var --disable-static \
+    --disable-libevent --disable-gdbm --disable-gtk --disable-gtk3 --disable-qt3 --disable-qt4 --disable-qt5 \
+    --disable-python --disable-mono --disable-monodoc --disable-gobject --disable-introspection --disable-autoipd \
+    --disable-manpages --disable-tests --with-distro=none --with-systemdsystemunitdir=/usr/lib/systemd/system \
+    --with-dbus-system-address=unix:path=/run/dbus/system_bus_socket
+  make; _keep make install
+
+  msg2 'nss-mdns: printer names that end in .local'
+  cd "$srcdir/nss-mdns-$_mdns"
+  ./configure --prefix=/usr --libdir=/usr/lib --sysconfdir=/etc --localstatedir=/var
+  make; _keep make install
+
+  msg2 'CUPS'
+  cd "$srcdir/cups-$pkgver"
+  # Sharing and browsing off: only programs on this computer can print through it
+  ./configure --prefix=/usr --libdir=/usr/lib --sbindir=/usr/sbin --sysconfdir=/etc --localstatedir=/var \
+    --with-rundir=/run/cups --with-system-groups=lpadmin \
+    --with-cups-user=lp --with-cups-group=lp --with-docdir=/usr/share/cups/doc --with-dbusdir=/usr/share/dbus-1 \
+    --with-systemd=/usr/lib/systemd/system --with-dnssd=avahi --with-tls=gnutls --disable-libpaper \
+    --disable-default-shared --disable-browsing --enable-webif
+  make
+  # CUPS names its install folder BUILDROOT (DSTROOT works too)
+  local d; for d in "$_root" "$_dev"; do make BUILDROOT="$d" install; done
+  # Headers and libraries come from the private folder; where filters and drivers belong stays /usr/lib/cups
+  sed -i -e "s@^libdir=.*@libdir=$_dev/usr/lib@" -e "s@^includedir=.*@includedir=$_dev/usr/include@" "$_dev/usr/bin/cups-config"
+  _keep true
+
+  msg2 'QPDF and PDFio: PDF tools for the print filters'
+  cmake -S "$srcdir/qpdf-$_qpdf" -B "$srcdir/qpdf-build" -D CMAKE_INSTALL_PREFIX=/usr -D CMAKE_INSTALL_LIBDIR=lib \
+    -D CMAKE_BUILD_TYPE=Release -D BUILD_STATIC_LIBS=OFF -D REQUIRE_CRYPTO_GNUTLS=ON -D USE_IMPLICIT_CRYPTO=OFF \
+    -D INSTALL_EXAMPLES=OFF -D CMAKE_INSTALL_DOCDIR=/usr/share/doc/qpdf-$_qpdf
+  cmake --build "$srcdir/qpdf-build" ${MAKEFLAGS:--j$(nproc)} --target libqpdf qpdf fix-qdf zlib-flate
+  local r; for r in "$_root" "$_dev"; do DESTDIR="$r" cmake --install "$srcdir/qpdf-build"; done
+  cd "$srcdir/pdfio-$_pdfio"
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --enable-shared
+  make; _keep make install
+
+  msg2 'Print filters'
+  # Poppler (every edition has it) turns PDF into what printers take. Ghostscript and MuPDF aren't on Lite.
+  cd "$srcdir/libcupsfilters-$_lcf"
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-ghostscript --disable-mutool --enable-poppler \
+    --with-cups-rundir=/run/cups --with-ippfind-path=/usr/bin/ippfind --docdir=/usr/share/doc/libcupsfilters-$_lcf
+  make; _keep make install
+  cd "$srcdir/libppd-$_ppd"
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-ghostscript --disable-mutool --disable-acroread \
+    --with-pdftops=pdftops --with-pdftops-path=/usr/bin/pdftops --with-pdftocairo-path=/usr/bin/pdftocairo \
+    --with-ippfind-path=/usr/bin/ippfind --with-cups-rundir=/run/cups --enable-ppdc-utils --docdir=/usr/share/doc/libppd-$_ppd
+  make; _keep make install
+  cd "$srcdir/cups-filters-$_filters"
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-ghostscript --disable-mutool --enable-poppler \
+    --enable-individual-cups-filters --disable-universal-cups-filter --disable-foomatic \
+    --with-ippfind-path=/usr/bin/ippfind --docdir=/usr/share/doc/cups-filters-$_filters
+  make; _keep make install
+
+  msg2 'Gutenprint: photo drivers (Epson, Canon, dye-sublimation)'
+  cd "$srcdir"/gutenprint-*/
+  ./configure --prefix=/usr --libdir=/usr/lib --disable-static --disable-static-genppd --enable-simplified-cups-ppds=no \
+    --without-gimp2 --without-gimp2-as-gutenprint --disable-libgutenprintui2 --disable-samples --disable-testpattern \
+    --disable-escputil --disable-test --with-cups=/usr
+  make; _keep make install
+
+  msg2 'The CUPS print dialog for GTK apps'
+  # GTK 3 was built in Stage E, before CUPS, so its print dialog has only "Print to File". This is the missing
+  # piece, one small file, built from the same GTK release without building all of GTK again. GTK also has
+  # "file,lpr" built in as the list of what to load, so settings.ini (package()) adds cups to that list.
+  cd "$srcdir/gtk-$_gtk/modules/printbackends"
+  echo '#define GETTEXT_PACKAGE "gtk30"' > cups/config.h
+  mkdir -p "$_root/usr/lib/gtk-3.0/3.0.0/printbackends"
+  gcc ${CFLAGS:--O2} -shared -fPIC -o "$_root/usr/lib/gtk-3.0/3.0.0/printbackends/libprintbackend-cups.so" \
+    -DGTK_COMPILATION -DGTK_DISABLE_DEPRECATION_WARNINGS -DGTK_PRINT_BACKEND_ENABLE_UNSUPPORTED \
+    -std=gnu99 -D_GNU_SOURCE -Icups -I../.. -I../../gtk $CPPFLAGS cups/gtkprintbackendcups.c cups/gtkprintercups.c \
+    cups/gtkcupsutils.c cups/gtkcupssecretsutils.c $(pkg-config --cflags --libs gtk+-unix-print-3.0 gmodule-2.0 cairo-pdf cairo-ps) \
+    $LDFLAGS -lcups
+}
+
+# Libraries a program needs that aren't in this package, one per line
+_outside() {
+  local f mine; mine=$(find "$1" -name '*.so*' -printf '%f\n' | sort -u)
+  find "$1" -type f \( -perm -u+x -o -name '*.so*' \) -print0 | xargs -0 -r readelf -d 2>/dev/null |
+    sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | sort -u | grep -vxF "$mine"
+}
+
+check() {
+  _env
+  local bad
+  # Medium and Advanced libraries (Stages H and I) must not get in, or printing breaks on Lite
+  bad=$(_outside "$_root" | grep -E '^lib(colord|colorhug|gusb|gs|mupdf|Magick|sane|appstream|exiv2|gutenprintui|paper|gdbm|double-conversion|GraphicsMagick)' || true)
+  [ -z "$bad" ] || { echo "Links to libraries IPRPS OS Lite doesn't have: $bad" >&2; return 1; }
+  # Nothing may point into the build folder
+  bad=$(find "$_root" -type f \( -perm -u+x -o -name '*.so*' \) -print0 | xargs -0 readelf -d 2>/dev/null | grep -E 'R(UN)?PATH.*(src|dev|home|build)' || true)
+  [ -z "$bad" ] || { echo "A program points into the build folder: $bad" >&2; return 1; }
+  # The two filter routes every job takes: PDF to raster (driverless, Gutenprint) and PDF to PostScript
+  local f; for f in pdftopdf pdftoraster pdftops rastertopwg; do
+    [ -e "$_root/usr/lib/cups/filter/$f" ] || { echo "The print filter $f wasn't built" >&2; return 1; }
+  done
+  # ... and the rules that send jobs through them (without these, CUPS accepts a job and can't print it)
+  cat "$_root"/usr/share/cups/mime/*.convs | awk '$1=="application/pdf" && $4=="pdftopdf"{a=1} $2=="image/pwg-raster" && $4=="pdftoraster"{b=1}
+    $2=="application/vnd.cups-raster" && $4=="pdftoraster"{c=1} $4=="pdftops"{d=1} END{exit !(a&&b&&c&&d)}' ||
+    { echo "The rules that turn PDF into what printers take are missing" >&2; return 1; }
+  [ -e "$_root/usr/lib/cups/backend/dnssd" ] || { echo "CUPS was built without printer discovery" >&2; return 1; }
+  [ ! -e "$_root/home" ] && [ ! -e "$_root/build" ] && [ ! -e "$_root/usr/etc" ] || { echo "Files went to the wrong folders" >&2; return 1; }
+  # Gutenprint must know the photo printer this package was made for
+  grep -q 'driver="escp2-xp15000"' -r "$_root/usr/share/gutenprint" || { echo "Gutenprint has no Epson XP-15000" >&2; return 1; }
+  echo "Print system checks: OK"
+}
+
+package() {
+  local _root=$srcdir/root   # not _env: its library path would get in fakeroot's way
+  cp -a "$_root/." "$pkgdir/"
+  cd "$pkgdir"
+  # Settings: people's own files in /etc are theirs. The defaults ship in /usr/share, and the install script
+  # copies the ones that are missing (Medium and Advanced already have CUPS settings from their build).
+  local e=usr/share/iprps-printing/etc
+  mkdir -p $e
+  cp -a etc/. $e/ && rm -rf etc
+  if [ -d $e/dbus-1/system.d ]; then mkdir -p usr/share/dbus-1/system.d; mv $e/dbus-1/system.d/* usr/share/dbus-1/system.d/; fi
+  rm -rf $e/dbus-1 $e/rc.d $e/init.d $e/xinetd.d $e/cups/*.default $e/avahi/services $e/avahi/avahi-dnsconfd.action
+  echo 'ServerName /run/cups/cups.sock' > $e/cups/client.conf
+  install -Dm644 /dev/stdin $e/pam.d/cups <<< $'auth    include system-auth\naccount include system-account\nsession include system-session'
+  # Avahi: look for printers, but don't announce this computer
+  sed -i -e 's/^#\?disable-publishing=.*/disable-publishing=yes/' -e 's/^#\?enable-wide-area=.*/enable-wide-area=no/' $e/avahi/avahi-daemon.conf
+  grep -q '^disable-publishing=yes' $e/avahi/avahi-daemon.conf
+  # One program answers for .local names: Avahi, not systemd-resolved as well (BLFS)
+  install -Dm644 /dev/stdin usr/lib/systemd/resolved.conf.d/iprps-printing.conf <<< $'[Resolve]\nMulticastDNS=no'
+  # GTK apps' print dialog: printers, and Print to File. (Nothing else in IPRPS OS ships this file.)
+  install -Dm644 /dev/stdin usr/share/gtk-3.0/settings.ini <<< $'[Settings]\ngtk-print-backends=cups,file'
+  # Not needed on a desktop: name publishing for other computers, build files, test and example programs
+  rm -rf run var usr/lib/systemd/system/avahi-dnsconfd.service usr/sbin/avahi-dnsconfd usr/share/applications/cups.desktop
+  rm -rf usr/share/avahi/service-types.db*
+  find . -name '*.a' -delete
+  # Build-folder paths in the files other programs compile with
+  sed -i -e "s@ \?-[IL]$srcdir/dev/usr/[a-z]*@@g" -e "s@$srcdir/dev/usr@/usr@g" usr/bin/cups-config usr/lib/pkgconfig/*.pc
+  ! grep -rIl "$srcdir" usr || { echo "Build-folder paths are left in the files above" >&2; return 1; }
+  # Licenses
+  install -Dm644 "$srcdir/cups-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/cups-LICENSE"
+  install -Dm644 "$srcdir/cups-$pkgver/NOTICE" "$pkgdir/usr/share/licenses/$pkgname/cups-NOTICE"
+  local d; for d in libcupsfilters-$_lcf libppd-$_ppd cups-filters-$_filters pdfio-$_pdfio qpdf-$_qpdf avahi-$_avahi nss-mdns-$_mdns libdaemon-$_daemon; do
+    local l; for l in COPYING LICENSE LICENSE.txt NOTICE; do
+      [ -f "$srcdir/$d/$l" ] && install -Dm644 "$srcdir/$d/$l" "$pkgdir/usr/share/licenses/$pkgname/${d%%-[0-9]*}-$l"
+    done
+  done
+  install -Dm644 "$srcdir"/gutenprint-*/COPYING "$pkgdir/usr/share/licenses/$pkgname/gutenprint-COPYING"
+  install -Dm644 "$srcdir/gtk-$_gtk/COPYING" "$pkgdir/usr/share/licenses/$pkgname/gtk-COPYING"
+}

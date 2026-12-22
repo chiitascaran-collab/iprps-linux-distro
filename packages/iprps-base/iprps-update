@@ -292,6 +292,33 @@ def download_then_install(refresh, names, yes):
 
 
 RETIRED = '/usr/lib/iprps/retired-apps'
+PARTS = os.environ.get('IPRPS_EDITION_PARTS', '/usr/lib/iprps/edition-parts')
+
+
+def edition_parts(ed):
+    """System packages that an edition's own programs need (from iprps-base): "package edition edition..." per line."""
+    out = []
+    try:
+        for l in open(PARTS):
+            w = l.split('#')[0].split()
+            if w and ed in w[1:]:
+                out.append(w[0])
+    except OSError:
+        pass
+    return out
+
+
+def keep_edition_parts(names):
+    """Before removing optional software: packages it brought in that took over files this edition was built with
+    (CUPS on Medium and Advanced, for example) must stay, or LibreOffice and others stop working. pacman -Rs
+    leaves packages alone that were installed on purpose, so mark them that way."""
+    inst = installed()
+    keep = [n for n in edition_parts(edition(inst)) if n in inst and n not in names]
+    if keep:
+        r = run(PACMAN + ['-D', '--asexplicit', '--dbpath', DBPATH] + keep)
+        if r.returncode:
+            sys.exit('iprps-update: nothing was removed, because parts this edition needs could not be protected: '
+                     + (r.stderr or r.stdout).strip())
 
 
 def retired():
@@ -309,6 +336,7 @@ def remove_retired(yes):
     gone = [n for n in retired() if n in inst and n not in PROTECTED]
     if not gone:
         return 0, ''
+    keep_edition_parts(gone)
     print('== Removing retired apps: ' + ' '.join(gone))
     rc, out = pacman_live(['-Rs', '--noprogressbar'] + yes + gone)
     if rc:
@@ -350,6 +378,7 @@ def cmd_remove(names, rest):
     bad = [n for n in names if n in PROTECTED or not n.startswith(('iprps-',)) and n not in {x['name'] for x in offered()}]
     if bad or not names:
         sys.exit('iprps-update: only optional software you added can be removed here: ' + ', '.join(bad or ['(nothing named)']))
+    keep_edition_parts(names)
     rc, out = pacman_live(['-Rs', '--noprogressbar'] + confirm_flag(rest) + names)
     write_status()
     return rc

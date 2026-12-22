@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f7f9f"/><stop offset="1" stop-color="#3a4560"/></linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ead9b4"/></linearGradient>
+  </defs>
+  <path d="M34 14h60v34H34z" fill="url(#paper)" stroke="#2b3245" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="10" y="42" width="108" height="50" rx="10" fill="url(#body)" stroke="#2b3245" stroke-width="3"/>
+  <rect x="26" y="70" width="76" height="8" rx="4" fill="#151925"/>
+  <circle cx="102" cy="55" r="4" fill="#57e389"/><circle cx="89" cy="55" r="4" fill="#7fd4ff"/>
+  <path d="M32 74h64v42H32z" fill="url(#paper)" stroke="#2b3245" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M48 74v42M64 74v42M80 74v42M32 88h64M32 102h64" stroke="#c2ab78" stroke-width="1.5" fill="none"/>
+  <path d="M40 108c8-14 14 0 22-10s12-14 24-14" fill="none" stroke="#c01c28" stroke-width="3" stroke-dasharray="6 4" stroke-linecap="round"/>
+  <path d="M82 80l8 8m0-8l-8 8" stroke="#c01c28" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
