@@ -2,11 +2,16 @@
 # Copyright (C) 2026 Mythical Legends Publishing, LLC
 """Builds the IPRPS training and eval JSONL files.
 
-Usage: python build_jsonl.py <AI Training Files folder> <output folder>
-Needs rules.py, gen.py, gen2.py and dictionary.py next to this script.
+Usage: python build_jsonl.py <AI Training Files folder> <output folder> [<Supplements folder>]
+Needs rules.py, canon.py, gen.py, gen2.py, style.py, dictionary.py and supplements.py next to this script.
+With a Supplements folder it adds a capped share of examples from the supplemental guidebooks.
+Only the newest First Edition .docx in the folder is used; older ones are skipped.
 """
 import collections, os, re, json, zipfile, hashlib, html, sys, csv
 SRC, OUT = sys.argv[1], sys.argv[2]
+SUP = sys.argv[3] if len(sys.argv) > 3 else None
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import canon as CANON
 os.makedirs(OUT, exist_ok=True)
 
 SPELL_KEYS = {"createdBy":"Created by","school":"School","tier":"Tier","mana":"Mana cost","inc":"Manifestation",
@@ -59,6 +64,13 @@ def ptext(p):
         elif el.tag==W+"tab": out.append(" ")
         elif el.tag in (W+"br",W+"cr"): out.append("\n")
     return "".join(out).replace("\u200b","").strip()
+def cell(paras):
+    """Table cell text: paragraphs joined with "; " unless one already ends a sentence."""
+    t=""
+    for p in " \n".join(paras).split("\n"):
+        p=" ".join(p.replace("|","/").split())
+        if p: t += p if not t else (" " if t[-1] in ".!?:;,•-–—" else "; ") + p
+    return t
 def docx_text(path):
     root=ET.fromstring(zipfile.ZipFile(path).read("word/document.xml"))
     body=root.find(W+"body"); lines=[]
@@ -69,13 +81,15 @@ def docx_text(path):
             t=ptext(ch)
             if not t: continue
             m=re.match(r"Heading(\d)",st)
+            ol=ch.find(f"{W}pPr/{W}outlineLvl")   # headings pasted without a heading style
+            if not m and ol is not None and int(ol.get(W+"val")) < 6: m=re.match(r"(\d)", str(int(ol.get(W+"val"))+1))
             if m: t="#"*int(m.group(1))+" "+t.replace("\n"," ")
             elif st=="ListParagraph": t="- "+t
             lines.append(t); lines.append("")
         elif ch.tag==W+"tbl":
             rows=[]
             for tr in ch.iter(W+"tr"):
-                cells=[" ".join(ptext(pp) for pp in tc.iter(W+"p") if ptext(pp)).replace("|","/").replace("\n"," ") for tc in tr.findall(W+"tc")]
+                cells=[cell([ptext(pp) for pp in tc.iter(W+"p")]) for tc in tr.findall(W+"tc")]
                 if any(cells): rows.append("| "+" | ".join(cells)+" |")
             if rows:
                 n=rows[0].count(" | ")+1
@@ -247,10 +261,11 @@ TITLE_OVERRIDE = {
  "iprps_ai_personality_profile.ipai":"Response Personality Override Profile",
  "AI Profile for swarms mobs and group combat rules.txt":"Swarms, Mobs, and Group Combat Rules",
  "SESSION HUD_start.ipai":"Session HUD Start Template",
- "IPRPS_First_edition_11102026.docx":"Infinite Plane Role Playing System First Edition Core Rulebook",
+ "IPRPS_FIRST_EDITION":"Infinite Plane Role-Playing System First Edition Core Rulebook",
 }
 def doc_title(fname, text):
     if fname in TITLE_OVERRIDE: return TITLE_OVERRIDE[fname]
+    if fname.lower().startswith("iprps_first_edition"): return TITLE_OVERRIDE["IPRPS_FIRST_EDITION"]
     for l in text.split("\n")[:25]:
         s=l.strip().lstrip("#").strip().strip("*").strip()
         if not s or len(s)>110: continue
@@ -302,11 +317,14 @@ import random as _random, sys as _sys, tempfile as _tf
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _fe = [x for x in os.listdir(SRC) if x.lower().startswith("iprps_first_edition") and x.lower().endswith(".docx")]
 FE_MD = os.path.join(_tf.gettempdir(), "iprps_first_edition.md")
-open(FE_MD, "w", encoding="utf8").write(docx_text(os.path.join(SRC, sorted(_fe)[-1])))
+def _fe_date(f):   # IPRPS_First_edition_MMDDYYYY...docx
+    m = re.search(r"_(\d\d)(\d\d)(\d{4})", f); return (m.group(3), m.group(1), m.group(2)) if m else ("", "", "")
+_fe.sort(key=_fe_date); FE_FILE = _fe[-1]
+open(FE_MD, "w", encoding="utf8").write(docx_text(os.path.join(SRC, FE_FILE)))
 os.environ["IPRPS_FIRST_EDITION"] = FE_MD; os.environ["IPRPS_SRC"] = SRC
 import dictionary as DICT, gen as GEN, gen2 as GEN2
 
-SKIP = {"iprps_glossary.txt", "chat_template.txt"}
+SKIP = {"iprps_glossary.txt", "chat_template.txt"} | {f.lower() for f in _fe[:-1]}
 order = sorted(os.listdir(SRC), key=lambda f: (0 if "MASTER_AI_PROFILE" in f else 1 if "IPSM_AI_COMPLETE" in f else 2, f.lower()))
 rows = []   # (split, category, source, section, example)
 seen_chunks=set(); stats={"files":0,"maxtok":0,"skipped_files":[]}
@@ -323,6 +341,7 @@ for f in order:
     try: raw,kind=read_file(p)
     except Exception as e: stats["skipped_files"].append(f"{f}: {e}"); continue
     CODE[0] = bool(re.match(r'\s*(import |const |function |<!DOCTYPE|<html)', raw))
+    raw = CANON.name(raw) if f == FE_FILE else CANON.apply(raw)
     text = raw.strip() if CODE[0] else dedupe(clean(raw))
     if not text.strip(): stats["skipped_files"].append(f+": empty after cleaning"); continue
     stats["files"]+=1
@@ -344,8 +363,8 @@ for f in order:
 
 # ---- Core Dictionary
 fe_text = open(FE_MD, encoding="utf8").read()
-entries = DICT.build(fe_text, open(os.path.join(SRC,"IPRPS_MASTER_AI_PROFILE_v6.md"),encoding="utf8").read(),
-                     open(os.path.join(SRC,"IPRPS_Glossary.txt"),encoding="utf8").read())
+entries = DICT.build(fe_text, CANON.apply(open(os.path.join(SRC,"IPRPS_MASTER_AI_PROFILE_v6.md"),encoding="utf8").read()),
+                     CANON.apply(open(os.path.join(SRC,"IPRPS_Glossary.txt"),encoding="utf8").read()))
 open(os.path.join(OUT,"IPRPS_Core_Dictionary.md"),"w",encoding="utf8").write(DICT.to_markdown(entries))
 DQ = ["What is {t} in IPRPS?", "Define the IPRPS term \"{t}\".", "Quick rules lookup: {t}.", "In the Infinite Plane Role-Playing System, what does {t} mean?"]
 for c,t,d in entries:
@@ -359,6 +378,27 @@ for c,items in bycat.items():
 # ---- Rule-grounded worked examples
 for cat, q, a in GEN.generate() + GEN2.generate():
     add("eval" if h("s"+q)%10==0 else "train", cat, "generated (IPRPS rules)", cat, q, a)
+
+# ---- Storytelling add-on
+import style as STYLE
+_st, _se = STYLE.main(os.path.join(_tf.mkdtemp(), "story"))
+for split, rs in (("train", _st), ("eval", _se)):
+    for kind, key, e in rs:
+        add(split, "storytelling", "generated (storytelling add-on)", f"{kind} {key}".strip(), e["messages"][1]["content"], e["messages"][2]["content"])
+
+# ---- Supplemental guidebooks (capped)
+if SUP:
+    import supplements as SUPP
+    for cat, book, sec, q, a in SUPP.build(SUP, docx_text, chunk, est):
+        add("eval" if h("u"+q)%10==0 else "train", cat, book, sec, q, a)
+
+# ---- stop if any superseded rule or spelling got through
+_bad = collections.Counter()
+for r in rows:
+    if r[1].startswith("supplement"): continue
+    for m in r[5]["messages"][1:]:
+        for s in CANON.stale(m["content"]): _bad[(r[2], s)] += 1
+if _bad: sys.exit("Superseded wording found:\n" + "\n".join(f"  {k[0]}: {k[1]} ({n})" for k, n in _bad.items()))
 
 # ---- write (shuffled, deterministic)
 _random.Random(7).shuffle(rows)

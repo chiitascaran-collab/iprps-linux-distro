@@ -63,7 +63,7 @@ const KINDS = {
   check: { fields: [['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill', 0, 0, 100], ['btn', 'BTN (optional)', '', 0, 200], ['band', 'Band', 'A', ['A', 'B']]] },
   initiative: { fields: [['dex', 'DEX', 10, 1, 60], ['mod', 'Other modifier', 0, -50, 50]] },
   trinity: { fields: [['hydra', 'Impact dice (Hydra)', 1, 1, 8], ['impact', 'Impact bonus', 0, -50, 50], ['guard', 'Guard bonus', 0, -50, 50]] },
-  dual: { fields: [['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill', 0, 0, 100], ['guard', 'Target Guard (optional)', '', 0, 200]] },
+  dual: { fields: [['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill', 0, 0, 100], ['guard', 'Target Guard Value (optional)', '', 0, 200]] },
   convergence: { fields: [['blur', 'Blur level', 2, ['0', '1', '2', '3', '4', '5', '6']], ['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill (plus Handling)', 0, 0, 110],
     ['shift', 'Shifts (up +, down −)', 0, -8, 8], ['space', 'In space', 'no', ['no', 'yes']]] },
   rps: { fields: [['throw', 'Stance', 'random', ['random', 'rock', 'paper', 'scissors']]] },
@@ -99,12 +99,13 @@ function rollPreset(preset, p = {}) {
   }
   if (k === 'dual') {
     const attr = int(p.attr, 10, 1, 60), skill = int(p.skill, 0, 0, 100), guard = opt('guard', 0, 200);
-    const r = d(20), total = r + shift.skill(skill) + shift.attr(attr);
+    // First Edition: 1d20 + full Attribute + full Skill, against a Guard Value that is a full Attribute + Skill too
+    const r = d(20), total = r + skill + attr;
     const lines = [];
     const hit = guard === null ? null : total >= guard;
     if (hit !== null) lines.push([`vs Guard ${guard}`, hit ? 'Hit' : 'Miss']);
     if (hit !== false) { const i = d(6); lines.push([`Impact d6${hit === null ? ' (if it hits)' : ''}`, `${i} → ${IMPACT(i)}`]); }
-    return { total, natural: r, detail: `d20 [${r}] ${sgn(shift.skill(skill))} skill shift ${sgn(shift.attr(attr))} attribute shift`, lines };
+    return { total, natural: r, detail: `d20 [${r}] ${sgn(attr)} attribute ${sgn(skill)} skill`, lines };
   }
   if (k === 'convergence') {
     // Total = dice + full Attribute + full Skill (up to the Blur Cap). A Shift changes the die, and the cap with it.

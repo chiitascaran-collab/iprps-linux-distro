@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
 // Copyright (C) 2026 Mythical Legends Publishing, LLC
-// The IPRPS dice rules against the First Edition rulebook's own Infinite Converge examples and RPS damage rule.
+// The IPRPS dice rules against the First Edition rulebook's own Infinite Converge and Dual-Die examples and RPS damage rule.
 // Runs the Table's dice.js (Node) and iprps-lib's dice.js (browser: Dice Roller, Combat Tracker) with set dice.
 //   node tests/dice/test_dice.js
 'use strict';
@@ -39,6 +39,14 @@ for (const [where, D] of [['Table', table], ['browser', win.IPDice]]) {
   ok(`${where}: d100 is the highest`, line(roll([70], { blur: 0, attr: 10, skill: 0, shift: 8 }), 'Shift Up'), '1d50 → 1d100');
   ok(`${where}: a 1 doesn't explode outside space`, roll([1], { blur: 2, attr: 10, skill: 0 }).total, 11);
   ok(`${where}: settings saved before this version still roll`, roll([5], { blur: '2', attr: '10', skill: '3' }).total, 18);
+  const dual = (dice, p) => { queue = dice.slice(); const r = D.rollPreset({ kind: 'dual' }, p); queue = null; return r; };
+  for (const [name, dice, p, want, hit] of [ // the rulebook's Dual-Die examples
+    ['Kael', [15, 3], { attr: 14, skill: 4, guard: 12 }, 33, 'Hit'],
+    ['Elara', [3, 6], { attr: 18, skill: 6, guard: 18 }, 27, 'Hit'],
+    ['Morvan', [17, 2], { attr: 16, skill: 5, guard: 18 }, 38, 'Hit'],
+    ['Gromm', [12, 5], { attr: 16, skill: 4, guard: 14 }, 32, 'Hit'],
+    ['a miss', [2], { attr: 10, skill: 3, guard: 16 }, 15, 'Miss'],
+  ]) { const r = dual(dice, p); ok(`${where}: Dual-Die ${name}`, [r.total, line(r, `vs Guard ${p.guard}`)], [want, hit]); }
   const rps = D.rollPreset({ kind: 'rps' }, { throw: 'rock' });
   ok(`${where}: Rock beats Scissors`, line(rps, 'Beats'), 'Scissors');
   ok(`${where}: RPS damage`, line(rps, 'Damage'), 'Winner × 1.5 − defense · Tie: both normal − defense · Loser: none');

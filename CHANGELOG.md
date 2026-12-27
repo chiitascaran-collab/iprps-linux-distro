@@ -7,7 +7,9 @@
   - **Rock-Paper-Scissors:** the winner deals × 1.5, a tie deals **normal** damage to both (the tracker said × 0.5), and the loser deals none. The RPS stance roll shows the rule too.
   - **Combat Tracker:** the reminders for modes 3 and 5, with Platform Class limits and margins of victory. The stored mode name stays `convergence`, so saved encounters and custom dice buttons keep working.
   - **IPRPS File Viewer:** accepts "Infinite Converge" as a combat system in Session Run Patches.
-- **Tests:** `tests/dice/test_dice.js` rolls every Infinite Converge example in the rulebook with set dice, on both the Table's and the browser's dice code.
+- **Dual-Die** (Dice Roller, IPRPS Table) now adds the **full** Attribute and Skill and compares with a **Guard Value**, as in the First Edition. It used to add the Shifts. The Walkthrough's Dual-Die fight uses Guard Values, and its enforcer and Sully Marr attack bonuses went up by 10 to match.
+- **AI training data v6** (`ai/training/`): the older profiles are corrected to the current rules as they are read (`canon.py`); new Infinite Converge, Rock-Paper-Scissors and Dual-Die examples; capped examples from the supplemental guidebooks (`supplements.py`); 166 test questions. The build stops if a superseded rule is left in the text.
+- **Tests:** `tests/dice/test_dice.js` rolls every Infinite Converge example and the Dual-Die attacks in the rulebook with set dice, on both the Table's and the browser's dice code.
 - **Guides:** build guide (and template, Word), Overview (and Word, PDF), Session Master manual (website, Word, PDF).
 
 ## 2026-12-22

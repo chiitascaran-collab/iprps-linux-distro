@@ -54,16 +54,24 @@ q("character_creation", "Name the seven basic attributes.", "Strength, Dexterity
 q("character_creation", "What skill level is Heroic on the Ascendant Scale, and what is Demigod?", "Heroic is level 20; Demigod is level 50.", FE, numbers=[20, 50])
 
 # ---------------- combat ----------------
-q("combat", "Name the five IPRPS combat systems.", "Standard, Trinity, Rock-Paper-Scissors, Dual-Die and Infinite Convergence.", M,
-  all=["Standard", "Trinity", "Rock|RPS", "Dual-Die|Dual Die", "Infinite Convergence"])
+q("combat", "Name the five IPRPS combat systems.", "Standard, Trinity, Rock-Paper-Scissors, Dual-Die and Infinite Converge.", FE,
+  all=["Standard", "Trinity", "Rock|RPS", "Dual-Die|Dual Die", "Infinite Converg"])
 q("combat", "What dice make up The Hand in Trinity Combat?", "1d3 Velocity Die, 1d20 Impact Die, 1d12 Guard Die.", f"{M}; {FE}", all=["Velocity", "Impact", "Guard", "d3", "d20", "d12"])
 q("combat", "In Trinity Combat, what do the Velocity Die results mean?", "3 = Fast, 2 = Normal, 1 = Slow.", f"{M}; {FE}", all=["Fast", "Normal", "Slow"])
 q("combat", "What is the Hydra Hand?", "The Trinity boss variant: the boss rolls one Impact die per attack, each resolved separately.", M, all=["boss", "Impact"])
 q("combat", "In Rock-Paper-Scissors combat, what beats what?", "Rock beats Scissors, Paper beats Rock, Scissors beats Paper.", f"{M}; {FE}", all=["Rock beats Scissors", "Paper beats Rock", "Scissors beats Paper"])
 q("combat", "In Dual-Die combat, what is rolled after a hit?", "1d6 for Impact (1–2 Glancing, 3–4 Solid, 5–6 Critical).", f"{M}; {FE}", all=["d6", "Glancing", "Solid", "Critical"])
-q("combat", "What are the Blur Levels in Infinite Convergence?", "Glacial 1d50, Heavy 1d30, Balanced 1d20, Rapid 3d8, Flurry 6d4.", M,
-  all=["Glacial", "Heavy", "Balanced", "Rapid", "Flurry", "1d50|d50", "3d8", "6d4"])
-q("combat", "What caps the skill bonus in Infinite Convergence?", "The maximum face of the chosen Blur die (for example +20 for Balanced 1d20, +8 for Rapid 3d8).", M, all=["cap|maximum|max"])
+q("combat", "What are the seven Blur Levels in Infinite Converge?", "0 Glacial 1d50, 1 Heavy 1d30, 2 Balanced 1d20, 3 Precise 2d10, 4 Rapid 3d8, 5 Swift 4d6, 6 Flurry 6d4.", FE,
+  all=["Glacial", "Heavy", "Balanced", "Precise", "Rapid", "Swift", "Flurry", "1d50|d50", "2d10", "3d8", "4d6", "6d4"])
+q("combat", "What caps the skill bonus in Infinite Converge?", "The Blur Cap: the highest number on the die rolled (for example +20 for Balanced 1d20, +8 for Rapid 3d8). The attribute is never capped.", FE, all=["cap|maximum|max|highest"])
+q("combat", "What is the formula for an Infinite Converge total?", "Dice + Attribute + Skill (up to the Blur Cap). Higher total wins.", FE, all=["dice|die", "attribute", "skill", "cap|highest number|max"])
+q("combat", "In Infinite Converge, what do margins of 3, 9, 20 and 40 mean?", "3 is a Tie, 9 is Narrow, 20 is Strong, 40 is Overwhelming.", FE, all=["Tie", "Narrow", "Strong", "Overwhelming"])
+q("combat", "Which Blur Levels can Heavy, Medium and Agile platforms use?", "Heavy 0 to 2, Medium 1 to 4, Agile 3 to 6.", FE, all=["Heavy", "Medium", "Agile"], numbers=[0, 2, 1, 4, 3, 6])
+q("combat", "In Infinite Converge, a Swift fighter gets one Shift Up. What do they roll and what is the new Blur Cap?", "4d6 becomes 4d8, with a Blur Cap of +8.", FE, all=["4d8"], numbers=[8])
+q("combat", "When does a Catastrophic loss happen in Infinite Converge?", "When the loser is mounted or in a vehicle, the margin is 5 or more, and a winning die exploded: the mount or vehicle is lost.", FE, all=["mount|vehicle", "explod"], numbers=[5])
+q("combat", "In space, when do dice explode in Infinite Converge?", "On their highest number and also on a 1.", FE, all=["highest|max"], numbers=[1])
+q("combat", "In Rock-Paper-Scissors combat, how much damage does the loser of the matchup deal?", "None. The loser takes the full hit; the winner deals ×1.5. On a tie, both deal normal damage.", FE, all=["no damage|none|zero|nothing"], numbers=["1.5"])
+q("combat", "In Dual-Die combat, do I add my full Attribute and Skill or their Shifts?", "The full Attribute and the full Skill: 1d20 + Attribute + Skill against the defender's Guard Value.", FE, all=["full", "Guard Value|Guard"])
 q("combat", "How long is one combat turn?", "One second of in-game time.", FE, all=["second"])
 q("combat", "What happens to a character below 1/3 of their HP?", "All rolls are at −2; the character is wounded and slowed.", FE, numbers=[2])
 q("combat", "What happens at 0 HP?", "A collapse check is required; the character risks unconsciousness.", FE, all=["collapse|unconscious"])
@@ -148,9 +156,39 @@ for i in range(4):
     hs, fs = rng.choice(["Rock", "Paper", "Scissors"]), rng.choice(["Rock", "Paper", "Scissors"])
     beats = {"Rock": "Scissors", "Paper": "Rock", "Scissors": "Paper"}
     if hs == fs: ans, keys = "Tie: both deal normal damage (First Edition).", ["tie"]
-    elif beats[hs] == fs: ans, keys = f"{hs} wins: deals ×1.5; the loser deals ×0.5 (First Edition).", [hs, "1.5"]
-    else: ans, keys = f"{fs} wins: deals ×1.5; the loser deals ×0.5 (First Edition).", [fs, "1.5"]
+    elif beats[hs] == fs: ans, keys = f"{hs} wins and deals ×1.5; the loser deals no damage.", [hs, "1.5", "no damage|none|nothing|zero|×0|x0"]
+    else: ans, keys = f"{fs} wins and deals ×1.5; the loser deals no damage.", [fs, "1.5", "no damage|none|nothing|zero|×0|x0"]
     q("computation", f"RPS combat: I choose {hs}, the enemy chooses {fs}. Who wins and what are the damage multipliers?", ans, FE, all=keys)
+
+BL = [("Glacial", 1, 50), ("Heavy", 1, 30), ("Balanced", 1, 20), ("Precise", 2, 10), ("Rapid", 3, 8), ("Swift", 4, 6), ("Flurry", 6, 4)]
+for i in range(6):
+    side = []
+    for lv in rng.sample(range(7), 2):
+        n, c, d = BL[lv]; dice = [rng.randint(1, d - 1) for _ in range(c)]; av, sv = rng.randint(10, 18), rng.choice([5, 9, 14, 19, 23, 27])
+        side.append((lv, n, c, d, dice, av, sv, sum(dice) + av + min(sv, d)))
+    a, b = side; m = abs(a[7] - b[7]); res = "Tie" if m <= 4 else "Narrow" if m <= 14 else "Strong" if m <= 29 else "Overwhelming"
+    f = lambda s: f"Blur {s[0]} {s[1]} ({s[2]}d{s[3]}), rolled {', '.join(map(str, s[4]))}, attribute {s[5]}, skill {s[6]}"
+    q("computation", f"Infinite Converge: fighter A is at {f(a)}. Fighter B is at {f(b)}. What are the totals, the margin and the result?",
+      f"A {a[7]}, B {b[7]}, margin {m}: {res}.", FE, all=[res], numbers=[a[7], b[7]] + ([m] if m else []))
+for i in range(4):
+    raw, st, sk, dx, dg = rng.randint(1, 20), rng.randint(9, 19), rng.randint(3, 21), rng.randint(9, 19), rng.randint(2, 19); t, g = raw + st + sk, dx + dg
+    q("computation", f"Dual-Die combat: d20 roll {raw}, STR {st}, Brawling {sk}, against a target with DEX {dx} and Dodge {dg}. Total, Guard Value, and does it hit?",
+      f"{raw} + {st} + {sk} = {t} against Guard Value {dx} + {dg} = {g}: {'hit' if t >= g else 'miss'}.", FE, all=["hit" if t >= g else "miss|does not hit|doesn't hit|not a hit"], numbers=[t, g])
+
+# ---------------- supplemental guidebooks ----------------
+S = "Supplemental guidebooks"
+for p, b, n in (("Goblins", 8, 91), ("Bearfolk", 5, 47), ("Insectoids", 4, 58)):
+    s, x = "", n
+    while x: s, x = str(x % b) + s, x // b
+    q("supplements", f"How do the {p} write the number {n}?", f"{s} in base {b}.", S, numbers=[s])
+q("supplements", "A Dragon inscription gives the number 2A. The Dragons count in base 20. What is that in our numbers?", "50 (2 × 20 + 10).", S, numbers=[50])
+q("supplements", "A weapon lists Attack Damage 18 to 30. What fixed Base Damage should I use in a system that needs one?", "The middle of the range: 24.", S, numbers=[24])
+q("supplements", "A draught costs 1,250 Ligna. How much are 4 doses?", "5,000 Ligna (5 Argenta).", S, numbers=[5000])
+q("supplements", "A creature has a kill threshold of 90 to 120 damage. My party lands 15 damage a hit after armor. How many hits does it take?", "6 to 8 hits.", S, numbers=[6, 8])
+q("supplements", "In a dungeon town, which success band does a total of 13 fall in: Crit Failure, Costly, Partial, Solid or Great?", "Partial Success (11–15).", S, all=["Partial"])
+q("supplements", "A species profile lists STR +3 and CON +2. What are a typical member's STR, CON and level 1 HP?", "STR 13, CON 12, HP 50 + 120 + 5 = 175.", S, numbers=[13, 12, 175])
+q("supplements", "What is the Memory-Hoard of dragons?", "Dragons imprint memories into gold and treasure and can relive them by touching the item; a hoard is a store of memories.", S, all=["memor", "gold|treasure|coin|hoard"])
+q("supplements", "What must I check before using a weapon, creature or price from the supplemental guidebooks as printed?", "They are guidelines for a mid-tier game; the Session Master adjusts them to the party, region and era.", S, all=["guideline|adjust|mid-tier"])
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "iprps_testset.jsonl"
