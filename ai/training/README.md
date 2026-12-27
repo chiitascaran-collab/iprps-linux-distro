@@ -57,7 +57,7 @@ system prompt:
 | 2026-11-20 | Training kit | `train_iprps.py`, the 137-question test set and `score_model.py`. The first glossary-trained model passed 2 of the first 8 questions. |
 | 2026-11-21 | v4: 5,089 examples | Added 560 formula examples (242 of them Mana Pool), 288 builds of all 18 species in administrative, religious, combat and adventurer roles (including roles against their species' reputation), NPC reactions and behavior, weather effects on skills and spellcasting, and dungeon rooms and checks for solo and group play |
 | 2026-11-29 | v5: 5,545 examples | v4 plus a storytelling add-on (`dataset/style.py`, 456 examples, 8.2%): 12 structures, tones and techniques (Hero's Journey, three-act, Story Circle, Five Room Dungeon, kishōtenketsu, mystery, Three-Clue Rule, heist, gothic horror, noir, fail forward, fronts and clocks), 27–37 examples each. Every example names its style in the request, 48 plain examples keep the default voice, all set in IPRPS with First Edition skill checks (71 rolls recalculated, no errors). Train on the full v5, then compare the rules score with v4 |
-| 2026-12-27 | v6: 6,728 examples | **Current rules everywhere:** the December First Edition, Infinite Converge (seven Blur Levels, full Attribute and Skill, Shifts, platforms, margins), the Rock-Paper-Scissors rule (the loser deals no damage) and Dual-Die against Guard Value. Older profiles are corrected by `canon.py` as they are read. Converge duels went from 70 to 170, plus 40 on choosing a Blur Level. **Supplemental guidebooks:** 1,012 examples (15% of the examples, 11% of the text). Character builds now use general disadvantages only, so a Dwarf no longer gets Hollow Bones. Test set: 166 questions; `--compare` matches by question |
+| 2026-12-27 | v6: 6,819 examples | **Current rules everywhere:** the December First Edition, Infinite Converge (seven Blur Levels, full Attribute and Skill, Shifts, platforms, margins), the Rock-Paper-Scissors rule (the loser deals no damage) and Dual-Die against Guard Value. Older profiles are corrected by `canon.py` as they are read. Converge duels went from 70 to 170, plus 40 on choosing a Blur Level. **Supplemental guidebooks:** 1,103 examples (16% of the examples, 12% of the text). Character builds now use general disadvantages only, so a Dwarf no longer gets Hollow Bones. Test set: 166 questions; `--compare` matches by question |
 
 v4 contents: 1,166 document sections, 305 dictionary entries and 3,618 worked examples. Every roll total, DP total and
 Mana Pool in the worked examples was recalculated by script, with no errors.
@@ -74,8 +74,11 @@ Mana Pool in the worked examples was recalculated by script, with no errors.
 - **The system prompt keeps its original wording** ("Role Playing", no hyphen), because the Oracle and the GGUF chat
   template send exactly that text. Everything else uses the hyphenated name.
 - **Why the guidebooks are capped.** They hold about 7,000 entries. All of them would outweigh the rules, as the glossary
-  did in v2. `CAPS` in `supplements.py` sets the amounts. Left out: gear and preparations for intimacy or for controlling
-  someone's will, "G" and "V5" repeats of an entry, and the apothecary list that Gear & Equipment repeats.
+  did in v2. `CAPS` in `supplements.py` sets the amounts. Left out: "G" and "V5" repeats of an entry, and the apothecary
+  list that Gear & Equipment repeats.
+- **Intimacy gear and will-altering potions** have their own topic (`intimacy`, 82 examples) and stay out of ordinary gear
+  and apothecary answers. Potions that take away someone's choice carry a Session Master note, marked as not part of the
+  entry. Set `CAPS["intimacy"]` to `(0, 0, 0)` for an all-ages model.
 - **Interpretations** where the documents give no exact rule:
   - The five NPC Social Behavior inputs and the Weather Engine's mood modifiers are added to the Reaction Roll.
   - Weather Potency is added to spell damage after the Effectiveness Roll.
