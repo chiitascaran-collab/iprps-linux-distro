@@ -10,8 +10,8 @@ showed what that does), so each topic gets a fixed number of examples, spread ov
   play     the entry used in a scene or a sum; every number is worked out here, by script
   guide    the book's own "how to use", culture, society and script sections
 
-Left out: gear and preparations made for intimacy or for controlling a person's will, gene-spliced G and V
-repeats of an earlier entry, and the apothecary entries that Gear & Equipment repeats.
+Intimacy gear, and preparations that arouse or that control a person's will, have their own topic and amount.
+Left out: gene-spliced G and V repeats of an earlier entry, and the apothecary entries that Gear & Equipment repeats.
 """
 import collections, math, os, random, re
 
@@ -21,12 +21,15 @@ TITLE = {"monsters": "Monsters & Creatures", "gear": "Gear & Equipment", "weapon
          "food": "Food & Drinks", "scripts": "Scripts & Languages", "world": "World & Lore"}
 #            lookup list play
 CAPS = {"monsters": (75, 15, 60), "gear": (70, 18, 25), "weapons": (70, 18, 70), "apothecary": (65, 13, 35), "food": (55, 24, 25),
-        "peoples": (60, 6, 40), "towns1": (30, 5, 18), "towns2": (45, 5, 27)}
-SKIP = re.compile(r"aphrod|erotic|sexual|arous|libido|seduc|virility|lust|love[- ]|intima|docil|complian|obedien|slave|mind-wash|"
-                  r"bondage|courtesan|companionship gear|siren's red kiss|attraction|concubine|harem|lingerie|brothel|escort", re.I)
+        "peoples": (60, 6, 40), "towns1": (30, 5, 18), "towns2": (45, 5, 27), "intimacy": (62, 6, 14)}
+# Entries for adults or about controlling a person's will. They get their own topic ("intimacy") with its own amount,
+# so they never turn up in an ordinary lookup.
+ADULT = re.compile(r"(?m)^CATEGORY.*Intimacy|aphrodit|erotic|sexual|arous|libido|virility|love-drug|man-glow|eternal rose|bondage|courtesan|"
+                   r"concubine|mistress|striptease|nipple|docil|complian|obedien|submissi|subjugat|kneeler", re.I)
+WILL = re.compile(r"docil|obe(?:y|dien)|submissi|suggestible|arous|charms those|follows? (?:all|simple|caster)", re.I)
 VARIANT = re.compile(r"(\bG|\bV\d+|[- ]G|-V\d+)$|\bG V\d+$")
 NOT_ENTRY = re.compile(r"index|price list|how to use|street names|appendix|by culture|cooks and kitchens|recipes, meal|diets, cuisines|food safety|ingredients, spices|"
-                       r"intimacy|potions & rest|medicines & ph|poisons & anti|stimulants, dep|cognitive, sensory|core materials|class & job|outfits$", re.I)
+                       r"potions & rest|medicines & ph|poisons & anti|stimulants, dep|cognitive, sensory|core materials|class & job|outfits$", re.I)
 
 class E:
     def __init__(s, book, ch, sec, name): s.book, s.ch, s.sec, s.name, s.lines = book, ch, sec, name, []
@@ -46,10 +49,11 @@ def entries(md, book):
         elif cur and l.strip(): cur.lines.append(l.strip())
     return [e for e in out if len(e.lines) >= 2]
 
-def usable(es, variants=False):
+def adult(e): return bool(ADULT.search(e.name + "\n" + e.text)) or e.ch == "Intimacy & Exchange Gear"
+def usable(es, variants=False, want=False):
     seen, out = set(), []
     for e in es:
-        if NOT_ENTRY.search(e.ch) or SKIP.search(e.name + "\n" + e.text): continue
+        if NOT_ENTRY.search(e.ch) or adult(e) != want: continue
         if not variants and VARIANT.search(e.name): continue
         k = e.name.lower()
         if k in seen: continue
@@ -273,7 +277,7 @@ def build(folder, docx_text, chunk, est, seed=1227):
             t = part.split("\n")[0].lstrip("# ").strip()
             for pth, body in chunk(re.sub(r"(?m)^(PART|CHAPTER|APPENDIX) [A-Z0-9]+$|^THE (SCRIPT|NUMBERS?|NUMERALS?)$", "", part)) if part.strip() else []:
                 cs.append(([t] + [x for x in pth[-2:] if x != t], body))
-        cs = [c for c in cs if not SKIP.search(c[1]) and est(c[1]) > 60 and not re.search(r"index|about the glyphs|what’s inside", (c[0] or [""])[-1], re.I)]
+        cs = [c for c in cs if est(c[1]) > 60 and not re.search(r"index|about the glyphs|what’s inside", (c[0] or [""])[-1], re.I)]
         for i, (pth, body) in enumerate(cs[:limit]):
             sec = " > ".join(pth); ask = ", ".join([pth[0]] + [x.title() if x.isupper() else x for x in pth[1:]])
             add(topic, k, sec, ["Explain {s} from the {b} guidebook.", "What does the {b} guidebook say about {s}?", "Walk me through {s} in the {b} guidebook."][i % 3].format(s=ask, b=TITLE[k]), body.strip())
@@ -325,6 +329,20 @@ def build(folder, docx_text, chunk, est, seed=1227):
         lookups("apothecary", "apothecary", es, L)
         lists("apothecary", "apothecary", es, T, [("Preparation", lambda e: e.name), ("Effects", lambda e: short(field(e, "Effects"), 110)), ("Retail", lambda e: stat(e, "Retail")), ("Taken", lambda e: field(e, "Administration"))], lambda g: "preparations from the chapter " + g)
         plays("apothecary", "apothecary", [e for e in es if ligna(stat(e, "Retail")) and ligna(stat(e, "Underground"))], P, play_apothecary)
+    if "gear" in md and "apothecary" in md and any(CAPS["intimacy"]):
+        L, T, P = CAPS["intimacy"]
+        gear = [e for e in usable(entries(md["gear"], "gear"), want=True) if "STREET NAME" not in e.text]
+        pots = usable(entries(md["apothecary"], "apothecary"), want=True)
+        def table_note(e):
+            if not WILL.search(e.text): return ""
+            return "\n\n**Session Master note** (not part of the entry): this takes away someone's choice, so treat it as a villain's tool or a danger to resist. Give the target a Will Power check, and settle with your players beforehand whether it belongs in the game."
+        for i, e in enumerate(pots): add("intimacy", "apothecary", f"{e.ch} > {e.name}", LOOK["apothecary"][i % 3].format(n=e.name), tidy(e) + table_note(e))
+        lookups("intimacy", "gear", gear, L - len(pots), key=lambda e: (e.ch, e.sec), kind="gear")
+        lists("intimacy", "gear", gear, T, [("Item", lambda e: e.name), ("Category", lambda e: head(e, "CATEGORY")), ("Effect", lambda e: short(field(e, "Defenses and Effects"), 90)), ("Skills", lambda e: short(field(e, "Associated Skills"), 70))], lambda g: {"Intimacy": "intimacy items", "Restraint": "restraint items from the Intimacy & Exchange chapter", "Impact": "impact items from the Intimacy & Exchange chapter", "Sensory": "sensory items from the Intimacy & Exchange chapter"}.get(g, "adult gear items: " + g), lambda e: e.sec)
+        made = 0
+        for e in pots:
+            if made < P and ligna(stat(e, "Retail")) and ligna(stat(e, "Underground")):
+                q, a = play_apothecary(rng, e); made += add("intimacy", "apothecary", f"{e.ch} > {e.name}", q, a + table_note(e))
     if "food" in md:
         es = usable(entries(md["food"], "food")); L, T, P = CAPS["food"]
         lookups("food", "food", es, L)
@@ -337,7 +355,7 @@ def build(folder, docx_text, chunk, est, seed=1227):
         w = md["world"]; part = lambda a, b: w[w.index("\n# " + a + "\n"):w.index("\n# " + b + "\n")] if b else w[w.index("\n# " + a + "\n"):]
         ch = re.findall(r"^# (.+)$", w, re.M); nxt = lambda t: ch[ch.index(t) + 1]
         L, T, P = CAPS["peoples"]
-        pro = [e for e in entries(part("Species Profiles", "The Fae Miniatus"), "world") if not SKIP.search(e.name)]
+        pro = [e for e in entries(part("Species Profiles", "The Fae Miniatus"), "world") if not ADULT.search(e.name)]
         arc = usable(entries(part("The Classic Species Archive", nxt("The Classic Species Archive")), "world"))
         lookups("peoples", "world", pro, L * 3 // 4, "peoples"); lookups("peoples", "world", arc, L // 4, "archive")
         lists("peoples", "world", [e for e in pro if mods(e)], T, [("People", lambda e: e.name), ("Lifespan", lambda e: head(e, "LIFESPAN")), ("Best attributes", lambda e: ", ".join(f"{k} +{v}" for k, v in sorted(mods(e).items(), key=lambda x: -x[1])[:2] if v > 0) or "none above average"), ("Specializes in", lambda e: short(field(e, "Specializes in"), 90))], lambda g: "peoples from " + g)
@@ -354,7 +372,7 @@ def build(folder, docx_text, chunk, est, seed=1227):
                 nm = hd2 if len(ps) == 1 else pb.split("\n")[0].strip(": ")
                 add("dragons", "world", f"{sec} > {nm}", rng.choice(["Tell me about {s} on the Infinite Plane.", "I'm running a dragon campaign. Explain {s}.", "What does the World & Lore guidebook say about {s}?"]).format(s=nm if "ragon" in nm else f"{nm} ({sec})"), f"## {nm}\n\n" + pb.replace("•  ", "- ").strip())
         for tp, t, label in (("towns1", "Dungeon Towns, First Edition", "Towns 1"), ("towns2", "Dungeon Towns, Second Edition", "Towns 2")):
-            es = entries(part(t, nxt(t)), "world"); es = [e for e in es if not SKIP.search(e.text)]; L, T, P = CAPS[tp]; era = lambda e: e.sec
+            es = entries(part(t, nxt(t)), "world"); L, T, P = CAPS[tp]; era = lambda e: e.sec
             lookups(tp, "world", es, L, "towns", era)
             lists(tp, "world", es, T, [("Town", lambda e: e.name), ("Low threat", lambda e: stat(e, "Low threat")), ("High threat", lambda e: stat(e, "High threat")), ("Hazard", lambda e: short(field(e, "Hazard"), 100))], lambda g: f"dungeon towns of {g.replace(' · ', ', ')} ({t.split(', ')[1]})", era)
             plays(tp, "world", es, P, play_town, era)
