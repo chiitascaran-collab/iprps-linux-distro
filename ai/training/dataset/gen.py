@@ -34,7 +34,11 @@ def load_book(path=None):
                    "Poison Use": "INT", "Riding or Mounted Combat": "DEX", "Security": "DEX", "Stealth": "DEX",
                    "Systems Diagnostics": "INT", "Target Analysis": "INT", "Riding": "DEX", "Carousing": "CON",
                    "Haggling": "CHA", "Gambling": "INT"})
-    sec = fe[fe.index("## Recommended Skills by Character Class"):fe.index("# The Beginner’s Guide")]
+    def at(title, level=r"#*"):   # a heading line, whether or not it kept its heading style in Word
+        m = re.search(rf"^{level} ?{re.escape(title)}", fe, re.M)
+        if not m: raise SystemExit(f"Heading not found in the rulebook: {title}")
+        return m.start()
+    sec = fe[at("Recommended Skills by Character Class"):at("The Beginner’s Guide")]
     L = [l.strip() for l in sec.split("\n")[1:]]
     is_head = lambda i: L[i] and i + 1 < len(L) and L[i + 1].endswith(".") and not L[i].endswith(".")
     classes, i = {}, 0
@@ -46,17 +50,23 @@ def load_book(path=None):
                 i += 1
             classes[name] = (desc, sk)
         else: i += 1
+    for l in L:   # newer layout: a two-column table, "Name; Description. Skill; Skill; ..."
+        for c in l.strip("| ").split(" | "):
+            m = re.match(r"^([^;.|]+); ([^.]+\.) (.+)$", c)
+            if m: classes[m[1].strip()] = (m[2], [x.strip() for x in m[3].split(";") if x.strip()])
     def costs(a, b, neg):
         out = []
         for k in range(a, b):
-            m = re.match(r"^(-?\d+) points?$", fl[k].strip())
+            m = re.match(r"^([-−]?\d+) points?(?:\.|$)", fl[k].strip().replace("−", "-"))
             if m and (int(m.group(1)) < 0) == neg:
                 j = k - 1
                 while not fl[j].strip(): j -= 1
                 out.append((fl[j].strip(), int(m.group(1))))
         return out
     s_adv = fe[:fe.index("# Disadvantages")].count("\n")
-    s_dis = s_adv; e_dis = fe[:fe.index("## Quirks")].count("\n")
+    s_dis = s_adv; e_dis = fe[:at("Quirks", "##")].count("\n")
+    m = re.search(r"list of species-based disadvantages", fe)   # those belong to one species each
+    if m: e_dis = min(e_dis, fe[:m.start()].count("\n"))
     advantages = [a for a in costs(fe[:fe.index("## Advantages List")].count("\n"), s_adv, False) if 5 <= a[1] <= 50]
     disadvantages = [d for d in costs(s_dis, e_dis, True) if -30 <= d[1] <= -5]
     return skills, classes, advantages, disadvantages
@@ -459,10 +469,11 @@ def gen_rps(rng):
     hfl, ffl = rng.choice(flavor[hs]), rng.choice(flavor[fs])
     q = (f"RPS combat: {hname} ({hw} {WEAPONS[hw]}, DEF {har}) picks {hs} ({hfl}); the {fname} ({fw} {WEAPONS[fw]}, DEF {far}) picks {fs} ({ffl}). Resolve the round.")
     if hs == fs: hm, fm, res = 1.0, 1.0, f"Tie ({hs} vs {fs}): both deal normal damage."
-    elif beats[hs] == fs: hm, fm, res = 1.5, 0.5, f"{hs} beats {fs}: {hname} wins the exchange (×1.5); the {fname} deals ×0.5."
-    else: hm, fm, res = 0.5, 1.5, f"{fs} beats {hs}: the {fname} wins the exchange (×1.5); {hname} deals ×0.5."
+    elif beats[hs] == fs: hm, fm, res = 1.5, 0, f"{hs} beats {fs}: {hname} wins the exchange and deals ×1.5. The {fname} takes the full hit and deals no damage."
+    else: hm, fm, res = 0, 1.5, f"{fs} beats {hs}: the {fname} wins the exchange and deals ×1.5. {hname} takes the full hit and deals no damage."
     out = ["**Rock-Paper-Scissors Combat** (Mode A, First Edition) — Rock beats Scissors, Paper beats Rock, Scissors beats Paper.", "", res, ""]
     for nm, wpn, m, dfn in ((hname, hw, hm, far), (f"The {fname}", fw, fm, har)):
+        if not m: out.append(f"- {nm}: lost the matchup, so no damage."); continue
         rolls, dmg, mod = roll_dice(rng, WEAPONS[wpn])
         sc = math.floor(dmg * m); fin = max(0, sc - dfn)
         out.append(f"- {nm}: {fmt_roll(WEAPONS[wpn], rolls, dmg, mod)} × {m:g} = {sc} − DEF {dfn} = **{fin}** damage" + (" (blocked)" if fin == 0 else ""))
@@ -497,30 +508,77 @@ def gen_dualdie(rng):
     else: out.append(f"{sc} is under 1/4 of max HP ({q4:g}), so it does not trigger a wound tier. The {fname} keeps fighting without a wound penalty.")
     return q, "\n".join(out)
 
-BLUR = [("Glacial", "1d50", 50, 1, 50), ("Heavy", "1d30", 30, 1, 30), ("Balanced", "1d20", 20, 1, 20), ("Rapid", "3d8", 8, 3, 8), ("Flurry", "6d4", 4, 6, 4)]
-def ic_roll(rng, n, d):
-    total, parts = 0, []
+from canon import BLUR
+LADDER = [4, 6, 8, 10, 12, 20, 30, 50, 100]
+PLATFORM = {"Heavy": (0, 2), "Medium": (1, 4), "Agile": (3, 6)}
+def ic_roll(rng, n, d, space=False):
+    """Exploding dice. Returns (total, list of texts, any die exploded)."""
+    total, parts, boom = 0, [], False
     for _ in range(n):
         r = rng.randint(1, d); chain = [r]
-        while r == d and len(chain) < 4:
+        while (r == d or (space and r == 1)) and len(chain) < 6:
             r = rng.randint(1, d); chain.append(r)
-        total += sum(chain); parts.append("+".join(map(str, chain)) + (" (exploded)" if len(chain) > 1 else ""))
-    return total, parts
+        if len(chain) == 6 and (chain[-1] == d or space and chain[-1] == 1): chain[-1] = 2 if d > 2 else 1
+        total += sum(chain); boom |= len(chain) > 1
+        parts.append("+".join(map(str, chain)) + (" (exploded)" if len(chain) > 1 else ""))
+    return total, parts, boom
+def ic_margin(m):
+    if m <= 4: return "Tie", "Both strikes land. Both sides are wounded, disarmed or thrown back, as the Session Master decides. If neither backs down, a second clash is fought with both sides at one Shift Down."
+    if m <= 14: return "Narrow", "{w} disarms {l}, knocks them out or forces them to yield. The loser is scarred but alive."
+    if m <= 29: return "Strong", "{w} chooses to kill, disarm or knock out {l}."
+    return "Overwhelming", "A clean, decisive strike. {w} chooses the outcome."
+def _the(n): return re.sub(r"^an? ", "the ", n)
+def ic_shift(d, s): return LADDER[max(0, min(len(LADDER) - 1, LADDER.index(d) + s))]
+
+IC_FOOT = [("a samurai", "Medium", "DEX", "Blades"), ("a bandit chief", "Medium", "STR", "Melee Weapons"), ("a Catfolk duelist", "Agile", "DEX", "Fencing"),
+           ("an orc champion in plate", "Heavy", "STR", "Axes"), ("a knight in full plate", "Heavy", "STR", "Blades"), ("a gunslinger", "Medium", "DEX", "Ranged Weapons"),
+           ("a sky-pirate captain", "Agile", "DEX", "Fencing"), ("an elven blademaster", "Agile", "DEX", "Blades"), ("a rooted battle mage", "Heavy", "INT", "Elemental Magick"),
+           ("a town guard", "Medium", "STR", "Spear"), ("a Wolffolk hunter", "Medium", "DEX", "Ranged Weapons"), ("a Bearfolk juggernaut", "Heavy", "STR", "Brawling")]
+IC_RIDE = [("a lancer on a warhorse", "Medium", "STR", "Riding"), ("a wyvern rider", "Agile", "DEX", "Riding"), ("a tank commander", "Heavy", "DEX", "Piloting"),
+           ("a skiff pilot", "Agile", "DEX", "Piloting"), ("a war-elephant driver", "Heavy", "STR", "Riding"), ("a galleon helmsman", "Medium", "DEX", "Piloting")]
+IC_SPACE = [("a fighter ace", "Agile", "DEX", "Piloting"), ("a raider pilot", "Agile", "DEX", "Piloting"), ("a gunship captain", "Medium", "DEX", "Piloting"), ("a cruiser commander", "Heavy", "DEX", "Piloting")]
+IC_UP = ["has the high ground", "has the longer reach", "strikes from ambush", "cast a magickal aura beforehand", "knows this ground by heart"]
+IC_DOWN = ["has bad footing", "is drawing from a poor angle", "is blinded", "is below one-third HP", "is exhausted"]
 
 def gen_ic(rng):
-    a, b = rng.sample(["a samurai", "a bandit chief", "a Catfolk duelist", "an orc champion", "a knight", "a gunslinger", "a sky-pirate captain", "an elven blademaster"], 2)
-    ba, bb = rng.choice(BLUR), rng.choice(BLUR)
-    sa, sb = rng.choice([4, 8, 12, 18, 25, 35, 45]), rng.choice([4, 8, 12, 18, 25, 35, 45])
-    q = f"Infinite Convergence duel: {a} (skill {sa}) commits at {ba[0]} Blur; {b} (skill {sb}) commits at {bb[0]} Blur. Roll it out."
-    ta, pa = ic_roll(rng, ba[3], ba[4]); tb, pb = ic_roll(rng, bb[3], bb[4])
-    ca, cb = min(sa, ba[2]), min(sb, bb[2])
-    fa, fb = ta + ca, tb + cb
-    out = ["**Infinite Convergence** (Mode 5, Master AI Profile) — one roll decides it. Total = dice + skill, with skill capped by the Blur die; maximum faces explode.", "",
-           f"- {cap(a)}: {ba[0]} ({ba[1]}, skill cap +{ba[2]}). Dice: {', '.join(pa)} = {ta}. Skill {sa} → +{ca}{' (capped)' if sa > ba[2] else ''}. **Total {fa}**",
-           f"- {cap(b)}: {bb[0]} ({bb[1]}, skill cap +{bb[2]}). Dice: {', '.join(pb)} = {tb}. Skill {sb} → +{cb}{' (capped)' if sb > bb[2] else ''}. **Total {fb}**", ""]
-    if fa == fb: out.append("Dead even — the clash ends in mutual destruction or a stalemate, as the Session Master narrates.")
-    else: out.append(f"**{cap(a if fa > fb else b)} wins** in a single decisive exchange.")
+    kind = rng.choices(["foot", "ride", "space"], [70, 20, 10])[0]
+    a, b = rng.sample({"foot": IC_FOOT, "ride": IC_RIDE, "space": IC_SPACE}[kind], 2)
+    S = []
+    for nm, pc, at, sk in (a, b):
+        lo, hi = PLATFORM[pc]; i = rng.randint(lo, hi); bn, dice, capv = BLUR[i]; n, d = map(int, dice.split("d"))
+        av, sv = rng.choice([10, 11, 12, 13, 14, 15, 16, 17, 18]), rng.choice([4, 6, 8, 10, 12, 15, 18, 20, 22, 25, 30, 35])
+        hd = rng.randint(2, 10) if kind != "foot" else 0
+        sh = rng.choices([0, 1, -1], [60, 22, 18])[0]
+        S.append(dict(nm=nm, pc=pc, at=at, sk=sk, i=i, bn=bn, dice=dice, n=n, d=d, av=av, sv=sv, hd=hd, sh=sh, why=rng.choice(IC_UP if sh > 0 else IC_DOWN) if sh else ""))
+    desc = lambda s: (f"{s['nm']} ({s['pc']}, {s['at']} {s['av']}, {s['sk']} {s['sv']}" + (f", Handling +{s['hd']}" if s["hd"] else "") + f") commits at Blur {s['i']}, {s['bn']}" + (f", and {s['why']}" if s["sh"] else ""))
+    q = f"Infinite Converge clash{' in space' if kind == 'space' else ''}: {desc(S[0])}; {desc(S[1])}. Roll it out."
+    out = ["**Infinite Converge** — one simultaneous roll decides it. Total = Dice + Attribute + Skill (up to the Blur Cap). A die that lands on its highest number explodes" + (", and in space also on a 1." if kind == "space" else "."), ""]
+    for s in S:
+        d = ic_shift(s["d"], s["sh"]); tot, parts, s["boom"] = ic_roll(rng, s["n"], d, kind == "space")
+        eff = s["sv"] + s["hd"]; add = min(eff, d); s["tot"] = tot + s["av"] + add
+        line = f"- {cap(s['nm'])}: Blur {s['i']} {s['bn']} ({s['dice']})"
+        if s["sh"]: line += f", Shift {'Up' if s['sh'] > 0 else 'Down'} ({s['why']}) → {s['n']}d{d}"
+        line += f", Blur Cap +{d}. Dice: {', '.join(parts)} = {tot}. "
+        line += f"{s['at']} {s['av']}. " + (f"{s['sk']} {s['sv']} + Handling {s['hd']} = {eff}" if s["hd"] else f"{s['sk']} {s['sv']}") + (f", capped at {add}" if eff > d else f", all {add} count") + f". Total {tot} + {s['av']} + {add} = **{s['tot']}**"
+        out.append(line)
+    w, l = (S[0], S[1]) if S[0]["tot"] >= S[1]["tot"] else (S[1], S[0])
+    m = w["tot"] - l["tot"]; band, eff = ic_margin(m)
+    out += ["", f"**Margin:** {w['tot']} − {l['tot']} = {m} → **{band}**. " + cap(eff.format(w=_the(w["nm"]), l=_the(l["nm"])))]
+    if kind != "foot" and m >= 5 and w["boom"]: out.append(f"**Catastrophic loss:** a winning die exploded and the margin is 5 or more, so {_the(l['nm'])} also loses the mount or vehicle.")
+    if band != "Tie": out.append("The result bypasses HP: no damage roll is needed.")
     return q, "\n".join(out)
+
+def gen_ic_choice(rng):
+    """Which Blur should this fighter pick? Follows the rulebook's advice for NPCs."""
+    nm, pc, at, sk = rng.choice(IC_FOOT); sv = rng.choice([3, 5, 7, 9, 12, 15, 18, 20, 24, 28, 35]); lo, hi = PLATFORM[pc]
+    if sv >= 20: i, why = lo, "a skilled fighter (20 or more) takes the lowest Blur allowed, to use as much of that skill as possible"
+    elif sv < 10: i, why = hi, "a poorly skilled fighter (under 10) takes the highest Blur allowed and hopes for explosions"
+    else: i, why = max(lo, min(hi, 3 if lo <= 3 <= hi else 2)), "a moderately skilled fighter does best around Blur 2 to 4"
+    bn, dice, c = BLUR[i]
+    q = rng.choice([f"Which Blur Level should {nm} pick? {pc} platform, {sk} {sv}.", f"I'm running {nm} in an Infinite Converge duel ({pc}, {sk} {sv}). What Blur Level fits?"])
+    return q, (f"**Blur {i}, {bn} ({dice}, Blur Cap +{c}).**\n\n- {pc} allows Blur {lo} to {hi}.\n- Rule of thumb: {why}.\n"
+               f"- Skill added at this Blur: {min(sv, c)} of {sv}." + (f" The other {sv - c} points are lost to the cap." if sv > c else "") +
+               "\n\nLock the choice in before the player reveals theirs.")
 
 # ---------------------------------------------------------------- spellcasting
 def load_spells():
@@ -586,7 +644,7 @@ def gen_magick_duel(rng):
 
 GENERATORS = {"character_build": (gen_build, 260), "skill_check": (gen_skill_check, 260), "contest": (gen_contest, 60),
               "reaction_roll": (gen_reaction, 90), "combat_standard": (gen_standard_combat, 200), "combat_trinity": (gen_trinity, 120),
-              "combat_rps": (gen_rps, 80), "combat_dual_die": (gen_dualdie, 120), "combat_infinite_convergence": (gen_ic, 70),
+              "combat_rps": (gen_rps, 80), "combat_dual_die": (gen_dualdie, 120), "combat_infinite_converge": (gen_ic, 170), "combat_converge_choice": (gen_ic_choice, 40),
               "spellcasting": (gen_cast, 260), "magick_duel": (gen_magick_duel, 70)}
 
 def generate(seed=2611):

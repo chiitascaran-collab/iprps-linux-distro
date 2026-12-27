@@ -96,7 +96,7 @@ Core terms of the Infinite Plane Role-Playing System, from the First Edition rul
 
 ## Combat Systems
 
-- **Five Combat Systems** — The five combat resolution modes the SM chooses per encounter: Standard, Trinity, Rock-Paper-Scissors, Dual-Die and Infinite Convergence. Characters are unchanged between modes.
+- **Five Combat Systems** — The five combat resolution modes the SM chooses per encounter: Standard, Trinity, Rock-Paper-Scissors, Dual-Die and Infinite Converge. Characters are unchanged between modes.
 - **Standard Combat (Mode 1)** — Turn-based tactical combat: Initiative (d20 + DEX Shift) → Attack (1d20 + Skill Shift + Attribute Shift) → defender's Dodge → damage. First Edition rulebook: after a hit, roll a separate Effectiveness Roll (13–20 full, 7–12 half, 1–6 quarter) and subtract Armor Rating. Master AI Profile v6.0: Damage = (Weapon Dice + STR mod) × the Effectiveness Band of the attack roll − AR.
 - **Trinity Combat (Mode 2)** — Boss and deep tactical combat where combatants roll The Hand simultaneously. Fastest Velocity strikes first; Impact Total vs Guard Total decides the hit.
 - **The Hand** — Trinity's three-die roll: 1d3 Velocity Die (strike order), 1d20 Impact Die (attack power), 1d12 Guard Die (active defense). Total = Die + Attribute + Skill.
@@ -105,11 +105,11 @@ Core terms of the Infinite Plane Role-Playing System, from the First Edition rul
 - **Guard Die** — 1d12 in Trinity Combat. Active defense.
 - **Hydra Hand** — The Trinity boss variant: one Impact die per attack (e.g. 1d3 + 3d20 + 1d12 for a dragon with three attacks).
 - **Titan Hand** — The Trinity boss-vs-boss variant: both roll 1d3 Velocity, 1d12 Guard and 2d20 Impact, getting two attacks each.
-- **Rock-Paper-Scissors Combat (Mode 3)** — Fast narrative skirmishes on the Eternal Triangle (Rock beats Scissors, Paper beats Rock, Scissors beats Paper). First Edition rulebook (Mode A): the winner deals damage × 1.5 and the loser × 0.5; on a tie both deal normal damage; defense is subtracted. Master AI Profile v6.0 (Mode 3): the winner deals Base Damage × 1.5 − Defense, a tie means both deal × 0.5, and the loser deals nothing.
+- **Rock-Paper-Scissors Combat (Mode 3)** — Fast narrative skirmishes on the Eternal Triangle (Rock beats Scissors, Paper beats Rock, Scissors beats Paper). The winner deals damage × 1.5; on a tie both deal normal damage; the loser takes the full hit and deals no damage. Defense is subtracted from every hit.
 - **Eternal Triangle** — Rock (Heavy/Defensive) beats Scissors (Precision/Melee), Scissors beats Paper (Magical/Ranged), Paper beats Rock.
-- **Dual-Die Combat (Mode 4)** — Gritty wound-based combat: 1d20 + Attribute + Skill vs Guard Value, then 1d6 Impact on a hit. First Edition rulebook (Mode C): Impact 1–2 Glancing (×0.25), 3–4 Solid (×0.50), 5–6 Critical (×1.00) damage, with Light, Serious and Critical Wounds triggered by hits of at least 1/4 (or 1/2) of max HP. Master AI Profile v6.0 (Mode 4): Impact 1–2 Glancing (−1 to next action), 3–4 Solid (−2 for 1d6 rounds, bleeding), 5–6 Critical (incapacitated unless CON Effectiveness 15+).
-- **Infinite Convergence (Mode 5)** — Single-roll decisive combat for duels, chases and climaxes. Each side picks a Blur Level die; the die maximum caps the skill bonus; the highest total wins outright.
-- **Blur Level** — Infinite Convergence fighting-style die: Glacial 1d50, Heavy 1d30, Balanced 1d20, Rapid 3d8, Flurry 6d4.
+- **Dual-Die Combat (Mode 4)** — Gritty wound-based combat: 1d20 + full Attribute + full Skill vs Guard Value (usually DEX + Dodge or Parry), then 1d6 Impact on a hit. First Edition rulebook (Mode C): Impact 1–2 Glancing (×0.25), 3–4 Solid (×0.50), 5–6 Critical (×1.00) damage, with Light, Serious and Critical Wounds triggered by hits of at least 1/4 (or 1/2) of max HP. Master AI Profile v6.0 (Mode 4): Impact 1–2 Glancing (−1 to next action), 3–4 Solid (−2 for 1d6 rounds, bleeding), 5–6 Critical (incapacitated unless CON Effectiveness 15+).
+- **Infinite Converge (Mode 5)** — Single-roll decisive combat for duels, showdowns, jousts, dogfights and final blows. Each side secretly picks a Blur Level, rolls once, and compares totals: Dice + Attribute + Skill (up to the Blur Cap). Dice explode on their highest number. The margin decides the result, which bypasses HP: 0–4 Tie, 5–14 Narrow, 15–29 Strong, 30 or more Overwhelming.
+- **Blur Level** — Infinite Converge choice of speed versus precision, from 0 to 6: Glacial 1d50, Heavy 1d30, Balanced 1d20, Precise 2d10, Rapid 3d8, Swift 4d6, Flurry 6d4. Chosen in secret and revealed together.
 - **Mass Combat Tiers** — Skirmish 10–49 (individual turns), Swarm 50–999 (wave actions), Horde 1,000–9,999 (block control), Army 10,000–100,000 (division strategy).
 - **Hero Decimation** — At Horde/Army scale, a hero's massive strike kills 10–50 creatures in one swing instead of tracking individual HP.
 - **Morale Penalty** — −1 to all rolls per 25% casualties (75% casualties = −3).
@@ -285,11 +285,26 @@ Core terms of the Infinite Plane Role-Playing System, from the First Edition rul
 - **Rock (RPS stance)** — Heavy attack, defensive stance, shield bash, magick blast. Beats Scissors.
 - **Paper (RPS stance)** — Block, counter, ward, defensive magic, control spells. Beats Rock.
 - **Scissors (RPS stance)** — Fast strike, feint, precise spell, quick attack. Beats Paper.
-- **Glacial Blur** — Infinite Convergence Blur Level using 1d50 (wild, explosive, all-or-nothing); skill bonus capped at +50. Highest ceiling, lowest floor. One-hit-kill or total miss.
-- **Heavy Blur** — Infinite Convergence Blur Level using 1d30 (powerful, deliberate swings); skill bonus capped at +30. High ceiling, low floor.
-- **Balanced Blur** — Infinite Convergence Blur Level using 1d20 (controlled, professional); skill bonus capped at +20. Standard risk/reward.
-- **Rapid Blur** — Infinite Convergence Blur Level using 3d8 (fast, multiple strikes averaged); skill bonus capped at +8. Consistent damage, low ceiling.
-- **Flurry Blur** — Infinite Convergence Blur Level using 6d4 (overwhelming quantity of small strikes); skill bonus capped at +4. Very consistent, very low ceiling. Against heavy armor, ineffective.
+- **Glacial Blur** — Infinite Converge Blur Level 0, rolling 1d50 with a Blur Cap of +50. All or nothing. Highest ceiling, lowest floor.
+- **Heavy Blur** — Infinite Converge Blur Level 1, rolling 1d30 with a Blur Cap of +30. A powerful, deliberate swing.
+- **Balanced Blur** — Infinite Converge Blur Level 2, rolling 1d20 with a Blur Cap of +20. Controlled and professional.
+- **Precise Blur** — Infinite Converge Blur Level 3, rolling 2d10 with a Blur Cap of +10. A technical, two-beat attack.
+- **Rapid Blur** — Infinite Converge Blur Level 4, rolling 3d8 with a Blur Cap of +8. Several fast strikes.
+- **Swift Blur** — Infinite Converge Blur Level 5, rolling 4d6 with a Blur Cap of +6. Light cuts and feints.
+- **Flurry Blur** — Infinite Converge Blur Level 6, rolling 6d4 with a Blur Cap of +4. Overwhelming quantity. Weak against heavy armor.
+- **Heavy (Platform Class)** — Infinite Converge Platform Class. Allows Blur 0–2. Examples: Heavy armor, juggernauts, tanks, warships, war elephants.
+- **Medium (Platform Class)** — Infinite Converge Platform Class. Allows Blur 1–4. Examples: Standard infantry, warhorses, galleons, average mechs.
+- **Agile (Platform Class)** — Infinite Converge Platform Class. Allows Blur 3–6. Examples: Rapier and Catfolk duelists, light fighters, wyverns, skiffs.
+- **Tie (Converge margin)** — Infinite Converge result for a margin of 0–4. Both sides wounded, disarmed, or thrown back (SM decides)
+- **Narrow (Converge margin)** — Infinite Converge result for a margin of 5–14. Loser disarmed, knocked out, or yields; survives
+- **Strong (Converge margin)** — Infinite Converge result for a margin of 15–29. Winner chooses: kill, disarm, or knock out
+- **Overwhelming (Converge margin)** — Infinite Converge result for a margin of 30+. Clean, decisive strike; winner chooses the outcome
+- **Blur Cap** — In Infinite Converge, the most skill a combatant can add to a roll: the highest number on the die rolled. The attribute is never capped.
+- **Shift Up and Shift Down** — In Infinite Converge, each advantage raises the die size one step and each disadvantage lowers it one step: d4, d6, d8, d10, d12, d20, d30, d50, d100. The number of dice stays the same and the Blur Cap follows the new die. Ups and Downs cancel.
+- **Exploding Dice** — In Infinite Converge, a die that lands on its highest number is rolled again and the new result is added, with no limit. In space, dice also explode on a 1.
+- **Handling** — In Infinite Converge, a mount's or vehicle's bonus of +2 to +10, added to Riding, Mounted Combat or Piloting before the Blur Cap is applied.
+- **Catastrophic Loss** — In Infinite Converge, the loser's mount falls or vehicle is destroyed when the loser is mounted or in a vehicle, the margin is 5 or more, and any of the winner's dice exploded.
+- **Guard Value (Dual-Die)** — The number a Dual-Die attack must equal or exceed: the defender's full Attribute + full Skill. Hand-to-hand and ranged: DEX + Dodge. Melee weapons: DEX + Parry or Dodge.
 
 ## Injury
 
@@ -322,6 +337,7 @@ Core terms of the Infinite Plane Role-Playing System, from the First Edition rul
 - **Knockback Distance** — Formula: Base Knockback - Target Size (min 0)
 - **Trinity Total Score** — Formula: Die Result + Attribute + Skill
 - **Dual-Die Resolution** — Formula: 1d20 + Attribute + Skill ≥ Guard Value
+- **Infinite Converge Total** — Formula: Dice + Attribute + Skill (up to the Blur Cap); higher total wins
 - **Flight Speed** — Formula: Basic Move × 2 (unless modified)
 - **Standing Long Jump** — Formula: STR in feet
 - **Running Long Jump** — Formula: STR × 2 in feet

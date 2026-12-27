@@ -32,13 +32,27 @@ def part_one(glossary):
             out.append((cat, t.strip(), " ".join(d.split())))
     return out
 
+from canon import BLUR, STYLE
+
 # Where the Master AI Profile v6.0 and the First Edition rulebook disagree, give both versions.
 OVERRIDES = {
     "Attribute Shift": "The bonus or penalty an attribute adds to a skill check. First Edition rulebook: Attribute − 10, clamped by the Attribute Shift Table (1 → −3, 5 → −2, 8–9 → −1, 10 → 0, 11–12 → +1, 15 → +2, 20 → +3, 50 → +4, 100 → +5). Master AI Profile v6.0: Attribute − 10 without clamping.",
     "Success Bands (Band System A)": "The three-zone reading of a d20 result: 1–6 Failure, 7–12 Zone of Uncertainty (the SM decides partial success, success with consequences, or failure with some benefit), 13–20 Success. In the First Edition rulebook, damage is then scaled by a separate Effectiveness Roll (13–20 full, 7–12 half, 1–6 quarter). In the Master AI Profile v6.0, the same bands double as damage multipliers (×0.25, ×0.50, ×1.00).",
-    "Rock-Paper-Scissors Combat (Mode 3)": "Fast narrative skirmishes on the Eternal Triangle (Rock beats Scissors, Paper beats Rock, Scissors beats Paper). First Edition rulebook (Mode A): the winner deals damage × 1.5 and the loser × 0.5; on a tie both deal normal damage; defense is subtracted. Master AI Profile v6.0 (Mode 3): the winner deals Base Damage × 1.5 − Defense, a tie means both deal × 0.5, and the loser deals nothing.",
-    "Dual-Die Combat (Mode 4)": "Gritty wound-based combat: 1d20 + Attribute + Skill vs Guard Value, then 1d6 Impact on a hit. First Edition rulebook (Mode C): Impact 1–2 Glancing (×0.25), 3–4 Solid (×0.50), 5–6 Critical (×1.00) damage, with Light, Serious and Critical Wounds triggered by hits of at least 1/4 (or 1/2) of max HP. Master AI Profile v6.0 (Mode 4): Impact 1–2 Glancing (−1 to next action), 3–4 Solid (−2 for 1d6 rounds, bleeding), 5–6 Critical (incapacitated unless CON Effectiveness 15+).",
+    "Rock-Paper-Scissors Combat (Mode 3)": "Fast narrative skirmishes on the Eternal Triangle (Rock beats Scissors, Paper beats Rock, Scissors beats Paper). The winner deals damage × 1.5; on a tie both deal normal damage; the loser takes the full hit and deals no damage. Defense is subtracted from every hit.",
+    "Five Combat Systems": "The five combat resolution modes the SM chooses per encounter: Standard, Trinity, Rock-Paper-Scissors, Dual-Die and Infinite Converge. Characters are unchanged between modes.",
+    "Infinite Converge (Mode 5)": "Single-roll decisive combat for duels, showdowns, jousts, dogfights and final blows. Each side secretly picks a Blur Level, rolls once, and compares totals: Dice + Attribute + Skill (up to the Blur Cap). Dice explode on their highest number. The margin decides the result, which bypasses HP: 0–4 Tie, 5–14 Narrow, 15–29 Strong, 30 or more Overwhelming.",
+    "Blur Level": "Infinite Converge choice of speed versus precision, from 0 to 6: Glacial 1d50, Heavy 1d30, Balanced 1d20, Precise 2d10, Rapid 3d8, Swift 4d6, Flurry 6d4. Chosen in secret and revealed together.",
+    "Dual-Die Combat (Mode 4)": "Gritty wound-based combat: 1d20 + full Attribute + full Skill vs Guard Value (usually DEX + Dodge or Parry), then 1d6 Impact on a hit. First Edition rulebook (Mode C): Impact 1–2 Glancing (×0.25), 3–4 Solid (×0.50), 5–6 Critical (×1.00) damage, with Light, Serious and Critical Wounds triggered by hits of at least 1/4 (or 1/2) of max HP. Master AI Profile v6.0 (Mode 4): Impact 1–2 Glancing (−1 to next action), 3–4 Solid (−2 for 1d6 rounds, bleeding), 5–6 Critical (incapacitated unless CON Effectiveness 15+).",
     "Standard Combat (Mode 1)": "Turn-based tactical combat: Initiative (d20 + DEX Shift) → Attack (1d20 + Skill Shift + Attribute Shift) → defender's Dodge → damage. First Edition rulebook: after a hit, roll a separate Effectiveness Roll (13–20 full, 7–12 half, 1–6 quarter) and subtract Armor Rating. Master AI Profile v6.0: Damage = (Weapon Dice + STR mod) × the Effectiveness Band of the attack roll − AR.",
+}
+
+CONVERGE_TERMS = {
+    "Blur Cap": "In Infinite Converge, the most skill a combatant can add to a roll: the highest number on the die rolled. The attribute is never capped.",
+    "Shift Up and Shift Down": "In Infinite Converge, each advantage raises the die size one step and each disadvantage lowers it one step: d4, d6, d8, d10, d12, d20, d30, d50, d100. The number of dice stays the same and the Blur Cap follows the new die. Ups and Downs cancel.",
+    "Exploding Dice": "In Infinite Converge, a die that lands on its highest number is rolled again and the new result is added, with no limit. In space, dice also explode on a 1.",
+    "Handling": "In Infinite Converge, a mount's or vehicle's bonus of +2 to +10, added to Riding, Mounted Combat or Piloting before the Blur Cap is applied.",
+    "Catastrophic Loss": "In Infinite Converge, the loser's mount falls or vehicle is destroyed when the loser is mounted or in a vehicle, the margin is 5 or more, and any of the winner's dice exploded.",
+    "Guard Value (Dual-Die)": "The number a Dual-Die attack must equal or exceed: the defender's full Attribute + full Skill. Hand-to-hand and ranged: DEX + Dodge. Melee weapons: DEX + Parry or Dodge.",
 }
 
 def build(fe, master, glossary):
@@ -79,8 +93,15 @@ def build(fe, master, glossary):
         add("Combat", r["Name"], f"Trinity Combat die ({r['Die']}). {r['Purpose']}")
     for r in table_after(fe, "9.4 Rock-Paper-Scissors — The Three Stances"):
         add("Combat", f"{r['Stance']} (RPS stance)", f"{r['Description']}. Beats {r['Beats']}.")
-    for r in table_after(master, "### 3.5 — Infinite Convergence (Mode 5)"):
-        add("Combat", f"{r['Blur Level']} Blur", f"Infinite Convergence Blur Level using {r['Die']} ({r['Style'].lower()}); skill bonus capped at {r['Skill Cap']}. {r['Risk Profile']}")
+    for n, (name, dice, capv) in enumerate(BLUR):
+        add("Combat", f"{name} Blur", f"Infinite Converge Blur Level {n}, rolling {dice} with a Blur Cap of +{capv}. {STYLE[n]}")
+    for r in table_after(fe, "9.10 Infinite Converge: Platform Class"):
+        k = list(r); add("Combat", f"{r[k[0]]} (Platform Class)", f"Infinite Converge Platform Class. Allows Blur {r[k[1]]}. Examples: {r[k[2]]}.")
+    for r in table_after(fe, "9.13 Infinite Converge: Margin of Victory"):
+        k = list(r)
+        if r[k[0]] == "Catastrophic": continue
+        add("Combat", f"{r[k[1]]} (Converge margin)", f"Infinite Converge result for a margin of {r[k[0]]}. {r[k[2]]}")
+    for t, x in CONVERGE_TERMS.items(): add("Combat", t, x)
     for r in table_after(fe, "11.2 Fatigue & Exertion HP Costs"):
         add("Injury", f"{r['Activity']} (fatigue)", f"HP cost: {r['HP Cost']}.")
     for r in table_after(fe, "11.3 Recovery & Healing Rates"):

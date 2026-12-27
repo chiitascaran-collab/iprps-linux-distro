@@ -109,8 +109,10 @@ def compare(a_path, b_path):
         fa = f"{sa['passed']}/{sa['total']}" if sa else "—"; fb = f"{sb['passed']}/{sb['total']}" if sb else "—"
         print(f"{c:20s} {fa:>12s} {fb:>12s}")
     print(f"{'TOTAL':20s} {a['total']['passed']:>9d}/{a['total']['total']:<2d} {b['total']['passed']:>9d}/{b['total']['total']:<2d}")
-    ra = {r["id"]: r["passed"] for r in a["results"]}; rb = {r["id"]: r["passed"] for r in b["results"]}
-    fixed = [i for i in rb if rb[i] and ra.get(i) is False]; broke = [i for i in rb if not rb[i] and ra.get(i)]
+    ra = {r["question"]: r["passed"] for r in a["results"]}; ids = {r["question"]: r["id"] for r in b["results"]}   # by question: ids move when the test set grows
+    rb = {r["question"]: r["passed"] for r in b["results"]}; both = [k for k in rb if k in ra]
+    fixed = [ids[k] for k in both if rb[k] and not ra[k]]; broke = [ids[k] for k in both if ra[k] and not rb[k]]
+    print(f"\nQuestions in both runs: {len(both)}, passed {sum(ra[k] for k in both)} then {sum(rb[k] for k in both)}")
     print(f"\nNow passing: {', '.join(fixed) or 'none'}\nNow failing: {', '.join(broke) or 'none'}")
 
 if __name__ == "__main__":

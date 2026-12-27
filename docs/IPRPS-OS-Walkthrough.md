@@ -259,14 +259,14 @@ Start the tense track or alarm bell for **Everyone** with **♪ Play** (untick *
 
 **The enforcers** (one per player, at most four):
 
-| | Attack | Guard | AR | Weapon | HP |
+| | Attack (Dual-Die) | Guard Value | AR | Weapon | HP |
 | --- | --- | --- | --- | --- | --- |
-| Guild enforcer (Human) | d20 + 2 | 12 | 2 (oilcloth) | Club or knife, 1d6 | 165 |
-| Their boss, Sully Marr (Orc) | d20 + 4 | 13 | 3 | Heavy club, 2d6 | 215 |
+| Guild enforcer (Human) | d20 + 12 | 12 | 2 (oilcloth) | Club or knife, 1d6 | 165 |
+| Their boss, Sully Marr (Orc) | d20 + 14 | 13 | 3 | Heavy club, 2d6 | 215 |
 
 **Running the fight in Dual-Die (Mode 4):**
 
-1. Each player uses **IPRPS ▾ → Dual-Die attack**, entering their Attribute, their Skill and the target's **Guard**.
+1. Each player uses **IPRPS ▾ → Dual-Die attack**, entering their Attribute, their Skill and the target's **Guard Value** (the target's full Attribute plus Skill, such as DEX + Dodge).
 2. The Table reports **Hit** or **Miss**. On a hit it rolls the **1d6 Impact** at once: 1 to 2 **Glancing** (−1 on the next action), 3 to 4 **Solid** (−2 on all actions for 1d6 rounds, bleeding), 5 to 6 **Critical** (incapacitated unless the target makes CON Effectiveness 15+).
 3. For damage, roll the weapon from **IPRPS ▾ → Weapon damage** and type the target's **AR**; the Table shows the damage after armor.
 4. Roll the enforcers' attacks yourself with **Secret (only me)** if you want to keep their numbers hidden.
