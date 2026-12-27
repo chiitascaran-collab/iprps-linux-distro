@@ -8,7 +8,7 @@
 
 pkgname=iprps-printing
 pkgver=2026.12.22
-pkgrel=1
+pkgrel=2
 pkgdesc='IPRPS Printing: add printers, and print character sheets, handouts and maps'
 arch=(any)
 url='https://github.com/chiitascaran-collab/iprps-linux-distro'

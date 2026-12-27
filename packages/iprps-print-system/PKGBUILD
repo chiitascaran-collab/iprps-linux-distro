@@ -15,7 +15,7 @@
 
 pkgname=iprps-print-system
 pkgver=2.4.21
-pkgrel=1
+pkgrel=2
 _avahi=0.9-rc5
 _daemon=0.14
 _mdns=0.15.1
