@@ -11,10 +11,10 @@ const shift = { skill: s => Math.floor(s / 10), attr: a => a - 10 };
 const bandA = r => (r <= 6 ? 'Failure' : r <= 12 ? 'Zone of Uncertainty' : 'Success');
 const bandB = r => (r <= 6 ? 'Weak' : r <= 14 ? 'Standard' : r <= 19 ? 'Strong' : 'Peak');
 
-// One die that explodes on its maximum (roll again and add), capped at 20 extra rolls.
-function explode(sides) {
-  const rolls = [d(sides)];
-  while (sides > 1 && rolls[rolls.length - 1] === sides && rolls.length < 21) rolls.push(d(sides));
+// One die that explodes on its maximum (roll again and add), capped at 20 extra rolls. low: also on a 1 (Infinite Converge in space).
+function explode(sides, low = false) {
+  const rolls = [d(sides)], again = r => r === sides || (low && r === 1);
+  while (sides > 1 && again(rolls[rolls.length - 1]) && rolls.length < 21) rolls.push(d(sides));
   return { total: rolls.reduce((a, b) => a + b, 0), rolls };
 }
 
@@ -63,12 +63,15 @@ const KINDS = {
   initiative: { fields: [['dex', 'DEX', 10, 1, 60], ['mod', 'Other modifier', 0, -50, 50]] },
   trinity: { fields: [['hydra', 'Impact dice (Hydra)', 1, 1, 8], ['impact', 'Impact bonus', 0, -50, 50], ['guard', 'Guard bonus', 0, -50, 50]] },
   dual: { fields: [['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill', 0, 0, 100], ['guard', 'Target Guard (optional)', '', 0, 200]] },
-  convergence: { fields: [['blur', 'Blur level', 2, ['0', '1', '2', '3', '4', '5', '6']], ['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill', 0, 0, 100]] },
+  convergence: { fields: [['blur', 'Blur level', 2, ['0', '1', '2', '3', '4', '5', '6']], ['attr', 'Attribute', 10, 1, 60], ['skill', 'Skill (plus Handling)', 0, 0, 110],
+    ['shift', 'Shifts (up +, down −)', 0, -8, 8], ['space', 'In space', 'no', ['no', 'yes']]] },
   rps: { fields: [['throw', 'Stance', 'random', ['random', 'rock', 'paper', 'scissors']]] },
   expr: { fields: [['mod', 'Modifier', 0, -100, 100]] },
   weapon: { fields: [['mod', 'Modifier', 0, -100, 100], ['ar', 'Target AR (optional)', '', 0, 200]] },
 };
-const BLUR = [['Glacial', 1, 50, 50], ['Heavy', 1, 30, 30], ['Balanced', 1, 20, 20], ['Precise', 2, 10, 10], ['Rapid', 3, 8, 8], ['Swift', 4, 6, 6], ['Flurry', 6, 4, 4]];
+// Infinite Converge (First Edition): name, number of dice, die. The Blur Cap is the highest number on the die rolled.
+const BLUR = [['Glacial', 1, 50], ['Heavy', 1, 30], ['Balanced', 1, 20], ['Precise', 2, 10], ['Rapid', 3, 8], ['Swift', 4, 6], ['Flurry', 6, 4]];
+const SHIFT_STEPS = [4, 6, 8, 10, 12, 20, 30, 50, 100];
 const IMPACT = r => (r <= 2 ? 'Glancing: light wound, −1 next action' : r <= 4 ? 'Solid: −2 all actions for 1d6 rounds, bleeding' : 'Critical: incapacitated unless CON Effectiveness 15+');
 
 function rollPreset(preset, p = {}) {
@@ -103,18 +106,25 @@ function rollPreset(preset, p = {}) {
     return { total, natural: r, detail: `d20 [${r}] ${sgn(shift.skill(skill))} skill shift ${sgn(shift.attr(attr))} attribute shift`, lines };
   }
   if (k === 'convergence') {
-    const b = int(p.blur, 2, 0, 6), [name, n, sides, cap] = BLUR[b];
-    const attr = int(p.attr, 10, 1, 60), skill = int(p.skill, 0, 0, 100);
-    const dice = Array.from({ length: n }, () => explode(sides));
-    const sum = dice.reduce((a, x) => a + x.total, 0), sk = Math.min(shift.skill(skill), cap);
+    // Total = dice + full Attribute + full Skill (up to the Blur Cap). A Shift changes the die, and the cap with it.
+    const b = int(p.blur, 2, 0, 6), [name, n, base] = BLUR[b];
+    const attr = int(p.attr, 10, 1, 60), skill = int(p.skill, 0, 0, 110), sh = int(p.shift, 0, -8, 8), space = p.space === 'yes';
+    const step = SHIFT_STEPS.indexOf(base) + sh, sides = SHIFT_STEPS[Math.min(SHIFT_STEPS.length - 1, Math.max(0, step))];
+    const dice = Array.from({ length: n }, () => explode(sides, space));
+    const sum = dice.reduce((a, x) => a + x.total, 0), sk = Math.min(skill, sides);
     const shown = dice.map(x => (x.rolls.length > 1 ? `${x.rolls.join('+')}💥` : x.rolls[0])).join(', ');
-    return { total: sum + shift.attr(attr) + sk, detail: `Blur ${b} ${name}: ${n}d${sides} [${shown}] ${sgn(shift.attr(attr))} attribute ${sgn(sk)} skill (cap +${cap})`,
-      lines: dice.some(x => x.rolls.length > 1) ? [['Exploded', 'Maximum rolled: rolled again and added']] : [] };
+    const lines = [];
+    if (sh) lines.push([sh > 0 ? 'Shift Up' : 'Shift Down', `${n}d${base} → ${n}d${sides}${step < 0 ? ' (d4 is the lowest; in deep water, crushed: instant loss)' : ''}`]);
+    if (skill > sides) lines.push(['Blur Cap', `Skill ${skill} counts as ${sides}`]);
+    if (dice.some(x => x.rolls.length > 1)) lines.push(['Exploded', `Highest number${space ? ' or a 1' : ''}: rolled again and added`]);
+    lines.push(['Compare totals', 'Ahead by 0–4: Tie · 5–14: Narrow · 15–29: Strong · 30+: Overwhelming']);
+    return { total: sum + attr + sk, detail: `Blur ${b} ${name}: ${n}d${sides} [${shown}] ${sgn(attr)} attribute ${sgn(sk)} skill (cap +${sides})`, lines };
   }
   if (k === 'rps') {
     const T = ['rock', 'paper', 'scissors'], t = T.includes(p.throw) ? p.throw : T[d(3) - 1];
     const label = { rock: 'Rock (Heavy / Defensive)', paper: 'Paper (Magical / Ranged)', scissors: 'Scissors (Precision / Melee)' }[t];
-    return { total: null, detail: label, lines: [['Beats', { rock: 'Scissors', paper: 'Rock', scissors: 'Paper' }[t]]] };
+    return { total: null, detail: label, lines: [['Beats', { rock: 'Scissors', paper: 'Rock', scissors: 'Paper' }[t]],
+      ['Damage', 'Winner × 1.5 − defense · Tie: both normal − defense · Loser: none']] };
   }
   if (k === 'expr' || k === 'weapon') {
     const mod = int(p.mod, 0, -100, 100), ar = k === 'weapon' ? opt('ar', 0, 200) : null;

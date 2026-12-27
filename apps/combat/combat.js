@@ -7,9 +7,9 @@
   const MODE_HELP = {
     standard: 'Mode 1 · Standard: initiative 1d20 + DEX modifier; attack 1d20 + Skill Shift + Attribute Shift vs Guard. Defenses: Dodge, Parry, Block, Magick Defense; repeated defenses get harder. Damage − AR.',
     trinity: 'Mode 2 · Trinity Hand (bosses, hordes, PvP): everyone rolls 1d3 Velocity + 1d20 Impact + 1d12 Guard at once. Fastest acts first; Impact vs Guard; the Impact d20 sets the Effectiveness band. Bosses roll extra Impact dice (Hydra Hand).',
-    rps: 'Mode 3 · Rock-Paper-Scissors (quick skirmishes): Rock (heavy) beats Scissors (precision), Scissors beats Paper (magick, ranged), Paper beats Rock. Winner: base damage × 1.5 − defense; tie: both × 0.5; loser: no damage.',
+    rps: 'Mode 3 · Rock-Paper-Scissors (quick skirmishes): Rock (heavy) beats Scissors (precision), Scissors beats Paper (magick, ranged), Paper beats Rock. Winner: base damage × 1.5 − defense; tie: both deal normal damage − defense; loser: no damage.',
     dual: 'Mode 4 · Dual-Die (gritty): 1d20 + Attribute + Skill vs Guard; on a hit roll 1d6 Impact: 1–2 Glancing (−1 next action), 3–4 Solid (−2 all actions for 1d6 rounds, bleeding), 5–6 Critical (incapacitated unless CON Effectiveness 15+).',
-    convergence: 'Mode 5 · Infinite Convergence (one decisive clash): each side picks a Blur level (0 Glacial 1d50 … 6 Flurry 6d4); dice + Attribute + Skill (capped by the Blur level) = total, highest wins; maximum dice explode.',
+    convergence: 'Mode 5 · Infinite Converge (one decisive clash): each side secretly picks a Blur level (0 Glacial 1d50 … 6 Flurry 6d4; Heavy 0–2, Medium 1–4, Agile 3–6). Dice + Attribute + Skill (up to the highest number on the die) = total; maximum dice explode. Margin: 0–4 Tie, 5–14 Narrow, 15–29 Strong, 30+ Overwhelming. The result bypasses HP.',
   };
   const CONDITIONS = ['Bleeding', 'Stunned', 'Prone', 'Grappled', 'Poisoned', 'Blinded', 'Frightened', 'Berserk', 'Unconscious', 'Hidden',
     'Concentrating', 'Glancing (−1 next action)', 'Solid (−2, 1d6 rounds)'];

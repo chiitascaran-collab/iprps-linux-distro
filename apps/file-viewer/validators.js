@@ -12,7 +12,7 @@
     'Concentration', 'Meditation', 'Resistance', 'Mental Focus', 'Engineering', 'Crafting', 'Piloting', 'Repair', 'Alchemy', 'Magick Theory',
     'Magick Recovery', 'Lock Picking', 'Trap Detection', 'Disguise', 'Forgery', 'Gambling', 'Sleight of Hand'];
   const STATS = ['int', 'str', 'dex', 'wis', 'con', 'wil', 'cha'];
-  const COMBAT_MODES = /standard|trinity|hand|rock[- ]?paper[- ]?scissors|\brps\b|dual[- ]?die|infinite convergence|convergence/i;
+  const COMBAT_MODES = /standard|trinity|hand|rock[- ]?paper[- ]?scissors|\brps\b|dual[- ]?die|(infinite )?converge(nce)?/i;
   const TYPES = {
     sheet: 'Character sheet (Character Creator)', srpatch: 'Session Run Patch', capstone: 'Session Master Capstone', pcapstone: 'Player Capstone',
     ipai: 'AI Profile / Profile Patch', iprps: 'IPRPS data file', json: 'JSON file', text: 'Text file',
@@ -119,7 +119,7 @@
     need('Beginning', ['Opening Scene', 'Hook', 'Starting Condition', 'Information Given'], 'warn');
     need('Objectives', ['Primary Goal', 'Milestones'], 'warn');
     const cs = value(ctx, 'Combat System');
-    if (cs && !COMBAT_MODES.test(cs)) R.push(['warn', 'Scenario', `Combat System “${cs}” isn't one of the five modes (Standard, Trinity Hand, Rock-Paper-Scissors, Dual-Die, Infinite Convergence).`]);
+    if (cs && !COMBAT_MODES.test(cs)) R.push(['warn', 'Scenario', `Combat System “${cs}” isn't one of the five modes (Standard, Trinity Hand, Rock-Paper-Scissors, Dual-Die, Infinite Converge).`]);
     const tl = value(ctx, 'TL');
     if (tl && !/^\s*(TL\s*)?\d+\+?/i.test(tl)) R.push(['warn', 'Scenario', `TL “${tl}” should be a Technology Level number (0–9+).`]);
     const ms = ctx.text.match(/milestones?[^\n]*\n((?:\s*(?:[-*•]|\d+[.)])\s+.+\n?)+)/i);

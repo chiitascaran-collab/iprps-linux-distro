@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-27
+
+- **Dice and combat rules now match the First Edition rulebook** (Dice Roller, IPRPS Table, Combat Tracker):
+  - **Infinite Converge** (was "Infinite Convergence"): the roll adds the **full** Attribute and Skill, with the Skill limited to the highest number on the die (the Blur Cap). It used to add the Attribute Shift and Skill Shift, so its totals were lower than the book's. New fields: **Shifts** (each step moves the die along d4, d6, d8, d10, d12, d20, d30, d50, d100, and the cap with it) and **In space** (a 1 explodes too). Results show the cap, the Shift, and the margins to compare.
+  - **Rock-Paper-Scissors:** the winner deals × 1.5, a tie deals **normal** damage to both (the tracker said × 0.5), and the loser deals none. The RPS stance roll shows the rule too.
+  - **Combat Tracker:** the reminders for modes 3 and 5, with Platform Class limits and margins of victory. The stored mode name stays `convergence`, so saved encounters and custom dice buttons keep working.
+  - **IPRPS File Viewer:** accepts "Infinite Converge" as a combat system in Session Run Patches.
+- **Tests:** `tests/dice/test_dice.js` rolls every Infinite Converge example in the rulebook with set dice, on both the Table's and the browser's dice code.
+- **Guides:** build guide (and template, Word), Overview (and Word, PDF), Session Master manual (website, Word, PDF).
+
 ## 2026-12-22
 
 - **IPRPS Printing (new, optional on every edition):** the **IPRPS Printers** app and a print system for Lite, which had none. Guide 12.18.

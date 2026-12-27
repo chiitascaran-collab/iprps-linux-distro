@@ -6,8 +6,8 @@
     { "id": "reaction",   "label": "Reaction",             "kind": "expr", "expr": "1d20", "band": "B", "help": "Placeholder: 1d20 read on the Effectiveness bands. Appearance and Status tiers modify reaction rolls: put your table's reaction rule here." },
     { "id": "trinity",    "label": "Trinity Hand",         "kind": "trinity",     "help": "Mode 2: 1d3 Velocity + 1d20 Impact + 1d12 Guard. More Impact dice = Hydra Hand." },
     { "id": "dual",       "label": "Dual-Die attack",      "kind": "dual",        "help": "Mode 4: 1d20 + shifts vs Guard; on a hit, 1d6 Impact severity." },
-    { "id": "conv",       "label": "Infinite Convergence", "kind": "convergence", "help": "Mode 5: choose a Blur level. Maximum die results explode." },
-    { "id": "rps",        "label": "RPS stance",           "kind": "rps",         "help": "Mode 3: Rock beats Scissors, Scissors beats Paper, Paper beats Rock." }
+    { "id": "conv",       "label": "Infinite Converge",    "kind": "convergence", "help": "Mode 5: dice + full Attribute + full Skill (up to the Blur Cap). The highest number on a die explodes. Heavy may use Blur 0–2, Medium 1–4, Agile 3–6." },
+    { "id": "rps",        "label": "RPS stance",           "kind": "rps",         "help": "Mode 3: Rock beats Scissors, Scissors beats Paper, Paper beats Rock. Winner deals × 1.5, a tie deals normal damage to both, the loser deals none." }
   ],
   "weapons": [
     { "name": "Unarmed",    "expr": "1d6-1" },
