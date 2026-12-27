@@ -352,7 +352,7 @@ You never have to do this math. The Table, the Dice Roller and the Combat Tracke
 
 ### Three places to roll
 
-**1. On the IPRPS Table.** Players open **IPRPS ▾** on the dice bar and pick a roll: **Skill check**, **Initiative**, **Reaction**, **Trinity Hand**, **Dual-Die attack**, **Infinite Convergence**, **RPS stance**, or a weapon's damage. They type their numbers and roll. They choose who sees it: **Everyone sees**, **Only the SM sees** or **Only I see**.
+**1. On the IPRPS Table.** Players open **IPRPS ▾** on the dice bar and pick a roll: **Skill check**, **Initiative**, **Reaction**, **Trinity Hand**, **Dual-Die attack**, **Infinite Converge**, **RPS stance**, or a weapon's damage. They type their numbers and roll. They choose who sees it: **Everyone sees**, **Only the SM sees** or **Only I see**.
 
 ![On a phone: the IPRPS rolls menu with a Skill check ready to roll](images/table-iprps-menu.jpg "w=2.6")
 
@@ -386,9 +386,9 @@ Pick the mode in the **Combat mode** menu. The tracker shows a short reminder of
 | --- | --- | --- |
 | **1 · Standard** | Most fights | Initiative 1d20 + DEX modifier. Attack 1d20 + Skill Shift + Attribute Shift against Guard. Damage − AR |
 | **2 · Trinity Hand** | Bosses, hordes, player-versus-player | Everyone rolls 1d3 Velocity, 1d20 Impact and 1d12 Guard at once. Bosses roll extra Impact dice (Hydra Hand) |
-| **3 · Rock-Paper-Scissors** | Quick story skirmishes | Rock beats Scissors, Scissors beats Paper, Paper beats Rock |
+| **3 · Rock-Paper-Scissors** | Quick story skirmishes | Rock beats Scissors, Scissors beats Paper, Paper beats Rock. The winner deals damage × 1.5, a tie deals normal damage to both, and the loser deals none |
 | **4 · Dual-Die** | Gritty, dangerous fights | On a hit, roll 1d6 Impact: Glancing, Solid or Critical wounds |
-| **5 · Infinite Convergence** | One big, decisive clash | Each fighter picks a Blur level: more dice for speed, or bigger dice for precision. Top results explode |
+| **5 · Infinite Converge** | One big, decisive clash | Each fighter picks a Blur level: more dice for speed, or bigger dice for precision. Add the full Attribute and Skill (up to the Blur Cap). Top results explode, and the higher total wins |
 
 ### The main controls
 

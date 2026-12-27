@@ -154,7 +154,7 @@ Open the table and your players join from their own devices: they open the addre
 - chat with everyone, with the other players only, privately with the Session Master, or privately with another player, attaching images (pasting works) and audio files
 - see whatever the Session Master pushes to them: maps, handouts, video clips and text cards, at the top of their screen
 - hear music and sound effects the Session Master plays on their device
-- roll from a dice toolbar: d4 to d100, any expression such as `2d6+3`, and the **IPRPS rolls**: skill checks with their success bands and BTN, initiative, reaction, Trinity and Hydra Hand, Dual-Die attacks, Infinite Convergence with exploding dice, RPS stances and weapon damage, each visible to everyone, only the Session Master, or only the roller
+- roll from a dice toolbar: d4 to d100, any expression such as `2d6+3`, and the **IPRPS rolls**: skill checks with their success bands and BTN, initiative, reaction, Trinity and Hydra Hand, Dual-Die attacks, Infinite Converge with exploding dice, RPS stances and weapon damage, each visible to everyone, only the Session Master, or only the roller
 - open their **character sheet** and send it straight to the Session Master
 
 ![A player's phone at the table: an image pushed by the Session Master, a skill check with its band and BTN, and the dice toolbar](images/table-phone.jpg "w=2.7")
