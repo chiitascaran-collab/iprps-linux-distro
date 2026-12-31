@@ -3,16 +3,21 @@
 // Copyright (C) 2026 Mythical Legends Publishing, LLC
 // IPRPS Link - remote players join the IPRPS Table from any browser. No npm packages: Node.js core only.
 //
-//  This service runs on the Session Master's computer. It dials OUT to an IPRPS Link relay (no router
-//  setup, no open ports), takes the requests remote players make to the relay's public address, and
-//  makes them to the IPRPS Table on this computer, so remote players are players like any others.
+//  This service runs on the Session Master's computer. It dials OUT to the Session Master's own website (no
+//  router setup, no open ports), takes the requests remote players make there, and makes them to the IPRPS
+//  Table on this computer, so remote players are players like any others.
+//
+//  Two ways to reach players ("mode"):
+//    site    the Session Master's own website: IPRPS Link makes one PHP file (site/play.php, filled in), the Session
+//            Master uploads it, and players open its address. No account; the file only answers to this computer's key.
+//    relay   a relay server or relay service (relay/ in the repository), with the Infinite Plane sign-in.
 //
 //  Console (this computer only): http://localhost:7778/
 //  It never forwards the Session Master console (/sm/, /api/sm/): the Table refuses it too.
 'use strict';
 const http = require('http'), https = require('https'), net = require('net'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 const PORT = +process.env.IPRPS_LINK_PORT || 7778;
 const BIND = process.env.IPRPS_LINK_BIND || '127.0.0.1';
 const TABLE = new URL(process.env.IPRPS_LINK_TABLE || 'http://127.0.0.1:7777');
@@ -20,18 +25,20 @@ const STATE_DIR = (process.env.STATE_DIRECTORY || process.env.IPRPS_LINK_STATE |
 const CONF_FILE = path.join(STATE_DIR, 'config.json');
 const PUB = path.join(__dirname, 'public');
 const QR_JS = process.env.IPRPS_LINK_QR || path.join(__dirname, '..', 'table', 'public', 'qr.js');
+const SITE_FILE = path.join(__dirname, 'site', 'play.php');
 const DEFAULT_AUTH = 'https://infiniteplane.space/auth/';
 const MAX_BODY = 20 << 20, REWRITE_MAX = 6 << 20, CHUNK = 256 << 10, SSE_BUFFER = 4 << 20;
 
 // ---------------------------------------------------------------- settings + state
-let C = { relay: '', auth: DEFAULT_AUTH, token: '', user: null, enabled: false };
-const ST = { status: 'off', error: '', url: '', table: '', relayKind: '', burst: false, since: 0, requests: 0, bytesOut: 0, bytesIn: 0, players: new Map(), log: [] };
+let C = { mode: '', site: null, relay: '', auth: DEFAULT_AUTH, token: '', user: null, enabled: false };
+const ST = { status: 'off', error: '', url: '', relayKind: '', burst: false, since: 0, requests: 0, bytesOut: 0, bytesIn: 0, players: new Map(), log: [] };
 let session = null, generation = 0, authState = '';
 
 function loadConf() {
   fs.mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
   try { C = Object.assign(C, JSON.parse(fs.readFileSync(CONF_FILE, 'utf8'))); } catch {}
   if (process.env.IPRPS_LINK_RELAY && !C.relay) C.relay = process.env.IPRPS_LINK_RELAY;
+  if (!C.mode) C.mode = C.relay ? 'relay' : 'site';                    // set up before 2.0: keep using that relay
 }
 function saveConf() {
   fs.writeFileSync(CONF_FILE + '.tmp', JSON.stringify(C, null, 1), { mode: 0o600 });
@@ -77,6 +84,8 @@ async function whoIs(token) {
 const REWRITE_TYPES = /^(text\/html|text\/javascript|application\/javascript)/;
 const PATHS = /(["'`])\/(api\/|assets\/|media\/|sheet\/|play(?=["'`?#])|join(?=["'`?#])|favicon\.ico)/g;
 const rewriteText = (text, base) => text.replace(PATHS, (m, q, p) => q + base + '/' + p)
+  .replace(/location\.replace\((['"])\/\1\)/g, (m, q) => `location.replace(${q}${base}/${q})`)       // Leave: back to this table's sign-in, not the website's front page
+  .replace('/^\\/sheet\\/?$/.test(p)', 'true')                                                       // the character sheet: it is at the Table here too
   .replace(/Check that you are on the same Wi-Fi network\./g, 'Check your internet connection, or ask the Session Master whether remote play is on.');
 function blocked(p) {
   let n; try { n = new URL(p, 'http://x').pathname; } catch { return true; }
@@ -91,7 +100,7 @@ function responseHead(up, s) {
   for (const [k, v] of Object.entries(up.headers)) {
     if (DROP_RES.has(k)) continue;
     if (k === 'location') headers[k] = String(v).startsWith('/') ? s.base + v : v;
-    else if (k === 'set-cookie') headers[k] = [].concat(v).map(c => c.replace(/;\s*Path=\/(?=;|$)/i, `; Path=${s.base}/`) + (s.secure && !/;\s*Secure/i.test(c) ? '; Secure' : ''));
+    else if (k === 'set-cookie') headers[k] = [].concat(v).map(c => c.replace(/;\s*Path=\/(?=;|$)/i, `; Path=${s.cookiePath}`) + (s.secure && !/;\s*Secure/i.test(c) ? '; Secure' : ''));
     else headers[k] = v;
   }
   return { status: up.statusCode, headers };
@@ -133,7 +142,7 @@ class Sender {
     const headers = { 'X-Link-Key': this.s.key, 'Content-Type': 'application/octet-stream' };
     if (this.head) { headers['X-Link-Head'] = Buffer.from(JSON.stringify(this.head)).toString('base64'); this.head = null; }
     const seq = this.seq++, data = Buffer.concat(parts);
-    const url = `${this.s.api}chunk?table=${this.s.table}&id=${this.id}&seq=${seq}${last ? '&end=1' : ''}`;
+    const url = this.s.u('chunk', `id=${this.id}&seq=${seq}${last ? '&end=1' : ''}`);
     let ok = false;
     for (let attempt = 0; attempt < 4 && !ok; attempt++) {
       try {
@@ -166,7 +175,7 @@ async function handle(s, r) {
   let body = null;
   if (r.hasBody) {
     try {
-      const b = await call('GET', `${s.api}body?table=${s.table}&id=${r.id}`, { headers: { 'X-Link-Key': s.key }, timeout: 120000 });
+      const b = await call('GET', s.u('body', `id=${r.id}`), { headers: { 'X-Link-Key': s.key }, timeout: 120000 });
       if (b.status !== 200) throw new Error('no body');
       body = b.body; ST.bytesIn += body.length;
       if (body.length > MAX_BODY) return fail(s, r.id, 413, 'That is too much data.');
@@ -205,7 +214,7 @@ async function handle(s, r) {
 // that reconnects says which one it saw last, and gets the ones after it. Nobody flickers offline, nothing is lost.
 const streams = new Map();
 function events(s, r) {
-  const key = crypto.createHash('sha1').update((r.headers.cookie || '') + '\n' + r.path + '\n' + s.table).digest('hex');
+  const key = crypto.createHash('sha1').update((r.headers.cookie || '') + '\n' + r.path + '\n' + s.base).digest('hex');
   const snd = new Sender(s, r.id);
   const retry = Buffer.from(`retry: ${s.burst ? 400 : 3000}\n\n`);
   const lastId = r.headers['last-event-id'] != null && /^\d+$/.test(r.headers['last-event-id']) ? +r.headers['last-event-id'] : null;
@@ -254,6 +263,11 @@ function drop(key) {
 
 // ---------------------------------------------------------------- the link to the relay
 async function openLink() {
+  const s = C.mode === 'site' ? await openSite() : await openRelay();
+  await streamTest(s);
+  return s;
+}
+async function openRelay() {
   const base = cleanUrl(C.relay);
   if (!/^https?:\/\//.test(base)) throw new Error('Type the address of your IPRPS Link relay first.');
   if (!/^https:\/\//.test(base) && !/^http:\/\/(localhost|127\.\d+\.\d+\.\d+)(:\d+)?(\/|$)/.test(base)) throw new Error('The relay address must start with https:// (your sign-in travels to it).');
@@ -262,21 +276,118 @@ async function openLink() {
   if (!r.json) throw new Error(`No IPRPS Link relay answered at ${base} (HTTP ${r.status}).`);
   if (!r.json.ok) { const e = new Error(r.json.error || 'The relay refused the connection.'); e.auth = r.status === 401; throw e; }
   const u = new URL(r.json.url);
-  const s = { api: base + '/_link/', table: r.json.table, key: r.json.key, url: r.json.url, base: u.pathname.replace(/\/$/, ''), secure: u.protocol === 'https:', kind: r.json.relay || '', burst: false };
+  const own = u.pathname.replace(/\/$/, '');
+  return { u: (op, q) => `${base}/_link/${op}?table=${r.json.table}${q ? '&' + q : ''}`, key: r.json.key, url: r.json.url, base: own, cookiePath: own + '/', secure: u.protocol === 'https:', kind: r.json.relay || '', burst: false };
+}
+async function streamTest(s) {
   // Does this relay deliver a response as it is written, or only when it ends (some web hosts hold it back)?
   try {
-    const t0 = Date.now(), res = await call('GET', s.api + 'streamtest', { stream: true, timeout: 15000 });
+    const t0 = Date.now(), res = await call('GET', s.u('streamtest'), { stream: true, timeout: 15000 });
     let first = 0; await new Promise(done => { res.on('data', () => { first = first || Date.now() - t0; }); res.on('end', done); res.on('error', done); });
     s.burst = first > 700 || process.env.IPRPS_LINK_FORCE_BURST === '1';
-    if (s.burst) await call('POST', `${s.api}set?table=${s.table}&burst=1`, { headers: { 'X-Link-Key': s.key }, body: '' });
+    if (s.burst) await call('POST', s.u('set', 'burst=1'), { headers: { 'X-Link-Key': s.key }, body: '{"burst":true}' });
   } catch {}
-  return s;
 }
-async function poller(s, gen) {
+// ---------------------------------------------------------------- the Session Master's own website (mode "site")
+const LOCAL_HTTP = /^http:\/\/(localhost|127\.\d+\.\d+\.\d+)(:\d+)?(\/|$)/;
+const sha = t => crypto.createHash('sha256').update(t).digest('hex');
+const siteVersion = () => { try { return /LINK_SITE_VERSION = '([^']+)'/.exec(fs.readFileSync(SITE_FILE, 'utf8'))[1]; } catch { return ''; } };
+const slug = name => String(name).normalize('NFKD').replace(/[\u0300-\u036f'\u2019]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50).replace(/-+$/, '');
+// What the Session Master typed -> the address of the file. A folder is fine; so is the full address of the .php file.
+function siteAddress(text, campaign) {
+  let t = String(text || '').trim();
+  if (!t) throw new Error('Type your website\'s address, for example mysite.com');
+  if (!/^[a-z]+:\/\//i.test(t)) t = 'https://' + t;
+  let u; try { u = new URL(t); } catch { throw new Error('That doesn\'t look like a website address. Example: mysite.com or mysite.com/games'); }
+  if (!/^https?:$/.test(u.protocol) || u.username || (!u.hostname.includes('.') && u.hostname !== 'localhost')) throw new Error('That doesn\'t look like a website address. Example: mysite.com or mysite.com/games');
+  if (u.protocol === 'http:' && !LOCAL_HTTP.test(u.href)) u.protocol = 'https:';
+  u.search = ''; u.hash = '';
+  if (/\/[^/]+\.html?$/i.test(u.pathname)) u.pathname = u.pathname.replace(/[^/]+$/, '');
+  if (!/\.php$/i.test(u.pathname)) u.pathname = u.pathname.replace(/\/*$/, '/') + (slug(campaign) || 'iprps-play') + '.php';
+  return u.href;
+}
+const siteFileName = () => decodeURIComponent(new URL(C.site.url).pathname.split('/').pop());
+function siteFile() {
+  const q = v => String(v).replace(/[\r\n]+/g, ' ').replace(/[\\']/g, '\\$&');
+  return fs.readFileSync(SITE_FILE, 'utf8').replace('__KEY_HASH__', () => sha(C.site.key)).replace('__CAMPAIGN__', () => q(C.site.campaign));
+}
+const NET_ERRORS = { ENOTFOUND: 'No website was found at that address. Check the spelling.', EAI_AGAIN: 'This computer can\'t look up web addresses right now. Is it online?',
+  ECONNREFUSED: 'The website refused the connection.', ENETUNREACH: 'This computer is offline.' };
+async function openSite() {
+  if (!C.site) throw new Error('Make your file first.');
+  const file = siteFileName();
+  let url = C.site.url, r;
+  for (let hop = 0; ; hop++) {
+    const host = new URL(url).host;
+    try { r = await call('GET', url + '?link=health', { timeout: 20000 }); }
+    catch (e) {
+      if (/CERT|SSL|TLS|SELF_SIGNED|ALTNAME|EPROTO/i.test(e.code || '')) throw new Error(`${host} has no working security certificate (https). Turn on the free SSL certificate in your web host's control panel.`);
+      throw new Error(NET_ERRORS[e.code] || `${host} did not answer (${e.code || e.message}).`);
+    }
+    if (![301, 302, 307, 308].includes(r.status) || !r.headers.location || hop > 3) break;
+    const to = new URL(r.headers.location, url);                          // mysite.com -> www.mysite.com
+    if (to.protocol !== 'https:' || to.pathname !== new URL(url).pathname) break;
+    to.search = ''; to.hash = ''; url = to.href;
+  }
+  const text = r.body.toString('utf8', 0, 4000), h = r.json;
+  if (!h || h.relay !== 'site') {
+    if (/<\?php/.test(text)) throw new Error('Your website sent the file back instead of running it: it needs web hosting with PHP (7.4 or newer).');
+    if (/aes\.js|__test=|challenge-platform|cf-chl|Just a moment/i.test(text)) throw new Error('Your web host checks for a real browser before every page, so IPRPS Link can\'t reach the file. Turn that check off for this file, or use another web host.');
+    if (r.status === 404 || r.status === 410 || r.status === 200 || (r.status >= 300 && r.status < 400)) throw new Error(`Your website answered, but ${file} isn't there yet. Upload it so that it opens at ${url}`);
+    if (r.status === 403 || r.status === 406) throw new Error(`Your web host blocked the file (HTTP ${r.status}). Set its permissions to 644, or ask the host to allow it.`);
+    if (r.status >= 500) throw new Error(`Your website had an error running the file (HTTP ${r.status}). It needs PHP 7.4 or newer: check the PHP version in the host's control panel.`);
+    throw new Error(`Your website gave an answer IPRPS Link can't use (HTTP ${r.status}).`);
+  }
+  if (h.id !== sha(C.site.key).slice(0, 12)) throw new Error(`The ${file} on your website was made by another IPRPS Link setup. Download the file here again and upload it over the old one.`);
+  if (!h.writable) throw new Error('Your website doesn\'t let the file save anything. Set the permissions of its folder to 755.');
+  if (url !== C.site.url) { C.site.url = url; saveConf(); }
+  C.site.version = h.version; ST.siteVersion = h.version;
+  const u = new URL(url);
+  const o = await call('POST', url + '?link=open', { headers: { 'Content-Type': 'application/json', 'X-Link-Key': C.site.key }, body: JSON.stringify({ name: T.name || C.site.campaign, https: u.protocol === 'https:' }), timeout: 30000 });
+  if (!o.json || !o.json.ok) throw new Error((o.json && o.json.error) || `Your website refused the connection (HTTP ${o.status}).`);
+  return { u: (op, q) => `${url}?link=${op}&s=${o.json.s}${q ? '&' + q : ''}`, key: C.site.key, url, base: u.pathname + '?p=', cookiePath: u.pathname, secure: u.protocol === 'https:', kind: 'site', burst: false };
+}
+
+// ---------------------------------------------------------------- the campaign: name, join code and players, read from the IPRPS Table
+// The Table answers its console's questions to programs on this computer, so nothing has to be typed twice.
+const T = { up: false, name: '', code: '', open: false, roster: [] };
+const TABLE_HOST = 'localhost:' + (TABLE.port || 80);
+function watchTable() {
+  let part = '', again = false;
+  const retry = () => { if (again) return; again = true; T.up = false; T.open = false; T.roster = []; setTimeout(watchTable, 3000); };
+  const req = http.request({ host: TABLE.hostname, port: TABLE.port || 80, path: '/api/sm/events', headers: { Host: TABLE_HOST, Accept: 'text/event-stream' } }, res => {
+    if (res.statusCode !== 200) { res.resume(); return retry(); }
+    res.setEncoding('utf8');
+    res.on('data', t => {
+      part += t; let i;
+      while ((i = part.indexOf('\n\n')) >= 0) {
+        const block = part.slice(0, i); part = part.slice(i + 2);
+        const ev = /^event: (hello|table|roster)$/m.exec(block), data = ev && /^data: (.*)$/m.exec(block);
+        if (!data) continue;
+        let d; try { d = JSON.parse(data[1]); } catch { continue; }
+        if (ev[1] !== 'table') T.roster = (ev[1] === 'hello' ? d.roster : d) || [];
+        const t = ev[1] === 'hello' ? d.table : ev[1] === 'table' ? d : null;
+        if (t) { const was = T.name; T.up = true; T.name = t.name || ''; T.code = t.code || ''; T.open = !!t.open; if (was !== T.name) tellSite(); }
+      }
+    });
+    res.on('close', retry); res.on('error', retry);
+  });
+  req.on('error', retry); req.end();
+}
+function tellSite() { const s = session; if (s && s.kind === 'site') call('POST', s.u('set'), { headers: { 'Content-Type': 'application/json', 'X-Link-Key': s.key }, body: JSON.stringify({ name: T.name }) }).catch(() => {}); }
+async function tableSet(body) {
+  const r = await call('POST', TABLE.origin + '/api/sm/table', { headers: { Host: TABLE_HOST, 'Content-Type': 'application/json', 'X-IPRPS-SM': '1' }, body: JSON.stringify(body), timeout: 8000 }).catch(() => null);
+  if (!r || !r.json || !r.json.ok) throw new Error('The IPRPS Table isn\'t answering. Open it from the IPRPS menu, then try again.');
+  const t = r.json.table; T.up = true; T.name = t.name; T.code = t.code; T.open = t.open;
+}
+
+async function poller(s, gen, second) {
   let errors = 0;
   while (gen === generation) {
+    const idle = s.kind === 'site' && T.up && !T.open;                   // table closed: go easy on the website
+    if (idle && second) { await sleep(1000); continue; }
     try {
-      const r = await call('GET', `${s.api}poll?table=${s.table}&wait=25`, { headers: { 'X-Link-Key': s.key }, timeout: 45000 });
+      const r = await call('GET', s.u('poll', 'wait=25' + (idle ? '&idle=1' : '')), { headers: { 'X-Link-Key': s.key }, timeout: 45000 });
       if (gen !== generation) return;
       if (r.status === 401 || r.status === 404) throw Object.assign(new Error('relay restarted'), { reopen: true });
       if (r.status !== 200 || !r.json) throw new Error('HTTP ' + r.status);
@@ -301,16 +412,17 @@ async function run() {
       const s = await openLink();
       if (gen !== generation) return;
       session = s;
-      Object.assign(ST, { status: 'online', error: '', url: s.url, table: s.table, relayKind: s.kind, burst: s.burst, since: Date.now() });
+      Object.assign(ST, { status: 'online', error: '', url: s.url, relayKind: s.kind, burst: s.burst, since: Date.now() });
       log(`Remote play is on: ${s.url}${s.burst ? ' (this web host holds responses back; using short connections)' : ''}`);
-      poller(s, gen); poller(s, gen);
+      if (s.kind === 'site' && !C.site.worked) { C.site.worked = true; saveConf(); }
+      poller(s, gen); poller(s, gen, true);
       return;
     } catch (e) {
       if (gen !== generation) return;
       Object.assign(ST, { status: 'error', error: e.message, url: '' });
-      log('Could not connect: ' + e.message);
+      if (ST.log.length < 1 || !ST.log[ST.log.length - 1].msg.endsWith(e.message)) log('Could not connect: ' + e.message);
       if (e.auth) { C.token = ''; C.user = null; C.enabled = false; saveConf(); ST.status = 'off'; return; }
-      await sleep(wait); wait = Math.min(wait * 2, 60000);
+      await sleep(wait); wait = Math.min(wait * 2, C.mode === 'site' && !C.site.worked ? 5000 : 60000);       // just set up: notice the upload quickly
     }
   }
 }
@@ -318,7 +430,7 @@ async function closeLink() {
   const s = session; generation++; session = null;
   for (const k of [...streams.keys()]) drop(k);
   Object.assign(ST, { status: 'off', error: '', url: '' });
-  if (s) { try { await call('POST', `${s.api}close?table=${s.table}`, { headers: { 'X-Link-Key': s.key }, body: '', timeout: 8000 }); } catch {} log('Remote play is off.'); }
+  if (s) { try { await call('POST', s.u('close'), { headers: { 'X-Link-Key': s.key }, body: '', timeout: 8000 }); } catch {} log('Remote play is off.'); }
 }
 
 // ---------------------------------------------------------------- console (this computer only)
@@ -340,7 +452,10 @@ const readJson = req => new Promise((resolve, reject) => {
 function publicState() {
   const now = Date.now();
   for (const [k, t] of ST.players) if (now - t > 90000) ST.players.delete(k);
-  return { ok: true, version: VERSION, relay: C.relay, auth: C.auth, user: C.user, enabled: C.enabled, status: ST.status, error: ST.error, url: ST.url,
+  const site = C.site && { url: C.site.url, file: siteFileName(), campaign: C.site.campaign, worked: !!C.site.worked, outdated: ST.status === 'online' && C.mode === 'site' && ST.siteVersion !== siteVersion() };
+  const link = ST.url && T.open && T.code ? ST.url + '?code=' + T.code : ST.url;
+  return { ok: true, version: VERSION, mode: C.mode, site, link,
+    table: { up: T.up, name: T.name, code: T.code, open: T.open, remote: T.roster.filter(p => p.online && /^127\.77\./.test(p.ip || '')).map(p => p.name + (p.character ? ` (${p.character})` : '')) }, relay: C.relay, auth: C.auth, user: C.user, enabled: C.enabled, status: ST.status, error: ST.error, url: ST.url,
     relayKind: ST.relayKind, burst: ST.burst, since: ST.since, requests: ST.requests, bytesOut: ST.bytesOut, bytesIn: ST.bytesIn,
     remotePlayers: ST.players.size, log: ST.log.slice(-25), separateAddresses: canBind };
 }
@@ -355,6 +470,11 @@ async function route(req, res) {
       res.writeHead(200, { ...SEC, 'Content-Type': STATIC[path.extname(f)] }); return fs.createReadStream(f).pipe(res);
     }
     if (p === '/api/state') return json(res, 200, publicState());
+    if (p === '/file') {                                             // the file to upload
+      if (!C.site) return json(res, 404, { ok: false, error: 'Make your file first.' });
+      const f = Buffer.from(siteFile());
+      res.writeHead(200, { ...SEC, 'Content-Type': 'application/octet-stream', 'Content-Length': f.length, 'Content-Disposition': `attachment; filename="${siteFileName().replace(/["\\\r\n]/g, '')}"` }); return res.end(f);
+    }
     if (p === '/auth/start') {                                       // sign in on the Infinite Plane site, which hands the session back to this page
       authState = crypto.randomBytes(16).toString('hex');
       const back = `http://localhost:${PORT}/auth/callback`;
@@ -364,6 +484,25 @@ async function route(req, res) {
   }
   if (req.method !== 'POST' || req.headers['x-iprps-link'] !== '1') return json(res, 400, { ok: false, error: 'Bad request' });
   const b = await readJson(req);
+  if (p === '/api/site') {                                           // step 1: two fields, and the file is ready
+    const campaign = String(b.campaign || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 80) || T.name || 'IPRPS campaign';
+    let url; try { url = siteAddress(b.address, campaign); } catch (e) { return json(res, 400, { ok: false, error: e.message }); }
+    if (session || C.enabled) { await closeLink(); C.enabled = false; }
+    C.mode = 'site'; C.site = { url, campaign, key: (C.site && C.site.key) || crypto.randomBytes(32).toString('hex'), worked: false }; saveConf();
+    let note = '';
+    if (T.up && campaign !== T.name) await tableSet({ name: campaign }).catch(e => { note = e.message; });
+    log(`${siteFileName()} is ready to upload.`);
+    return json(res, 200, { ...publicState(), note });
+  }
+  if (p === '/api/mode') {
+    const mode = b.mode === 'relay' ? 'relay' : 'site';
+    if (mode !== C.mode) { await closeLink(); C.enabled = false; C.mode = mode; saveConf(); }
+    return json(res, 200, publicState());
+  }
+  if (p === '/api/table') {
+    try { await tableSet({ open: !!b.open }); } catch (e) { return json(res, 502, { ok: false, error: e.message }); }
+    return json(res, 200, publicState());
+  }
   if (p === '/api/settings') {
     const relay = cleanUrl(b.relay), auth = cleanUrl(b.auth || DEFAULT_AUTH, true);
     // The relay checks the Infinite Plane sign-in, so it is only ever sent over HTTPS (plain http only to this computer, for tests)
@@ -371,6 +510,7 @@ async function route(req, res) {
     if (!/^https:\/\/[^\s/]+/.test(auth) && !/^http:\/\/(localhost|127\.\d+\.\d+\.\d+)(:\d+)?(\/|$)/.test(auth)) return json(res, 400, { ok: false, error: 'The sign-in address starts with https://' });
     const changed = relay !== C.relay || auth !== C.auth;
     if (auth !== C.auth) { C.token = ''; C.user = null; }
+    if (relay && C.mode !== 'relay') { await closeLink(); C.mode = 'relay'; }
     C.relay = relay; C.auth = auth; saveConf();
     if (changed && C.enabled) run();
     return json(res, 200, publicState());
@@ -386,6 +526,7 @@ async function route(req, res) {
   }
   if (p === '/api/signout') { await closeLink(); C.token = ''; C.user = null; C.enabled = false; saveConf(); return json(res, 200, publicState()); }
   if (p === '/api/enable') {
+    if (b.on && C.mode === 'site' && !C.site) return json(res, 400, { ok: false, error: 'Make your file first.' });
     C.enabled = !!b.on; saveConf();
     if (C.enabled) run(); else await closeLink();
     return json(res, 200, publicState());
@@ -400,6 +541,6 @@ let started = false;
 function start() {
   if (started) return; started = true;
   http.createServer((req, res) => route(req, res).catch(e => { if (!res.headersSent) json(res, 500, { ok: false, error: e.message }); else res.end(); }))
-    .listen(PORT, BIND, () => { console.log(`IPRPS Link ${VERSION}: console at http://localhost:${PORT}/ (Table at ${TABLE.origin}, state in ${STATE_DIR})`); if (C.enabled) run(); });
+    .listen(PORT, BIND, () => { console.log(`IPRPS Link ${VERSION}: console at http://localhost:${PORT}/ (Table at ${TABLE.origin}, state in ${STATE_DIR})`); watchTable(); if (C.enabled) run(); });
 }
 for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => { closeLink().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });

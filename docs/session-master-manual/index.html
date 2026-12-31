@@ -1152,14 +1152,18 @@ sup.tm{font-size:.5em;vertical-align:.9em;line-height:0;font-weight:inherit}
 <li>Your friend installs the Tailscale app, accepts your invite, and opens the <code>http://100.x.y.z:7777/</code> address with the join code.</li>
 </ol>
 <p>Full steps are in <code>docs/REMOTE-PLAYERS.md</code> and in Appendix G of the build guide. Test it with a phone on mobile data first. Pictures and video you show come from your home internet's upload speed, so short clips work best.</p>
-<p><strong>Players who won't install anything: IPRPS Link.</strong> With <strong>IPRPS Link</strong>, remote players just open a link in their browser. It needs a <em>relay</em>: a small program at a public web address you control, on your own web hosting or a small server.</p>
+<p><strong>Players who won't install anything: IPRPS Link.</strong> With <strong>IPRPS Link</strong>, remote players just open a link in their browser. You need your own website, on any web hosting with PHP and https. You upload one file to it, once.</p>
 <ol>
 <li>Install <strong>IPRPS Link</strong> from <strong>IPRPS Updates → IPRPS apps and optional software</strong>, and open it from the IPRPS menu or the Hub.</li>
-<li>Choose <strong>Sign in with Infinite Plane</strong>, then <strong>Allow</strong>.</li>
-<li>Type your relay's address (it starts with <code>https://</code>), choose <strong>Save</strong>, then <strong>Turn on</strong>.</li>
-<li>Send players the link (or show the QR code). They join with the table's code as always.</li>
+<li>Check the <strong>campaign name</strong> (it comes from your Table) and type <strong>your website's address</strong>, such as <code>mysite.com</code>. Choose <strong>Make my file</strong>.</li>
+<li>Choose <strong>Download my file</strong>. In your web host's File Manager, upload it to the folder IPRPS Link names. Don't rename it.</li>
+<li>Choose <strong>Turn on</strong>. IPRPS Link finds the file and connects. If something is wrong, it tells you what to fix.</li>
+<li>Choose <strong>Open the table</strong>, then <strong>Copy invitation</strong>, and send it to your players.</li>
 </ol>
-<p>Your console stays on your computer only. Turn remote play off when the session ends; players then see a waiting page. Use only a relay you or your co-Session Master run: IPRPS Link shows it your Infinite Plane sign-in. Setting up the relay is in <code>docs/REMOTE-PLAYERS-LINK.md</code>.</p>
+<figure class="medium"><a href="images/link-on.jpg" target="_blank" rel="noopener"><img src="images/link-on.jpg" alt="IPRPS Link with remote play on: the players&#x27; link, the invitation button and the QR code" loading="lazy" decoding="async"></a><figcaption>IPRPS Link with remote play on: the players&#x27; link, the invitation button and the QR code</figcaption></figure>
+<p>Your players open the link, type their name, and join. The join code is already filled in. They can do everything a player on your Wi-Fi can.</p>
+<p>Next session, just <strong>Turn on</strong> and <strong>Open the table</strong>. The link stays the same. Turn remote play off when you finish; players then see a waiting page. Your console stays on your computer only.</p>
+<p>No website of your own? If someone offers you a relay service, choose <strong>Use a relay service instead</strong>. All the details are in <code>docs/REMOTE-PLAYERS-LINK.md</code>.</p>
 <h3 id="record-the-session-as-a-podcast">Record the session as a podcast<a class="anchor" href="#record-the-session-as-a-podcast" aria-label="Link to this section">#</a></h3>
 <p><strong>IPRPS Podcast Studio</strong> (optional, from <strong>IPRPS Updates → IPRPS apps and optional software</strong>) records actual-play episodes and recaps. It has a mixer, a soundboard and chapter markers. Co-hosts and guests join from their own browser with an invite link, and each person arrives in the editor on their own track. Edit on a timeline, export MP3 or MP4, and publish a podcast feed. An AI co-host is optional and uses your own API keys. Open it from the IPRPS menu. It keeps running when its window closes, so guests stay connected: stop it with <strong>Settings → Quit Podcast Studio</strong>.</p>
 <h3 id="screenshots-and-screen-recordings">Screenshots and screen recordings<a class="anchor" href="#screenshots-and-screen-recordings" aria-label="Link to this section">#</a></h3>
@@ -1483,7 +1487,7 @@ sup.tm{font-size:.5em;vertical-align:.9em;line-height:0;font-weight:inherit}
 <td>You may have ticked <strong>Lock</strong>. Untick it, let them in, then lock again</td>
 </tr>
 <tr>
-<td>A remote player sees <em>The Session Master's table isn't connected</em></td>
+<td>A remote player sees <em>The Session Master isn't connected yet</em></td>
 <td>Open <strong>IPRPS Link</strong> and choose <strong>Turn on</strong>; check that your computer is online</td>
 </tr>
 <tr>

@@ -13,7 +13,7 @@ label { display: block; font-size: 14px; color: #c9c6b8; margin-top: 10px; }
 input { flex: 1; width: 100%; font: inherit; color: inherit; background: #0b0e1a; border: 1px solid #353c60; border-radius: 8px; padding: 9px 11px; }
 button, .button { font: inherit; font-weight: 600; color: #1a1405; background: #d9b45a; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; }
 button:hover, .button:hover { background: #f1d58c; } button:disabled { opacity: .5; cursor: default; }
-button.ghost { background: transparent; color: #d9b45a; border: 1px solid #5b5330; }
+button.ghost, .button.ghost { background: transparent; color: #d9b45a; border: 1px solid #5b5330; }
 button.big { padding: 13px 26px; font-size: 18px; }
 button.on { background: #2b3358; color: #e6e3d6; border: 1px solid #4a5488; }
 :focus-visible { outline: 2px solid #f1d58c; outline-offset: 2px; }
@@ -28,3 +28,9 @@ details { margin-top: 8px; } summary { cursor: pointer; color: #d9b45a; }
 #err:empty { display: none; }
 @media (max-width: 560px) { .row.top { flex-direction: column; } }
 code { background: #0008; padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+.small { font-size: 14px; } .note { border-left: 3px solid #d9b45a; padding-left: 12px; }
+.tablebar p { margin: 0; } ol { padding-left: 22px; margin: 10px 0; } ol li { margin: 6px 0; }
+#file-name { font-family: ui-monospace, "DejaVu Sans Mono", monospace; } #file-url { overflow-wrap: anywhere; }
+.switch { text-align: center; margin: 4px 0; } button.linkish { background: none; color: #d9b45a; font-weight: 400; text-decoration: underline; padding: 6px; } button.linkish:hover { color: #f1d58c; background: none; }
+[hidden] { display: none !important; }
+@media (max-width: 560px) { .row { flex-wrap: wrap; } }

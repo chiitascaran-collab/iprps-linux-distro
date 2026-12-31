@@ -696,14 +696,21 @@ In short:
 
 Full steps are in `docs/REMOTE-PLAYERS.md` and in Appendix G of the build guide. Test it with a phone on mobile data first. Pictures and video you show come from your home internet's upload speed, so short clips work best.
 
-**Players who won't install anything: IPRPS Link.** With **IPRPS Link**, remote players just open a link in their browser. It needs a *relay*: a small program at a public web address you control, on your own web hosting or a small server.
+**Players who won't install anything: IPRPS Link.** With **IPRPS Link**, remote players just open a link in their browser. You need your own website, on any web hosting with PHP and https. You upload one file to it, once.
 
 1. Install **IPRPS Link** from **IPRPS Updates → IPRPS apps and optional software**, and open it from the IPRPS menu or the Hub.
-2. Choose **Sign in with Infinite Plane**, then **Allow**.
-3. Type your relay's address (it starts with `https://`), choose **Save**, then **Turn on**.
-4. Send players the link (or show the QR code). They join with the table's code as always.
+2. Check the **campaign name** (it comes from your Table) and type **your website's address**, such as `mysite.com`. Choose **Make my file**.
+3. Choose **Download my file**. In your web host's File Manager, upload it to the folder IPRPS Link names. Don't rename it.
+4. Choose **Turn on**. IPRPS Link finds the file and connects. If something is wrong, it tells you what to fix.
+5. Choose **Open the table**, then **Copy invitation**, and send it to your players.
 
-Your console stays on your computer only. Turn remote play off when the session ends; players then see a waiting page. Use only a relay you or your co-Session Master run: IPRPS Link shows it your Infinite Plane sign-in. Setting up the relay is in `docs/REMOTE-PLAYERS-LINK.md`.
+![IPRPS Link with remote play on: the players' link, the invitation button and the QR code](images/link-on.jpg "w=5")
+
+Your players open the link, type their name, and join. The join code is already filled in. They can do everything a player on your Wi-Fi can.
+
+Next session, just **Turn on** and **Open the table**. The link stays the same. Turn remote play off when you finish; players then see a waiting page. Your console stays on your computer only.
+
+No website of your own? If someone offers you a relay service, choose **Use a relay service instead**. All the details are in `docs/REMOTE-PLAYERS-LINK.md`.
 
 ### Record the session as a podcast
 
@@ -850,7 +857,7 @@ Open **IPRPS Printers** and click the printer. The line under its name shows its
 | A player can't open the Table address | Their device must be on the **same Wi-Fi** as your computer. Guest Wi-Fi networks often block devices from seeing each other, so use your main network. Check that the table says **Open** |
 | "The table is closed" | Choose **Open the table** in the console. After a restart, the table always starts closed |
 | A player can't join | You may have ticked **Lock**. Untick it, let them in, then lock again |
-| A remote player sees *The Session Master's table isn't connected* | Open **IPRPS Link** and choose **Turn on**; check that your computer is online |
+| A remote player sees *The Session Master isn't connected yet* | Open **IPRPS Link** and choose **Turn on**; check that your computer is online |
 | A phone plays no sound | The player must tap the page once. Look for **🔊 Tap to turn on the table sound** |
 | Someone saw the join code who shouldn't have | Choose **New code**. Players already at the table stay connected |
 | The Combat Tracker says to choose a session | Choose **+ Session** at the top to start tonight's session |

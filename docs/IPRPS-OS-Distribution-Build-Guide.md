@@ -22672,7 +22672,7 @@ update-desktop-database /usr/share/applications
 | **Session Log and Recap** | Campaigns and sessions; timeline of notes, events, combat, rolls, loot and XP; recap (from the log or the Oracle) and Session Master notes; attendance and XP | Exists (`session-log/`, 12.10) | ✔ | ✔ | ✔ |
 | **Character Creator** | The IPRPS character sheet (attributes, DP costs, skills, advantages, spells, portrait); exports `.json`; one file players can use anywhere | Exists (`character-creator/`, 12.9) | ✔ | ✔ | ✔ |
 | **Character Sheets** | The Session Master's sheet library: import players' files, view, print, by campaign; NPC and creature sheets; in the Table console; read by the Oracle | Exists (`character-sheets/`, 12.9) | ✔ | ✔ | ✔ |
-| **IPRPS Link** | Remote players join the IPRPS Table from any browser through the Session Master's own relay; nothing to install for players | Exists (`link/`, 12.13) | optional | optional | optional |
+| **IPRPS Link** | Remote players join the IPRPS Table from any browser through one file on the Session Master's own website; nothing to install for players | Exists (`link/`, 12.13) | optional | optional | optional |
 | **IPRPS Podcast Studio** | Record, mix, edit and publish audio and video shows with co-hosts, guests and an optional AI co-host | Exists (`podcast-studio/`, 12.14) | optional | optional | optional |
 | **IPRPS Table** | LAN play: players join from phones, tablets and laptops on the same network; chat (everyone, players only, private), images and audio, IPRPS dice, and the Session Master pushes pictures, video, text and sound to everyone, groups or single players | Exists (`/opt/iprps/table`, 12.7) | ✔ | ✔ | ✔ |
 | **Player Display** | Full-screen handouts, maps and initiative for players | **Exists** (`hub/display.php`, shows text sent to it: Oracle replies, the turn order, rolls, recaps); maps to build | ✔ | ✔ | ✔ |
@@ -23829,17 +23829,18 @@ Then re-enter the IPRPS CHROOT and BUILDER windows (0.5). Details and restoring:
 **IPRPS Link** lets players in another city or state join the IPRPS Table from a plain browser. They install nothing, and nobody changes a router. Appendix G's Tailscale method still works; use it when players are willing to install an app.
 
 ```
-player's browser --https--> RELAY (public address) <--https-- IPRPS Link (IPRPS OS) --> IPRPS Table :7777
+player's browser --https--> YOUR WEBSITE (one uploaded file) <--https-- IPRPS Link (IPRPS OS) --> IPRPS Table :7777
 ```
 
-The **relay** is a small program at a public address the Session Master controls. **IPRPS Link** runs on the Session Master's computer: it dials *out* to the relay, collects what players ask for, asks the Table on the same computer, and sends the answers back. The Table is not changed. Remote players join with the same code and appear in the console with their own address (`127.77.x.y`). The Session Master console (`/sm/`) is never passed along.
+**IPRPS Link** (2.0) runs on the Session Master's computer. It makes one small PHP file; the Session Master uploads it to their own website, once. IPRPS Link then dials *out* to that file, collects what players ask for, asks the Table on the same computer, and sends the answers back. The Table is not changed. Remote players join with the same code and appear in the console with their own address (`127.77.x.y`). The Session Master console (`/sm/`) is never passed along.
 
 | Piece | Where | |
 |---|---|---|
 | Package `iprps-link` | `packages/iprps-link/` (its own recipe folder) | optional on every edition; depends on `iprps-base` and `iprps-table` |
 | Service | `/opt/iprps/link/agent.js`, `iprps-link.service` | account `iprps-link`, settings and sign-in in `/var/lib/iprps-link` (mode 700); starts at boot, but remote play stays **off** until the Session Master turns it on |
+| The website file | `apps/link/site/play.php` (in the package) | the template: IPRPS Link fills in the campaign's name and a fingerprint of its key, and saves it as `<campaign>.php`. PHP 7.4+, no database, no web-server settings |
 | Console | `http://localhost:7778/` (this computer only) | menu entry **IPRPS Link**, Hub tile `link` |
-| Relays | `relay/node/` (a server, Node.js), `relay/php/` (web hosting, PHP 7.4+, no database) | both speak the same protocol; the PHP relay can also run as a **relay service** for many Session Masters |
+| Relays (the other way) | `relay/node/` (a server, Node.js), `relay/php/` (web hosting, PHP 7.4+, no database) | both speak the same protocol; the PHP relay can also run as a **relay service** for many Session Masters |
 | Relay dashboard | `relay/admin/` | for a relay service: goes on the site with the shared `/auth/` folder (`/play-admin/`), not on the relay's address |
 | Sign-in page | `relay/auth/link.html` | goes in the Infinite Plane site's `/auth/` folder |
 
@@ -23858,9 +23859,17 @@ Upload and check online as in 12.12 step 8. The package brings its own Hub tile 
 
 **The Session Master's setup** is in `docs/REMOTE-PLAYERS-LINK.md` (a players' and Session Masters' guide). In short:
 
+1. On IPRPS OS: **IPRPS Updates → IPRPS apps and optional software → IPRPS Link**, and open it. The campaign's name is already there, from the IPRPS Table; type the website's address and choose **Make my file**.
+2. **Download my file**, and upload it to the website with the host's File Manager or FileZilla.
+3. **Turn on**, **Open the table**, **Copy invitation**. The link stays the same every session.
+
+The name, the join code, whether the table is open, and who is at it come from the Table's own console stream on this computer, so the Table needs no change. The website needs `https://` (plain `http://` is refused).
+
+**With a relay instead** (**Use a relay service instead** in IPRPS Link; a Session Master who used a relay before 2.0 stays on it):
+
 1. Upload `relay/auth/link.html` to the site's `/auth/` folder, beside `auth-client.js` (once, for everyone).
 2. Use a relay: the shared relay service, if there is one (below), or their own: the Node.js relay behind Caddy or nginx with HTTPS, or the PHP relay in a folder or (better) a subdomain of a web host. For their own, set the **owners** list (`OWNERS=` in `relay.env`, `'owners' =>` in `config.php`) to their Infinite Plane username.
-3. On IPRPS OS: **IPRPS Updates → IPRPS apps and optional software → IPRPS Link**, open it, **Sign in with Infinite Plane**, type the relay address (`https://` only) and **Turn on**. Send players the link and the join code.
+3. On IPRPS OS: **IPRPS Updates → IPRPS apps and optional software → IPRPS Link**, open it, **Use a relay service instead**, **Sign in with Infinite Plane**, type the relay address (`https://` only) and **Turn on**. Send players the link and the join code.
 
 > **Side note:** IPRPS Link shows the relay the Session Master's Infinite Plane sign-in, so the relay knows the table is theirs. That's why the address must start with `https://`, and why a Session Master should use only a relay they trust: their own, their co-Session Master's, or the official relay service. The relay checks the sign-in with the site and never stores it.
 
@@ -23896,14 +23905,19 @@ The **relay dashboard** shows who is online, the Session Masters (search, status
 
 The relay service's tests: `node tests/iprps-link/service.js` (open sign-up, approval, addresses, plans and limits, suspend and block, the relay being full, the dashboard's access rules).
 
-**Test it. [TEST VM]** With players on mobile data (not your Wi-Fi): join, chat both ways, a roll, a pushed image and video, and a character sheet. The repository's tests run the real Table with both relays on any Linux computer with Node.js and PHP:
+**Test it. [TEST VM]** With players on mobile data (not your Wi-Fi): join, chat both ways, a roll, a pushed image and video, and a character sheet. The repository's tests run the real Table with the website file and both relays on any Linux computer with Node.js and PHP (`apache`, `nginx` and `nginx-hold` also need those servers and PHP-FPM):
 
 ```bash
+for s in php apache nginx nginx-hold; do node tests/iprps-link/site.js $s; done
 node tests/iprps-link/e2e.js node && node tests/iprps-link/e2e.js php && node tests/iprps-link/e2e.js php burst
 ```
 
 | Problem | Fix |
 |---|---|
+| *Your website answered, but … isn't there yet* | Upload the file to the folder in the address shown |
+| *… has no working security certificate (https)* | Turn on the free SSL certificate in the web host's control panel |
+| *Your website sent the file back instead of running it* | The host has no PHP: use ordinary web hosting |
+| *… was made by another IPRPS Link setup* | Download the file again in IPRPS Link and upload it over the old one |
 | *No IPRPS Link relay answered* | Open `<relay>/_link/health` in a browser and fix the relay first |
 | *This relay belongs to another Session Master* | Another account connected first: set the owners list, or delete `data/owner.json` on the relay |
 | *The relay address must start with https://* | Give the relay HTTPS (Caddy does it automatically); plain `http://` is refused because the sign-in travels to it |

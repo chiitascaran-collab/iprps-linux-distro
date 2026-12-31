@@ -10,19 +10,76 @@ app; use IPRPS Link when they are not.)
 ## How it works
 
 ```
- remote player's browser ──https──▶  your RELAY  ◀──https── IPRPS Link ──▶ IPRPS Table
-   (phone, tablet, laptop)        (public address)        (on your IPRPS OS computer, port 7777)
+ remote player's browser ──https──▶ YOUR WEBSITE ◀──https── IPRPS Link ──▶ IPRPS Table
+   (phone, tablet, laptop)        (one uploaded file)     (on your IPRPS OS computer, port 7777)
 ```
 
-- **The relay** is a small program at a public address you control. Players open it.
-- **IPRPS Link** runs on your IPRPS OS computer. It calls *out* to the relay, collects what players ask
+- **Your website** holds one small file that IPRPS Link makes for you. Players open its address.
+- **IPRPS Link** runs on your IPRPS OS computer. It calls *out* to that file (or to a relay), collects what players ask
   for, asks the IPRPS Table on the same computer, and sends the answers back.
 - The Table sees each remote player as one more player, with their own address (`127.77.x.y`), join
   code, name, chat, dice, pictures and sound.
 - The Session Master console (`/sm/`) is never passed along. It stays on your computer only.
-- Only **your Infinite Plane account** can connect a table to your relay.
+- Only **your computer** can connect a table to your file. (With a relay: only your Infinite Plane account.)
 
-## Pick a relay
+## Your own website (recommended)
+
+You need web hosting with **PHP 7.4 or newer** and **https**. Nearly every paid web host has both. You don't need a
+database, an account, a subdomain or any settings on the server.
+
+**WHERE: IPRPS OS**
+
+1. Open **IPRPS Updates**, then **IPRPS apps and optional software**, and install **IPRPS Link** (or `sudo iprps-update install iprps-link`).
+2. Open **IPRPS Link** from the IPRPS menu or the Hub. Fill in two fields:
+   - **Campaign name:** already filled in from your IPRPS Table. If you change it here, the Table changes too.
+   - **Your website's address:** for example `mysite.com`, or `mysite.com/games` if the file goes in a folder.
+3. Choose **Make my file**, then **Download my file**. You get one file named after the campaign, for example `fog-on-pier-nine.php`.
+
+**WHERE: your web host (File Manager, or FileZilla)**
+
+4. Upload that file to the folder IPRPS Link names (the main folder is often called `public_html`). Don't rename or edit it.
+
+**WHERE: IPRPS OS**
+
+5. In IPRPS Link, choose **Turn on**. It finds the file and connects. (You can turn it on before uploading: it keeps looking.)
+6. Choose **Open the table**, then **Copy invitation**, and send it to your players.
+
+**What players do:** they open the link, type their name and character, and choose **Join the table**. The invitation fills in the
+join code. From then on they play as if they were on your Wi-Fi.
+
+**Every session after that:** **Turn on**, **Open the table**. The file and the link stay the same. Turn it off when you finish;
+players then see a waiting page that brings them in when you turn it on again.
+
+| Good to know | |
+|---|---|
+| One file for several campaigns | The file serves whatever campaign is open on your IPRPS Table, so one upload is enough. For a second address, use **Change the campaign or address**: the new file needs its own upload, and IPRPS Link then uses that one |
+| Rename the campaign later | Do it in the IPRPS Table. Players see the new name; the link keeps the old file name |
+| A new computer, or IPRPS OS reinstalled | Make the file again and upload it over the old one: each file only answers to the computer that made it |
+| What's on the website | The file and one hidden folder (`.iprps-link-…`) where requests wait for a moment. To remove everything, delete both |
+| How many players | Each remote player keeps one request open, and IPRPS Link keeps two. Basic shared hosting often allows about 20 at once |
+| Speed | Under a tenth of a second on hosts that pass answers straight on, about 0.7 seconds on hosts that hold them back. IPRPS Link notices which one yours is |
+
+**If it doesn't connect,** IPRPS Link says why and keeps trying:
+
+| What you see | What to do |
+|---|---|
+| "Your website answered, but … isn't there yet" | Upload the file, or move it to the folder in the address shown |
+| "… has no working security certificate (https)" | Turn on the free SSL certificate (often Let's Encrypt) in your web host's control panel |
+| "Your website sent the file back instead of running it" | The host has no PHP. Website builders such as Wix and Squarespace don't; use ordinary web hosting |
+| "Your web host checks for a real browser before every page" | Some free hosts and "under attack" settings do this. Turn it off for this file, or use another host |
+| "Your web host blocked the file" | Set the file's permissions to 644, or ask the host to allow it |
+| "… was made by another IPRPS Link setup" | Download the file here again and upload it over the old one |
+| "… doesn't let the file save anything" | Set the folder's permissions to 755 |
+
+**Safety:** the file holds only a fingerprint of IPRPS Link's key, so reading it doesn't let anyone in. Only your computer can connect a
+table to it. It passes on the Table's own cookie and none of your website's. The Session Master console is refused twice: by the file and by IPRPS Link.
+
+## Or: a relay
+
+The rest of this guide is for a **relay**: a shared service for many Session Masters, or a Node.js server of your own.
+In IPRPS Link choose **Use a relay service instead**.
+
+### Pick a relay
 
 | | **A. Node.js relay** (`relay/node`) | **B. PHP relay** (`relay/php`) |
 |---|---|---|
@@ -39,7 +96,7 @@ official one at `https://play.infiniteplane.space`. You only type its address in
 > **Use a subdomain if you can** (`play.example.com`, not `example.com/play`). Game pages then cannot
 > touch anything else on your site, such as a signed-in session.
 
-## One time: the sign-in hand-off page
+### One time: the sign-in hand-off page
 
 **WHERE: your Infinite Plane site (file manager or FTP)**
 
@@ -52,7 +109,7 @@ Upload `relay/auth/link.html` into the shared `/auth/` folder, beside `auth-clie
 IPRPS Link sends you to this page to sign in. It hands your session back only to a page on your own
 computer (`http://localhost:.../auth/callback`) and to nothing else.
 
-## A. Node.js relay on a server
+### A. Node.js relay on a server
 
 **WHERE: RELAY SERVER (as root)**
 
@@ -82,7 +139,7 @@ For nginx see `nginx.sample.conf` (`proxy_buffering off` matters). Check it:
 curl https://play.example.com/_link/health        # {"ok":true,"relay":"node",...}
 ```
 
-## B. PHP relay on web hosting
+### B. PHP relay on web hosting
 
 **WHERE: your web host (file manager or FTP)**
 
@@ -96,7 +153,7 @@ curl https://play.example.com/_link/health        # {"ok":true,"relay":"node",..
 The relay makes its own `data` folder and locks it. If the health page says it cannot write, make the
 folder writable. On the Infinite Plane site itself the relay finds `/auth/` and checks accounts directly.
 
-## C. A relay service for many Session Masters (PHP relay 1.1)
+### C. A relay service for many Session Masters (PHP relay 1.1)
 
 **WHERE: your web host, and your main site (file manager or FTP)**
 
@@ -126,7 +183,7 @@ computers (their Tables). A page there must never sit beside your admin page.
 **Turn on**. The first time, the relay adds them (or, with `approval`, puts them on the waiting list) and gives them
 their address. IPRPS Link shows it as the players' link.
 
-### The relay dashboard
+#### The relay dashboard
 
 | Tab | What you do there |
 |---|---|
@@ -153,13 +210,13 @@ in the dashboard.
 usage in its `data` folder (closed to the web). It never keeps sign-ins or anything from the games. Admins are only in
 `config.php`; the dashboard can't add one. The relay asks search engines not to index it.
 
-## On your IPRPS OS computer
+### On your IPRPS OS computer, with a relay
 
 **WHERE: IPRPS OS**
 
 1. Open **IPRPS Updates**, then **IPRPS apps and optional software**, and install **IPRPS Link** (or `sudo iprps-update install iprps-link`).
 2. Open **IPRPS Link** from the IPRPS menu or the Hub.
-3. **Sign in with Infinite Plane.** Your browser opens the sign-in page; choose **Allow**.
+3. Choose **Use a relay service instead**, then **Sign in with Infinite Plane.** Your browser opens the sign-in page; choose **Allow**.
 4. Type your **relay address** and **Save**. It must start with `https://`: IPRPS Link shows the relay your
    Infinite Plane sign-in so the relay knows the table is yours. **Use only a relay you or your co-Session Master run.**
 5. **Turn on.** If you left the owners list empty, your account now owns the relay (`data/owner.json` on the relay
@@ -187,7 +244,7 @@ computer or network: IPRPS Link only ever talks to the Table's port.
   `'owners' => ['name1', 'name2']` (PHP).
 - To give the relay to another account, delete `data/owner.json` on the relay.
 
-## If something is not working
+## If something is not working (relay)
 
 | What you see | What to do |
 |---|---|
@@ -231,6 +288,8 @@ Upload with FileZilla, then `/root/iprps-repo.sh online` (guide 12.12, 17.1). IP
 ## Tests
 
 ```
+node tests/iprps-link/site.js php          # your own website: also apache, nginx, nginx-hold (a host that holds responses back)
+python3 tests/iprps-link/site_browser_test.py    # ... in Chrome over https, as root: two fields, download, upload, join, sheet, Leave
 node tests/iprps-link/e2e.js node          # real Table + Link + Node relay
 node tests/iprps-link/e2e.js php           # ... + PHP relay (needs php)
 node tests/iprps-link/e2e.js php burst     # ... as on a host that holds responses back

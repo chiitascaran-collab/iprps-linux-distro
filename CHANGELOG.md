@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30
+
+- **IPRPS Link 2.0: your own website.** A Session Master fills in two fields (the campaign's name, already read from the IPRPS Table, and their website's address), downloads one PHP file named after the campaign, uploads it and turns remote play on. Players open its address and log in to the campaign as on the local network. No Infinite Plane sign-in, database, subdomain or server settings.
+  - `apps/link/site/play.php`: the file's template. PHP 7.4+; works at any address on Apache, nginx and LiteSpeed-style hosts because it needs no rewriting (`?p=`). It holds only a SHA-256 of IPRPS Link's key.
+  - The window shows the table (open or closed, join code, remote players), opens the table, and copies an invitation with the join code filled in. It connects by itself once the file is uploaded and explains what's wrong otherwise (not uploaded, wrong folder, no certificate, no PHP, browser checks, someone else's file). It follows a site's redirect to `www.`.
+  - Relays still work: **Use a relay service instead**. A relay set up before 2.0 is kept.
+- **Fixed for remote players, also through relays:** **Leave** opened the website's front page instead of the table's sign-in; the **character sheet** didn't know it was at the Table, so it had no **Send to the Session Master** button.
+- **Tests:** `tests/iprps-link/site.js` (php, apache, nginx, nginx-hold) and `site_browser_test.py` (Chrome over https).
+- **Guides:** `docs/REMOTE-PLAYERS-LINK.md`, build guide (and template, Word) 12.13, Session Master manual (website, Word, PDF).
+
 ## 2026-12-27
 
 - **Dice and combat rules now match the First Edition rulebook** (Dice Roller, IPRPS Table, Combat Tracker):

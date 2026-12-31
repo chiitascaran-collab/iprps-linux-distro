@@ -7,7 +7,7 @@
 # The Session Master's settings and sign-in live in /var/lib/iprps-link, never in this package.
 
 pkgname=iprps-link
-pkgver=2026.11.14
+pkgver=2026.12.30
 pkgrel=1
 pkgdesc='IPRPS Link: players in other cities join the IPRPS Table from any browser'
 arch=(any)
