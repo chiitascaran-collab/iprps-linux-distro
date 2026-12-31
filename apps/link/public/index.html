@@ -24,56 +24,93 @@
       <button id="toggle" class="big">Turn on</button>
     </div>
     <div id="share" hidden>
-      <label for="url">Send this link to your remote players</label>
+      <div class="row tablebar">
+        <p class="grow" id="table-text"></p>
+        <button id="table-open">Open the table</button>
+      </div>
+      <label for="url">Players' link</label>
       <div class="row">
         <input id="url" readonly>
-        <button id="copy">Copy</button>
+        <button id="copy" class="ghost">Copy link</button>
+        <button id="invite">Copy invitation</button>
       </div>
       <div class="row top">
         <img id="qr" width="180" height="180" alt="QR code of the link" hidden>
         <ul class="plain">
-          <li>They open the link and type the <b>join code</b> from your IPRPS Table console, like everyone else.</li>
-          <li>The table must be <b>open</b> in the IPRPS Table console.</li>
+          <li id="code-text"></li>
           <li>The link stays the same every session.</li>
+          <li id="remote"></li>
           <li id="counts" class="muted"></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section class="card">
-    <h2>1. Your Infinite Plane account</h2>
-    <div id="signed-out">
-      <p class="muted">Sign in once. Your relay only accepts tables from its owner's account.</p>
-      <div class="row"><a class="button" id="signin" href="/auth/start">Sign in with Infinite Plane</a></div>
+  <div id="site-mode">
+    <section class="card" id="make">
+      <h2>1. Make your file</h2>
+      <p class="muted">Two things to fill in. The rest comes from your IPRPS Table.</p>
+      <label for="campaign">Campaign name</label>
+      <input id="campaign" maxlength="80">
+      <label for="address">Your website's address</label>
+      <input id="address" placeholder="mysite.com" spellcheck="false" autocomplete="off">
+      <p class="muted small">If the file goes in a folder, add it: <i>mysite.com/games</i>. Any web hosting with PHP and https works.</p>
+      <div class="row"><button id="make-btn">Make my file</button><button id="make-cancel" class="ghost" hidden>Cancel</button></div>
+    </section>
+
+    <section class="card" id="upload" hidden>
+      <h2 id="upload-title">2. Upload it</h2>
+      <div class="row filebar">
+        <p class="grow"><b id="file-name"></b><br><span class="muted small">Opens at <span id="file-url"></span></span></p>
+        <a class="button" id="download" href="/file">Download my file</a>
+      </div>
+      <ol id="upload-steps">
+        <li>Choose <b>Download my file</b>. It goes to your Downloads folder.</li>
+        <li>In your web host's <b>File Manager</b> (or with FileZilla), upload it to <b id="file-folder"></b>. Don't rename it.</li>
+        <li>Choose <b>Turn on</b> above. IPRPS Link finds the file and connects.</li>
+      </ol>
+      <p id="outdated" class="note" hidden>This IPRPS Link has a newer version of the file. Download it and upload it over the old one when you have a minute; the link stays the same.</p>
+      <div class="row"><button id="change" class="ghost">Change the campaign or address</button></div>
+    </section>
+    <p class="switch"><button id="to-relay" class="linkish">Use a relay service instead</button></p>
+  </div>
+
+  <div id="relay-mode" hidden>
+    <section class="card">
+      <h2>1. Your Infinite Plane account</h2>
+      <div id="signed-out">
+        <p class="muted">Sign in once. The relay uses it to know the table is yours.</p>
+        <div class="row"><a class="button" id="signin" href="/auth/start">Sign in with Infinite Plane</a></div>
+        <details>
+          <summary>Sign-in page won't open?</summary>
+          <p class="muted">Sign in at the Infinite Plane site in any browser, copy your session token, and paste it here.</p>
+          <div class="row"><input id="token" type="password" placeholder="64-character session token" autocomplete="off"><button id="use-token">Use token</button></div>
+        </details>
+      </div>
+      <div id="signed-in" hidden>
+        <div class="row"><p class="grow">Signed in as <b id="who"></b></p><button id="signout" class="ghost">Sign out</button></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. The relay</h2>
+      <p class="muted"><b>Use only a relay you trust.</b> IPRPS Link shows it your Infinite Plane sign-in, and only over <code>https://</code>.</p>
+      <label for="relay">Relay address</label>
+      <div class="row"><input id="relay" placeholder="https://play.example.com" spellcheck="false"><button id="save">Save</button></div>
       <details>
-        <summary>Sign-in page won't open?</summary>
-        <p class="muted">Sign in at the Infinite Plane site in any browser, copy your session token, and paste it here.</p>
-        <div class="row"><input id="token" type="password" placeholder="64-character session token" autocomplete="off"><button id="use-token">Use token</button></div>
+        <summary>Advanced</summary>
+        <label for="auth">Infinite Plane sign-in address</label>
+        <input id="auth" spellcheck="false">
       </details>
-    </div>
-    <div id="signed-in" hidden>
-      <div class="row"><p class="grow">Signed in as <b id="who"></b></p><button id="signout" class="ghost">Sign out</button></div>
-    </div>
-  </section>
+    </section>
+    <p class="switch"><button id="to-site" class="linkish">Use my own website instead</button></p>
+  </div>
 
   <section class="card">
-    <h2>2. Your relay</h2>
-    <p class="muted">The public address your players open. It runs on a server or web host you control (see the Remote Players guide).</p>
-    <p class="muted"><b>Use only a relay you or your co-Session Master run.</b> IPRPS Link shows the relay your Infinite Plane sign-in so it knows the table is yours, and only over <code>https://</code>.</p>
-    <label for="relay">Relay address</label>
-    <div class="row"><input id="relay" placeholder="https://play.example.com  or  https://example.com/play" spellcheck="false"><button id="save">Save</button></div>
-    <details>
-      <summary>Advanced</summary>
-      <label for="auth">Infinite Plane sign-in address</label>
-      <input id="auth" spellcheck="false">
+    <details><summary>Activity</summary>
+      <p id="relay-info" class="muted"></p>
+      <ul id="log" class="log"></ul>
     </details>
-    <p id="relay-info" class="muted"></p>
-  </section>
-
-  <section class="card">
-    <h2>Activity</h2>
-    <ul id="log" class="log"></ul>
   </section>
 </main>
 <p id="err" role="alert"></p>
