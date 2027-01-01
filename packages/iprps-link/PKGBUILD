@@ -8,7 +8,7 @@
 
 pkgname=iprps-link
 pkgver=2026.12.30
-pkgrel=1
+pkgrel=2
 pkgdesc='IPRPS Link: players in other cities join the IPRPS Table from any browser'
 arch=(any)
 url='https://github.com/chiitascaran-collab/iprps-linux-distro'
