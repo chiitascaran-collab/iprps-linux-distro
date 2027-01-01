@@ -1,5 +1,11 @@
 # Changelog
 
+## 2027-01-01
+
+- **IPRPS Table, fixed:** **Reset everything** now also unlocks the table. It used to leave **Lock** ticked, so a new group with the new join code was refused. **New session (clear chat)** still keeps the lock, the players and the code. The confirmation message says so too.
+- **Session Master manual:** *Finish a campaign* in Chapter 9 (the epilogue, **Status: Finished**, keeping a copy, readying the Table, starting the next campaign), with a screenshot; quick-reference and troubleshooting rows; website, Word and PDF rebuilt.
+- **Tests:** `tests/table/reset.js` (the real Table server: what each reset keeps, and who can join).
+
 ## 2026-12-30
 
 - **IPRPS Link 2.0: your own website.** A Session Master fills in two fields (the campaign's name, already read from the IPRPS Table, and their website's address), downloads one PHP file named after the campaign, uploads it and turns remote play on. Players open its address and log in to the campaign as on the local network. No Infinite Plane sign-in, database, subdomain or server settings.

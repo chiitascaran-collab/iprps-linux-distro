@@ -565,7 +565,7 @@ async function route(req, res) {
         dropPlayers('reset', { message: 'The Session Master started a new session.' }, () => b.everything);
         S.messages = []; S.stage = {}; S.audio = {};
         for (const m of Object.values(S.media)) if (m.owner !== 'sm' || b.everything) deleteMedia(m.id);
-        if (b.everything) { S.players = {}; S.groups = {}; S.table.code = newCode(); }
+        if (b.everything) { S.players = {}; S.groups = {}; S.table.code = newCode(); S.table.locked = false; }   // a new group can join
         save();
         for (const c of clients) send(c, 'hello', snapshot(c.who));
         return json(res, 200, { ok: true });
