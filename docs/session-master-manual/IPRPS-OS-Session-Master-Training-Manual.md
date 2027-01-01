@@ -38,7 +38,7 @@ If you have run the walkthrough adventure *Fog on Pier Nine*, you already know t
 | 6. Run a fight | Track initiative, HP, AR and conditions | 20 minutes |
 | 7. Set the mood | Use the Soundboard and the Table's sound | 10 minutes |
 | 8. Ask the IPRPS Oracle | Improvise NPCs and scenes with private AI, and add more AI models | 25 minutes |
-| 9. Wrap up the night | Write the recap and track XP | 10 minutes |
+| 9. Wrap up the night | Write the recap, track XP and finish a campaign | 15 minutes |
 | 10. Keep it running | Install updates and invite remote players | 10 minutes |
 | 11. Print for the table | Add a printer, and print sheets, handouts and battle maps | 15 minutes |
 
@@ -668,6 +668,45 @@ Use the **Players** tab to record who came and the XP each player earned. XP her
 >
 > **Check:** the session list on the left shows "recap ✓" next to tonight's session.
 
+### Finish a campaign
+
+Every story ends. When the last session is over, close the campaign properly. Nothing is deleted, and you can open it again any time.
+
+**1. Wrap up the last session** as you do every session: the recap, the Session Master notes, and who played and the XP they earned.
+
+**2. Say goodbye at the table.** Before you close the table, open **Show a text card** in the Table console. Write a short epilogue: what became of the city, the villains and the heroes. Choose **Show on screens**. Then choose **Clear screens** and **Close the table**.
+
+**3. Mark the campaign as finished.** Use the Session Log, Combat Tracker, Dice Roller or Map Maker:
+
+1. Choose the campaign in the **Campaign** menu at the top.
+2. Choose the **✎** button next to it. The **Edit campaign** window opens.
+3. Set **Status** to **Finished**, then choose **Save**.
+
+![Edit campaign: Status is set to Finished](images/campaign-finished.jpg "w=2.9")
+
+The menu now shows *(finished)* after the campaign's name, and finished campaigns move to the end of the list. Every session, recap, fight and character sheet stays where it was. To play on, choose **✎** again and set **Status** back to **Active**.
+
+The four statuses help you keep several campaigns in order:
+
+| Status | Use it when |
+| --- | --- |
+| **Planning** | You are still writing it, and play hasn't started |
+| **Active** | You are playing it now |
+| **Paused** | The group is taking a break and will come back |
+| **Finished** | The story is over |
+
+**4. Keep a copy.** Save these to a USB stick or a cloud drive:
+
+- each session's recap: **Recap** tab → **Download .md**;
+- each character: **Character Sheets** → open the sheet → **Download .json**;
+- your **Campaigns** folder, with its handouts, maps and sound.
+
+**5. Get the Table ready for what's next.** With the same players, **New session (clear chat)** is enough. For a new group, choose **Reset everything** in the Table console, under **Session**. It removes the players, groups, chat and media, makes a new join code, and unlocks the table. Your campaigns and character sheets are not touched.
+
+**6. Begin again.** Open the **Campaign** menu and choose **+ New campaign…**.
+
+> **Try it:** Set *Iron City Blues* to **Finished**, look at the **Campaign** menu, then set it back to **Active**.
+
 ## Chapter 10: Keep it running
 
 ### IPRPS Updates
@@ -840,15 +879,17 @@ Open **IPRPS Printers** and click the printer. The line under its name shows its
 | Show the battle map you made | **Show to players** | Map Maker |
 | How far is it? | **Measure** tool (**M**) | Map Maker |
 | A quick NPC or place | **NPC**, **Location** | IPRPS Oracle (Medium and up) |
-| Let the AI run the game, or help you | **Load into run**, then **▶ Begin** (solo) or **AI at the table** | AI Session Master (Medium and up) |
+| Let the AI run or help | **Load into run**, then **▶ Begin** (solo) or **AI at the table** | AI Session Master (Medium and up) |
 | Get the latest profiles and patches | **⟳ Sync from Infinite Plane** | AI Session Master → CEREBRUM DATABASE |
-| A faster Oracle | **Model** menu → a Claude model (online, your key) | IPRPS Oracle, **Online AI…** |
-| Another AI model, or an IPRPS model | **Models…** → **Download and install** | IPRPS Oracle |
+| A faster Oracle | **Model** menu → a Claude model | IPRPS Oracle, **Online AI…** |
+| Add another AI model | **Models…** → **Download and install** | IPRPS Oracle |
 | A picture of the screen | **Print Screen** (part of it: **Shift+Print Screen**) | IPRPS Screen Capture (optional) |
 | Record the screen | **Ctrl+Print Screen**, again to stop | IPRPS Screen Capture (optional) |
 | Print a sheet for a new player | **🖨️ Print Blank** | Character Creator |
 | Add or fix a printer | **Add Printer**, **Print Test Page**, **Resume** | IPRPS Printers (optional) |
 | End of the night | **Draft from the log**, then **Close the table** | Session Log, Table console |
+| The campaign is over | **✎** → **Status: Finished** | Session Log |
+| A new group joins | **Reset everything** | Table console, right |
 
 ## Troubleshooting at the table
 
@@ -857,6 +898,7 @@ Open **IPRPS Printers** and click the printer. The line under its name shows its
 | A player can't open the Table address | Their device must be on the **same Wi-Fi** as your computer. Guest Wi-Fi networks often block devices from seeing each other, so use your main network. Check that the table says **Open** |
 | "The table is closed" | Choose **Open the table** in the console. After a restart, the table always starts closed |
 | A player can't join | You may have ticked **Lock**. Untick it, let them in, then lock again |
+| A finished campaign is hard to find | It's still in the **Campaign** menu, at the end of the list, with *(finished)* after its name |
 | A remote player sees *The Session Master isn't connected yet* | Open **IPRPS Link** and choose **Turn on**; check that your computer is online |
 | A phone plays no sound | The player must tap the page once. Look for **🔊 Tap to turn on the table sound** |
 | Someone saw the join code who shouldn't have | Choose **New code**. Players already at the table stay connected |

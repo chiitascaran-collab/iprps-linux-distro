@@ -271,7 +271,7 @@
 
   // ---------------------------------------------------------------- session
   $('newSession').onclick = act(async () => { if (confirm('Start a new session? This clears the chat, the screens and the players\' files. Players, groups and your media stay.')) await api('reset', {}); });
-  $('resetAll').onclick = act(async () => { if (confirm('Reset everything? Removes all players, groups, chat and all media, and makes a new join code.')) await api('reset', { everything: true }); });
+  $('resetAll').onclick = act(async () => { if (confirm('Reset everything? Removes all players, groups, chat and all media, makes a new join code, and unlocks the table.')) await api('reset', { everything: true }); });
 
   // ---------------------------------------------------------------- live
   T.connect('/api/sm/events', {
